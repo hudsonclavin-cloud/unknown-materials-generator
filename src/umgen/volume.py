@@ -13,8 +13,11 @@ has one, otherwise atomic radii, otherwise covalent radii.
 """
 from __future__ import annotations
 
+import warnings
+from functools import lru_cache
+
 import numpy as np
-from pymatgen.core import Element, Structure
+from pymatgen.core import Element, Species, Structure
 
 from .chem import covalent_radius
 
@@ -44,21 +47,31 @@ SUPPLEMENTARY_IONIC_RADII: dict[tuple[str, int], float] = {
 }
 
 
+@lru_cache(maxsize=4096)
+def _pymatgen_ionic_radius(symbol: str, oxidation_state: int) -> float | None:
+    """pymatgen's ionic radius for an integer oxidation state, without its "No ionic radius" warning."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        radius = Species(symbol, oxidation_state).ionic_radius
+    return None if radius is None else float(radius)
+
+
 def ionic_radius(specie) -> float | None:
     """Coordination-VI crystal radius of an oxidation-state-decorated species in A, or None.
 
-    pymatgen's value is used when it exists, the supplementary table otherwise. Plain elements and species
-    with a zero or non-integer oxidation state have no ionic radius.
+    The value is pymatgen's when it has one and the supplementary table's otherwise (the two never
+    overlap, so the lookup order does not matter; the table is consulted first only to avoid pymatgen's
+    warning for a missing radius).
+    Plain elements and species with a zero or non-integer oxidation state have no ionic radius.
     """
     oxi = getattr(specie, "oxi_state", None)
-    if oxi is None or abs(oxi) < 1e-8:
+    if oxi is None or abs(oxi) < 1e-8 or abs(oxi - round(oxi)) > 1e-8:
         return None
-    radius = getattr(specie, "ionic_radius", None)
-    if radius is not None:
-        return float(radius)
-    if abs(oxi - round(oxi)) < 1e-8:
-        return SUPPLEMENTARY_IONIC_RADII.get((specie.symbol, int(round(oxi))))
-    return None
+    key = (specie.symbol, int(round(oxi)))
+    supplementary = SUPPLEMENTARY_IONIC_RADII.get(key)
+    if supplementary is not None:
+        return supplementary
+    return _pymatgen_ionic_radius(*key)
 
 
 def _site_radii(structure: Structure, kind: str) -> np.ndarray | None:

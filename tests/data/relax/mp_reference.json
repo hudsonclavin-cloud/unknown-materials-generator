@@ -1,0 +1,355 @@
+{
+ "_source": "Materials Project GGA_GGA+U thermo documents (database version 2026.09.28, CC BY 4.0), trimmed to the relaxed structure and the uncorrected PBE energy per atom.",
+ "entries": [
+  {
+   "material_id": "mp-22862",
+   "formula": "NaCl",
+   "nsites": 2,
+   "uncorrected_energy_per_atom": -3.388147555,
+   "structure": {
+    "@module": "pymatgen.core.structure",
+    "@class": "Structure",
+    "charge": 0,
+    "lattice": {
+     "matrix": [
+      [
+       -2.845847,
+       -2.845847,
+       0.0
+      ],
+      [
+       -2.845847,
+       0.0,
+       -2.845847
+      ],
+      [
+       0.0,
+       -2.845847,
+       -2.845847
+      ]
+     ]
+    },
+    "sites": [
+     {
+      "species": [
+       {
+        "element": "Na",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "Cl",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.5,
+       0.5,
+       0.5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "material_id": "mp-4019",
+   "formula": "CaTiO3",
+   "nsites": 20,
+   "uncorrected_energy_per_atom": -8.0928821395,
+   "structure": {
+    "@module": "pymatgen.core.structure",
+    "@class": "Structure",
+    "charge": 0,
+    "lattice": {
+     "matrix": [
+      [
+       5.40776,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       5.507429,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       7.694012
+      ]
+     ]
+    },
+    "sites": [
+     {
+      "species": [
+       {
+        "element": "Ca",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.509094,
+       0.542875,
+       0.75
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "Ca",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.490906,
+       0.457125,
+       0.25
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "Ca",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.990906,
+       0.042875,
+       0.75
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "Ca",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.009094,
+       0.957125,
+       0.25
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "Ti",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.0,
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "Ti",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.0,
+       0.5,
+       0.0
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "Ti",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.5,
+       0.0,
+       0.5
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "Ti",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.5,
+       0.0,
+       0.0
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "O",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.078086,
+       0.480194,
+       0.75
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "O",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.921914,
+       0.519806,
+       0.25
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "O",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.421914,
+       0.980194,
+       0.75
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "O",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.578086,
+       0.019806,
+       0.25
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "O",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.790623,
+       0.790038,
+       0.958971
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "O",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.209377,
+       0.209962,
+       0.458971
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "O",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.209377,
+       0.209962,
+       0.041029
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "O",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.790623,
+       0.790038,
+       0.541029
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "O",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.709377,
+       0.290038,
+       0.958971
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "O",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.290623,
+       0.709962,
+       0.458971
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "O",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.290623,
+       0.709962,
+       0.041029
+      ]
+     },
+     {
+      "species": [
+       {
+        "element": "O",
+        "occu": 1
+       }
+      ],
+      "abc": [
+       0.709377,
+       0.290038,
+       0.541029
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

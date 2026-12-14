@@ -1,0 +1,18 @@
+{
+  "kind": "thermo",
+  "endpoint": "https://api.materialsproject.org/materials/thermo/",
+  "query": {
+    "thermo_types": "GGA_GGA+U",
+    "_fields": "material_id,thermo_type,energy_type,formula_pretty,chemsys,nelements,nsites,composition,energy_per_atom,uncorrected_energy_per_atom,formation_energy_per_atom,energy_above_hull,is_stable"
+  },
+  "db_version": "2026.09.28",
+  "api_version": "0.88.3",
+  "downloaded_at_utc": "2026-12-14T00:30:09Z",
+  "fixture": "subset of the full index: every row of the chemical systems (and sub-systems) listed in README.md",
+  "rows_written": 2603,
+  "unique_material_ids": 2603,
+  "output_file": "mp_thermo_GGA_GGA+U.jsonl.gz",
+  "output_bytes": 126110,
+  "sha256": "ef6878da6e5b2c8218abc371e15252b656eedfdf6168c98f682303d983f9e997",
+  "complete": true
+}

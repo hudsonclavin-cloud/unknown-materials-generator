@@ -18,6 +18,12 @@ RADIOACTIVE = ("Tc", "Pm", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", 
 NOBLE_GASES = ("He", "Ne", "Ar", "Kr", "Xe")
 NO_MP_REFERENCE = ("Yb",)
 DEFAULT_EXCLUDED_ELEMENTS = tuple(sorted(set(RADIOACTIVE + NOBLE_GASES + NO_MP_REFERENCE)))
+# A run also leaves out hydrogen unless asked otherwise (``umgen run --allow-hydrogen``). Hydrogen-bearing
+# parents are mostly hydrates, acid salts and molecular crystals (5.5 % of parents but 13.9 % of draws,
+# because they are one-of-a-kind structure types); the substitution table treats H+ like a metal ion,
+# and the first test run ranked an O->Se swap in an acid phosphite hydrate first. Both the potential and
+# the Materials Project hull are least reliable for such crystals.
+RUN_EXCLUDED_ELEMENTS = tuple(sorted(set(DEFAULT_EXCLUDED_ELEMENTS) | {"H"}))
 
 # Energy-above-hull bands in eV/atom. 0.067 is the 90th percentile of known metastable compounds in
 # Sun et al., Sci. Adv. 2016; 0.1 is the convention used for "stable" by MatterGen (Zeni et al. 2025).
@@ -43,7 +49,7 @@ class RunConfig:
     max_sites: int = MAX_SITES
     max_elements: int = 5
     temperature: float = 1.5                     # substitution sampling temperature; above 1 explores less likely swaps
-    exclude_elements: tuple[str, ...] = DEFAULT_EXCLUDED_ELEMENTS
+    exclude_elements: tuple[str, ...] = RUN_EXCLUDED_ELEMENTS
     template_max_ehull: float = 0.05             # eV/atom, parents must be on or near the hull
     template_experimental_only: bool = True      # parents must be experimentally observed structures
     rounds: int = 1                              # >1: survivors of a round become parents in the next one
@@ -59,7 +65,7 @@ class RunConfig:
     max_controls: int = 150
     ehull_keep: float = EHULL_KEEP               # candidates above this are dropped before the online novelty checks
     novelty_sources: tuple[str, ...] = NOVELTY_SOURCES
-    openalex_max: int = 60                       # literature searches are metered; only the best candidates get one
+    openalex_max: int = 200                      # literature searches are metered; only the best candidates get one
     composition_tolerance: float = 0.02          # max atomic-fraction difference to call two compositions the same compound
     consistency_check: bool = True               # second relaxation from a different rattle seed for the shortlist
     phonons_top: int = 0                         # run the dynamic-stability check on this many of the best unknown candidates

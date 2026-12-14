@@ -137,7 +137,9 @@ class MPClient:
                                                  headers=self._headers, timeout=self.timeout,
                                                  allow_redirects=False)
             except _TRANSPORT_ERRORS as exc:
-                last_error = f"{type(exc).__name__}: {str(exc)[:200]}"
+                last_error = f"{type(exc).__name__}: {self._scrub(str(exc))[:200]}"
+            except requests.RequestException as exc:  # malformed request: retrying cannot help
+                raise MPError(f"{method} {path}: {type(exc).__name__}: {self._scrub(str(exc))[:200]}") from None
             else:
                 status = response.status_code
                 if status == 200:
@@ -157,13 +159,17 @@ class MPClient:
                     raise MPError(f"{method} {path}: unexpected redirect (HTTP {status}); the endpoint "
                                   "path is wrong or misses its trailing slash")
                 else:
-                    raise MPError(f"{method} {path}: HTTP {status}: {response.text[:300]}")
+                    raise MPError(f"{method} {path}: HTTP {status}: {self._scrub(response.text)[:300]}")
             if attempt < self.max_retries:
                 self.n_retries += 1
                 logger.warning("MP request %s %s failed (%s); retry %d/%d in %.0f s",
                                method, path, last_error, attempt + 1, self.max_retries, wait)
                 time.sleep(wait)
         raise MPError(f"{method} {path}: giving up after {self.max_retries + 1} attempts: {last_error}")
+
+    def _scrub(self, text: str) -> str:
+        """``text`` with the API key removed, should a server or library ever echo it back."""
+        return text.replace(self._headers["X-API-KEY"], "<api key>")
 
     @staticmethod
     def _retry_after(response: requests.Response, default: float) -> float:
@@ -240,19 +246,20 @@ class MPClient:
         out: dict[str, dict] = {}
         for start in range(0, len(ids), batch):
             chunk = ids[start:start + batch]
-            spelled: dict[str, str] = {}
+            spelled: dict[str, list[str]] = {}  # AlphaID -> every spelling of it in this chunk
             for mid in chunk:
                 try:
-                    spelled[to_alpha(mid)] = mid
+                    spelled.setdefault(to_alpha(mid), []).append(mid)
                 except ValueError:
-                    spelled[mid] = mid
+                    spelled.setdefault(mid, []).append(mid)
             docs = self.get_all("/materials/summary/", {"material_ids": ",".join(chunk),
                                                         "_fields": "material_id,structure"},
                                 page_size=len(chunk))
             for doc in docs:
                 structure = doc.get("structure")
                 if structure is not None:
-                    out[spelled.get(doc["material_id"], doc["material_id"])] = structure
+                    for mid in spelled.get(doc["material_id"], [doc["material_id"]]):
+                        out[mid] = structure
         if len(out) < len(ids):
             logger.info("MP returned structures for %d of %d requested ids", len(out), len(ids))
         return out

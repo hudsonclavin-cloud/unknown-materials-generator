@@ -23,9 +23,26 @@ log = logging.getLogger(__name__)
 HEADLINE_COLUMNS = [
     "rank", "cid", "formula", "score", "p_stable", "e_above_hull_ev_per_atom", "stability_band", "nsites",
     "spacegroup", "prototype", "arm", "parent_id", "parent_formula", "substitution", "decomposes_to",
-    "novelty_verdict", "sources_hit", "sources_missed", "sources_failed", "novelty_flags", "flags",
-    "phonons", "cif",
+    "novelty_verdict", "tier", "tier_reason", "sources_hit", "sources_missed", "sources_failed", "novelty_flags",
+    "flags", "phonons", "cif",
 ]
+
+# Flags that say a candidate's composition is unknown but a close relative is known. Such a candidate is
+# listed in tier B: probably a family member of something known, or an ordered model of a known solid
+# solution (the main failure of published discovery claims). Tier A has none of these flags.
+RELATIVE_FLAGS = {
+    "lanthanide_or_zr_hf_analogue_known": "the same compound with another lanthanide (or Zr and Hf swapped) is known",
+    "near_known_composition": "a composition within 0.05 atomic fraction is known",
+    "partial_substitution_of_similar_ions": "part of a site was swapped for a similar ion: may be an ordered "
+                                            "model of a known solid solution",
+}
+
+
+def novelty_tier(candidate: Candidate) -> tuple[str, list[str]]:
+    """("A", []) when no close relative is known, else ("B", the flags that say why)."""
+    flags = set(candidate.flags) | set((candidate.novelty or {}).get("flags") or [])
+    reasons = [f for f in RELATIVE_FLAGS if f in flags]
+    return ("B" if reasons else "A"), reasons
 
 
 def stability_band(e_above_hull: float | None) -> str:
@@ -91,8 +108,10 @@ def candidate_row(candidate: Candidate, rank: int | None = None, cif_name: str =
     confidence = candidate.confidence or {}
     novelty = candidate.novelty or {}
     hit, miss, failed = _source_lists(candidate)
-    all_flags = list(dict.fromkeys(list(candidate.flags) + list((candidate.relax or {}).get("flags") or [])
-                                   + list(stability.get("flags") or [])))
+    novelty_flags = list(novelty.get("flags") or [])
+    all_flags = [f for f in dict.fromkeys(list(candidate.flags) + list((candidate.relax or {}).get("flags") or [])
+                                          + list(stability.get("flags") or [])) if f not in novelty_flags]
+    tier, tier_reasons = novelty_tier(candidate)
     e_hull = stability.get("e_above_hull")
     return {
         "rank": rank if rank is not None else "",
@@ -114,7 +133,9 @@ def candidate_row(candidate: Candidate, rank: int | None = None, cif_name: str =
         "sources_hit": hit,
         "sources_missed": miss,
         "sources_failed": failed,
-        "novelty_flags": ";".join(novelty.get("flags") or []),
+        "tier": tier if novelty.get("verdict") == "unknown" else "",
+        "tier_reason": "; ".join(RELATIVE_FLAGS[f] for f in tier_reasons) if novelty.get("verdict") == "unknown" else "",
+        "novelty_flags": ";".join(novelty_flags),
         "flags": ";".join(all_flags),
         "phonons": _phonon_text(candidate),
         "cif": cif_name,
@@ -163,7 +184,10 @@ def split_by_verdict(candidates: Iterable[Candidate], ehull_keep: float) -> dict
         if c.stability["e_above_hull"] > ehull_keep or not c.novelty:
             continue
         groups.setdefault(c.novelty.get("verdict", "inconclusive"), []).append(c)
-    return {k: rank_candidates(v) for k, v in groups.items()}
+    out = {k: rank_candidates(v) for k, v in groups.items()}
+    # unknown: tier A (no close relative known) before tier B, each ranked by score
+    out["unknown"] = sorted(out["unknown"], key=lambda c: novelty_tier(c)[0])   # stable sort keeps the ranking
+    return out
 
 
 def write_outputs(run_dir: Path, candidates: Sequence[Candidate], summary: dict[str, Any]) -> dict[str, Any]:
@@ -323,21 +347,35 @@ def render_report(summary: dict[str, Any], groups: dict[str, list[Candidate]],
                         _fmt(r["observed_fraction"], 2)] for r in rel]))
         add("")
 
-    add("## Unknown candidates")
-    add("")
-    add("Not found in any source checked, and predicted within the hull-distance limit. Ranked by score.")
-    add("")
-    top = headline_rows[:50]
-    add(_md_table(["#", "formula", "score", "p_stable", "E above hull", "sites", "space group", "arm", "parent",
-                   "flags"],
-                  [[r["rank"], r["formula"], r["score"], r["p_stable"], r["e_above_hull_ev_per_atom"], r["nsites"],
-                    r["spacegroup"], r["arm"], f"{r['parent_formula']} ({r['parent_id']})" if r["parent_id"] else "",
-                    (r["flags"] + (";" if r["flags"] and r["novelty_flags"] else "") + r["novelty_flags"]) or "none"]
-                   for r in top]))
-    if len(headline_rows) > len(top):
+    def unknown_table(rows: Sequence[dict[str, Any]], with_reason: bool) -> None:
+        top = list(rows)[:50]
+        headers = ["#", "formula", "score", "p_stable", "E above hull", "sites", "space group", "arm", "parent", "flags"]
+        if with_reason:
+            headers.append("close relative")
+        add(_md_table(headers,
+                      [[r["rank"], r["formula"], r["score"], r["p_stable"], r["e_above_hull_ev_per_atom"], r["nsites"],
+                        r["spacegroup"], r["arm"], f"{r['parent_formula']} ({r['parent_id']})" if r["parent_id"] else "",
+                        ";".join(x for x in (r["flags"], r["novelty_flags"]) if x) or "none"]
+                       + ([r["tier_reason"]] if with_reason else []) for r in top]))
+        if len(rows) > len(top):
+            add("")
+            add(f"Showing {len(top)} of {len(rows)}; the full list is in `unknown_candidates.csv`.")
         add("")
-        add(f"Showing {len(top)} of {len(headline_rows)}; the full list is in `unknown_candidates.csv`.")
+
+    tier_a = [r for r in headline_rows if r["tier"] == "A"]
+    tier_b = [r for r in headline_rows if r["tier"] != "A"]
+    add("## Unknown candidates, no close relative found (tier A)")
     add("")
+    add("Not found in any source checked, predicted within the hull-distance limit, and no lanthanide twin, "
+        "near composition or similar-ion parent was flagged. Ranked by score.")
+    add("")
+    unknown_table(tier_a, with_reason=False)
+    add("## Unknown candidates with a known close relative (tier B)")
+    add("")
+    add("The composition was not found, but a close relative was. These are the most likely to be known under "
+        "another name, or to be ordered models of a known disordered compound.")
+    add("")
+    unknown_table(tier_b, with_reason=True)
 
     add("## Already predicted elsewhere")
     add("")

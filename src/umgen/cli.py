@@ -63,6 +63,10 @@ def build_parser() -> argparse.ArgumentParser:
                        help="substitution sampling temperature; higher explores less likely swaps")
     p_run.add_argument("--max-sites", type=int, default=defaults.max_sites, help="atoms in the primitive cell (max 50)")
     p_run.add_argument("--max-elements", type=int, default=defaults.max_elements)
+    p_run.add_argument("--allow-hydrogen", action="store_true",
+                       help="also use hydrogen-bearing parents and substitutions (left out by default)")
+    p_run.add_argument("--exclude", default="", metavar="EL,EL",
+                       help="further elements to leave out, comma separated")
     p_run.add_argument("--model", default=defaults.model, choices=["mattersim-1m", "sevenn-0", "chgnet"])
     p_run.add_argument("--workers", type=int, default=defaults.workers, help="relaxation processes")
     p_run.add_argument("--ehull", type=float, default=defaults.ehull_keep,
@@ -100,14 +104,21 @@ def cmd_index(args: argparse.Namespace, cache_dir: Path) -> int:
     from .mp.client import MPClient
     from .mp.index import MPIndex
 
+    def progress(kind: str, done: int, total: int | None) -> None:
+        print(f"  {kind}: {done:,} of {total:,} rows" if total else f"  {kind}: {done:,} rows", file=sys.stderr)
+
     client = MPClient()
-    index = MPIndex.build(client, cache_dir, force=args.force, progress=lambda m: print(m, file=sys.stderr))
+    index = MPIndex.build(client, cache_dir, force=args.force, progress=progress)
     print(f"Materials Project index {index.db_version}: {index.n_summary} materials, {index.n_thermo} GGA/GGA+U thermo rows")
     if args.templates != 0:
         from .generate.templates import TemplatePool
         from .pairdist import build_library_from_pool
 
-        pool = TemplatePool(index, client, cache_dir)
+        defaults = RunConfig()
+        pool = TemplatePool(index, client, cache_dir, max_sites=defaults.max_sites,
+                            max_ehull=defaults.template_max_ehull,
+                            experimental_only=defaults.template_experimental_only,
+                            exclude_elements=defaults.exclude_elements, max_elements=defaults.max_elements)
         ids = [r["material_id"] for r in pool.rows]
         if args.templates > 0:
             step = max(1, len(ids) // args.templates)   # an even, deterministic spread over the sorted ids
@@ -135,6 +146,11 @@ def cmd_run(args: argparse.Namespace, cache_dir: Path, argv: Sequence[str]) -> i
     )
     if args.arms:
         config.arms = args.arms
+    excluded = set(config.exclude_elements)
+    if args.allow_hydrogen:
+        excluded.discard("H")
+    excluded |= {e.strip() for e in args.exclude.split(",") if e.strip()}
+    config.exclude_elements = tuple(sorted(excluded))
     unknown_sources = set(config.novelty_sources) - set(NOVELTY_SOURCES)
     if unknown_sources:
         print(f"unknown novelty sources: {sorted(unknown_sources)}; choose from {list(NOVELTY_SOURCES)}", file=sys.stderr)

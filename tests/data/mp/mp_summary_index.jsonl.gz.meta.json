@@ -1,0 +1,18 @@
+{
+  "kind": "summary",
+  "endpoint": "https://api.materialsproject.org/materials/summary/",
+  "query": {
+    "deprecated": "false",
+    "_fields": "material_id,formula_pretty,formula_anonymous,chemsys,nelements,nsites,energy_above_hull,formation_energy_per_atom,energy_per_atom,uncorrected_energy_per_atom,is_stable,theoretical,symmetry,volume,density,density_atomic,database_IDs,possible_species,band_gap,is_metal"
+  },
+  "db_version": "2026.09.28",
+  "api_version": "0.88.3",
+  "downloaded_at_utc": "2026-12-14T00:35:56Z",
+  "fixture": "subset of the full index: every row of the chemical systems (and sub-systems) listed in README.md",
+  "rows_written": 2654,
+  "unique_material_ids": 2654,
+  "output_file": "mp_summary_index.jsonl.gz",
+  "output_bytes": 260126,
+  "sha256": "2e9874a908648b03812598879551d47e8c5e9404deb294a6245cfcd3ac9ecce3",
+  "complete": true
+}

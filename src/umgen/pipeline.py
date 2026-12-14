@@ -36,9 +36,9 @@ from .types import Candidate
 
 log = logging.getLogger(__name__)
 
-# Relaxation flags that mean the result cannot be used at all. Every other flag only lowers the score.
-HARD_RELAX_FLAGS = ("pre_", "abort_", "relax_error", "static_eval_error", "post_atoms_too_close",
-                    "post_isolated_atoms", "post_energy_out_of_range", "worker_")
+# Relaxation flags that mean the result cannot be used at all (defined next to the relaxation code).
+# Every other flag only lowers the score.
+from .relax import HARD_FLAG_PREFIXES as HARD_RELAX_FLAGS  # noqa: E402
 ARM_STAT_KEYS = ("attempts", "generated", "plausible", "known_in_mp", "known_offline", "controls", "relaxed",
                  "within_keep", "unknown")
 SEED_SENSITIVE_EV = 0.010      # eV/atom difference between two relaxations that triggers the flag
@@ -88,6 +88,7 @@ class Pipeline:
         self.pair_library = None
         self.generators: dict[str, Any] = {}
         self.checker = None
+        self.alex_checker = None
         self._counter = 0
 
     # ------------------------------------------------------------------------------------------- set-up
@@ -220,7 +221,7 @@ class Pipeline:
                     n_controls += 1
                     to_relax.append(cand)
                 else:
-                    cand.reject("experimentally_known:" + ",".join(offline_hits))
+                    cand.reject("known_offline:" + ",".join(offline_hits))
             else:
                 to_relax.append(cand)
         return to_relax
@@ -394,7 +395,7 @@ class Pipeline:
 
         cfg = self.config
         if "alexandria" in cfg.novelty_sources:
-            alex_only = NoveltyChecker(self.index, cfg.cache_dir, sources=("alexandria",),
+            self.alex_checker = alex_only = NoveltyChecker(self.index, cfg.cache_dir, sources=("alexandria",),
                                        composition_tolerance=cfg.composition_tolerance)
             in_shortlist = {c.cid for c in shortlist}
             others = [c for c in evaluated if c.cid not in in_shortlist]
@@ -630,6 +631,15 @@ class Pipeline:
                  f"report at {out_dir / 'REPORT.md'}")
         return summary
 
+    def coverage_statement(self) -> str:
+        """What the novelty search covered, including the Alexandria-only lookups outside the shortlist."""
+        text = self.checker.coverage_statement() if self.checker is not None else ""
+        if self.alex_checker is not None:
+            extra = self.alex_checker.coverage_statement()
+            if extra:
+                text = (text + "\n\nAlexandria lookups for candidates outside the shortlist: " + extra).strip()
+        return text
+
     def recycle(self, drawn: list[Candidate]) -> None:
         """Offer the best survivors of a round as parents for the next one (the analogue of recycling)."""
         added = 0
@@ -672,7 +682,7 @@ class Pipeline:
             "funnel": {"totals": totals, "by_arm": {a: dict(s) for a, s in sorted(self.stats.items())},
                        "rejected_by_reason": dict(sorted(rejected.items()))},
             "validation": validation,
-            "coverage_statement": self.checker.coverage_statement(),
+            "coverage_statement": self.coverage_statement(),
             "not_checked": NOT_CHECKED,
             "timing_seconds": {k: round(v, 1) for k, v in self.timing.items()},
         }

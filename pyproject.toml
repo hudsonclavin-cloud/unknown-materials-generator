@@ -34,7 +34,7 @@ umgen = "umgen.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-umgen = ["novelty/data/*.json"]
+umgen = ["novelty/data/*.json", "novelty/data/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

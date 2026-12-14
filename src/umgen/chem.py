@@ -9,13 +9,16 @@ decoration order) are the ones measured in ``research/toolbox`` on real Material
 * The 50-atom limit is counted on the primitive cell (:func:`canonical_cell`): 33 of 346 tested MP
   structures exceed 50 sites in the conventional cell while every primitive cell is within the limit.
 * Oxidation states come from the bond-valence analyser first and an integer composition guess second
-  (:func:`decorate`); this succeeds for 66 of 80 real structures and for no intermetallic.
+  (:func:`decorate`); this succeeds for 63 of 80 real structures (62 by bond valence, 1 by the guess) and
+  for no intermetallic. The research counted 66 because it also accepted fractional guesses, which the
+  species-level substitution model cannot use.
 * Sameness is judged with ``ElementComparator`` (:data:`MATCHER`): with the default comparator a decorated
   and an undecorated copy of the same structure compare asymmetrically in pymatgen-core 2026.12.
 """
 from __future__ import annotations
 
 import logging
+import os
 import re
 from collections import defaultdict
 from functools import lru_cache
@@ -30,6 +33,12 @@ from pymatgen.symmetry.analyzer import SpacegroupAnalyzer
 from .types import MAX_SITES
 
 logger = logging.getLogger(__name__)
+
+# spglib reports recoverable internal failures ("spglib: ssm_get_exact_positions failed.") straight to the
+# C-level stderr, several lines per affected structure, which floods the log of a batch run. Its runtime
+# switch is this environment variable (checked in spglib 2.8.0: only the value OFF silences it). A value
+# set by the user wins.
+os.environ.setdefault("SPGLIB_WARNING", "OFF")
 
 # Elements that can act as the anion in a salt-like compound. A composition without any of them is
 # treated as an intermetallic: no oxidation-state model applies (BVAnalyzer and the composition guess
@@ -184,7 +193,7 @@ def decorate(structure: Structure) -> tuple[Structure | None, str]:
 def average_oxidation_states(decorated: Structure) -> dict[str, float]:
     """Mean oxidation state per element symbol of a decorated structure (fractional for mixed valence)."""
     sums: dict[str, float] = defaultdict(float)
-    counts: dict[str, int] = defaultdict(int)
+    counts: dict[str, float] = defaultdict(float)
     for site in decorated:
         for specie, amount in site.species.items():
             sums[specie.symbol] += float(getattr(specie, "oxi_state", 0.0) or 0.0) * amount
