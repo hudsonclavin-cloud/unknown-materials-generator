@@ -1,0 +1,77 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Sr8ZrRu7O24; candidate s1-r1-orbit-00371; generator arm orbit; parent mp-aaaaagsb (SrRuO3)
+# predicted energy above hull 0.0087 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.848; score 77.3
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Sr8ZrRu7O24
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   5.66928995
+_cell_length_b   9.74653876
+_cell_length_c   9.81201539
+_cell_angle_alpha   99.85984718
+_cell_angle_beta   90.73097672
+_cell_angle_gamma   106.24009026
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Sr8ZrRu7O24
+_chemical_formula_sum   'Sr8 Zr1 Ru7 O24'
+_cell_volume   511.79491190
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Sr  Sr0  1  0.43643489  0.87154516  0.80598394  1  66.50000000
+  Sr  Sr1  1  0.69119384  0.37394628  0.55894699  1  67.60000000
+  Sr  Sr2  1  0.94130940  0.87344706  0.31114923  1  68.00000000
+  Sr  Sr3  1  0.19144268  0.37770731  0.06005908  1  66.20000000
+  Sr  Sr4  1  0.56638147  0.12835759  0.19404317  1  66.70000000
+  Sr  Sr5  1  0.81118655  0.62212108  0.93994567  1  66.50000000
+  Sr  Sr6  1  0.06150117  0.12622563  0.68888376  1  67.90000000
+  Sr  Sr7  1  0.31148297  0.62578649  0.44116923  1  67.40000000
+  Zr  Zr8  1  0.00135229  0.99987321  0.00005829  1  98.80000000
+  Ru  Ru9  1  0.25191929  0.50212572  0.75011333  1  97.00000000
+  Ru  Ru10  1  0.50150323  0.99991310  0.50003607  1  96.50000000
+  Ru  Ru11  1  0.75084622  0.49766966  0.24999302  1  97.00000000
+  Ru  Ru12  1  0.37489879  0.74431679  0.12787285  1  98.00000000
+  Ru  Ru13  1  0.62786853  0.25549138  0.87223578  1  98.10000000
+  Ru  Ru14  1  0.87359514  0.74701071  0.61993107  1  96.20000000
+  Ru  Ru15  1  0.12924425  0.25275973  0.38017205  1  96.40000000
+  O  O16  1  0.40246749  0.89457249  0.30224369  1  98.00000000
+  O  O17  1  0.65003030  0.39528385  0.05193245  1  98.50000000
+  O  O18  1  0.90542723  0.88907496  0.79696305  1  98.80000000
+  O  O19  1  0.15252780  0.39765951  0.55464514  1  99.80000000
+  O  O20  1  0.21510540  0.86323869  0.03080608  1  99.30000000
+  O  O21  1  0.46296609  0.37107623  0.77347087  1  92.80000000
+  O  O22  1  0.71185831  0.86764037  0.52373645  1  91.90000000
+  O  O23  1  0.96431428  0.36728166  0.27559617  1  93.40000000
+  O  O24  1  0.78761853  0.13650621  0.96924967  1  99.30000000
+  O  O25  1  0.03842501  0.63241647  0.72440561  1  93.40000000
+  O  O26  1  0.29143125  0.13238316  0.47647048  1  91.90000000
+  O  O27  1  0.53996798  0.62887991  0.22678110  1  92.80000000
+  O  O28  1  0.60040154  0.10529233  0.69784289  1  98.00000000
+  O  O29  1  0.85038033  0.60212696  0.44544720  1  99.80000000
+  O  O30  1  0.09712372  0.11059338  0.20319249  1  98.80000000
+  O  O31  1  0.35260817  0.60452766  0.94819202  1  98.50000000
+  O  O32  1  0.70198997  0.85806638  0.07426566  1  99.70000000
+  O  O33  1  0.96705419  0.36323647  0.82341119  1  98.20000000
+  O  O34  1  0.21305461  0.85908843  0.57111801  1  96.20000000
+  O  O35  1  0.46563714  0.35885057  0.32495726  1  97.00000000
+  O  O36  1  0.03572307  0.63650574  0.17665485  1  98.20000000
+  O  O37  1  0.30078149  0.14164816  0.92585773  1  99.70000000
+  O  O38  1  0.53720223  0.64096546  0.67518365  1  97.00000000
+  O  O39  1  0.78996561  0.14072121  0.42903786  1  96.40000000

@@ -1,0 +1,48 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Gd2(CN2)3; candidate s1-r1-ionic-00351; generator arm ionic; parent mp-aaabgizi (Sm2(CN2)3)
+# predicted energy above hull -0.3265 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.97; score 42.6
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Gd2(CN2)3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   7.57795617
+_cell_length_b   7.57756418
+_cell_length_c   5.25945292
+_cell_angle_alpha   83.51900703
+_cell_angle_beta   96.48214765
+_cell_angle_gamma   150.34864323
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Gd2(CN2)3
+_chemical_formula_sum   'Gd2 C3 N6'
+_cell_volume   148.38888836
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Gd  Gd0  1  0.14618766  0.87790608  0.07214521  1  34.00000000
+  Gd  Gd1  1  0.87807452  0.14606448  0.93326810  1  34.00000000
+  C  C2  1  0.68277652  0.34118348  0.59038724  1  99.70000000
+  C  C3  1  0.34125631  0.68268547  0.41504486  1  99.70000000
+  C  C4  1  0.01250799  0.01216557  0.50244659  1  100.00000000
+  N  N5  1  0.02117581  0.00337753  0.73882501  1  100.00000000
+  N  N6  1  0.32416764  0.70030424  0.17645932  1  99.70000000
+  N  N7  1  0.35554764  0.66794060  0.64844419  1  99.80000000
+  N  N8  1  0.00363210  0.02101317  0.26603290  1  100.00000000
+  N  N9  1  0.70053969  0.32412775  0.82895929  1  99.70000000
+  N  N10  1  0.66794343  0.35536490  0.35697943  1  99.80000000

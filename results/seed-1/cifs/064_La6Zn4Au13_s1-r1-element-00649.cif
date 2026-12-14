@@ -1,0 +1,60 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula La6Zn4Au13; candidate s1-r1-element-00649; generator arm element; parent mp-aaacpvii (La6Zn4Pd13)
+# predicted energy above hull -0.0267 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.871; score 71.9
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_La6Zn4Au13
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   8.82975988
+_cell_length_b   8.82952599
+_cell_length_c   8.82784498
+_cell_angle_alpha   109.49006258
+_cell_angle_beta   109.47804703
+_cell_angle_gamma   109.45198287
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   La6Zn4Au13
+_chemical_formula_sum   'La6 Zn4 Au13'
+_cell_volume   529.76660851
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  La  La0  1  0.69742393  0.69705195  0.00158095  1  74.00000000
+  La  La1  1  0.30445512  0.00064219  0.30476178  1  73.40000000
+  La  La2  1  0.00133389  0.30403232  0.30513089  1  73.90000000
+  La  La3  1  0.30438094  0.30383786  0.00171888  1  74.20000000
+  La  La4  1  0.69753225  0.00054160  0.69822476  1  74.00000000
+  La  La5  1  0.00110193  0.69717022  0.69818291  1  74.50000000
+  Zn  Zn6  1  0.00084444  0.00061142  0.50266889  1  99.50000000
+  Zn  Zn7  1  0.00117522  0.50136252  0.00190394  1  99.60000000
+  Zn  Zn8  1  0.50121251  0.00037571  0.00142545  1  99.60000000
+  Zn  Zn9  1  0.50080572  0.49993553  0.50101660  1  99.50000000
+  Au  Au10  1  0.32092974  0.32212541  0.64358496  1  97.90000000
+  Au  Au11  1  0.67950367  0.99907557  0.32219874  1  97.80000000
+  Au  Au12  1  0.00298148  0.68109634  0.32390454  1  97.90000000
+  Au  Au13  1  0.68096931  0.32270370  0.00355116  1  97.90000000
+  Au  Au14  1  0.32289206  0.64274882  0.32177552  1  97.90000000
+  Au  Au15  1  0.99946166  0.32114686  0.68031605  1  98.00000000
+  Au  Au16  1  0.32128234  0.67903722  0.00036041  1  98.20000000
+  Au  Au17  1  0.32335863  0.00227712  0.68201251  1  97.90000000
+  Au  Au18  1  0.64344381  0.32087882  0.32361262  1  97.90000000
+  Au  Au19  1  0.68087226  0.67857700  0.35937331  1  97.80000000
+  Au  Au20  1  0.67898514  0.35843001  0.68131650  1  97.80000000
+  Au  Au21  1  0.35895318  0.68007553  0.67984831  1  98.10000000
+  Au  Au22  1  0.00078449  0.00034701  0.00135334  1  93.70000000

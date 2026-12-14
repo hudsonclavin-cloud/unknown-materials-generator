@@ -1,0 +1,65 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula RbLiZn2SO2; candidate s1-r1-orbit-00628; generator arm orbit; parent mp-aaaabbgo (RbLiZn2O3)
+# predicted energy above hull 0.0623 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.808; score 68.2
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_RbLiZn2SO2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   11.04516081
+_cell_length_b   11.05072006
+_cell_length_c   3.65519553
+_cell_angle_alpha   90.03055601
+_cell_angle_beta   90.00109606
+_cell_angle_gamma   90.02725561
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   RbLiZn2SO2
+_chemical_formula_sum   'Rb4 Li4 Zn8 S4 O8'
+_cell_volume   446.14201401
+_cell_formula_units_Z   4
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Rb  Rb0  1  0.38444446  0.38240610  0.00361792  1  86.10000000
+  Rb  Rb1  1  0.88338176  0.11633476  0.50191616  1  85.50000000
+  Rb  Rb2  1  0.11743353  0.88451786  0.49746416  1  75.70000000
+  Rb  Rb3  1  0.61522853  0.61591104  0.99588081  1  74.90000000
+  Li  Li4  1  0.77876875  0.77875778  0.49520867  1  81.80000000
+  Li  Li5  1  0.22127218  0.22162033  0.50291885  1  79.90000000
+  Li  Li6  1  0.27768347  0.72113208  0.99655272  1  80.70000000
+  Li  Li7  1  0.72338218  0.27970367  0.99907039  1  79.90000000
+  Zn  Zn8  1  0.33960824  0.06486789  0.00033828  1  80.50000000
+  Zn  Zn9  1  0.66101489  0.93422941  0.99634400  1  82.70000000
+  Zn  Zn10  1  0.43531551  0.83890409  0.49649932  1  81.30000000
+  Zn  Zn11  1  0.56580281  0.15970223  0.49962405  1  81.10000000
+  Zn  Zn12  1  0.06553880  0.34038599  0.00136688  1  80.50000000
+  Zn  Zn13  1  0.83979878  0.43732603  0.49701299  1  80.40000000
+  Zn  Zn14  1  0.15984027  0.56494970  0.49638657  1  82.70000000
+  Zn  Zn15  1  0.93437575  0.66175378  0.99369847  1  83.30000000
+  S  S16  1  0.87157933  0.87189973  0.99516597  1  81.80000000
+  S  S17  1  0.36994630  0.62892564  0.49641916  1  80.70000000
+  S  S18  1  0.63008565  0.37007684  0.49934151  1  79.90000000
+  S  S19  1  0.12921549  0.12972847  0.00244855  1  79.90000000
+  O  O20  1  0.38705510  0.14177797  0.50125616  1  92.60000000
+  O  O21  1  0.85687288  0.61541825  0.49394303  1  92.90000000
+  O  O22  1  0.14277512  0.38653596  0.50120180  1  93.30000000
+  O  O23  1  0.88762884  0.36171365  0.99695079  1  93.80000000
+  O  O24  1  0.61374060  0.85694063  0.49595389  1  92.70000000
+  O  O25  1  0.64251313  0.11260100  0.99920428  1  93.10000000
+  O  O26  1  0.35855201  0.88649603  0.99663370  1  93.00000000
+  O  O27  1  0.11232869  0.64133304  0.99706231  1  93.10000000

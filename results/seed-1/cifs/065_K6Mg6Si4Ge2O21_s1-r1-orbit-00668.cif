@@ -1,0 +1,76 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula K6Mg6Si4Ge2O21; candidate s1-r1-orbit-00668; generator arm orbit; parent mp-aaacgaoh (K2Mg2Si2O7)
+# predicted energy above hull 0.0534 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.816; score 71.7
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_K6Mg6Si4Ge2O21
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   8.49602701
+_cell_length_b   8.49589938
+_cell_length_c   8.49701927
+_cell_angle_alpha   63.94025726
+_cell_angle_beta   63.93542194
+_cell_angle_gamma   63.94371463
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   K6Mg6Si4Ge2O21
+_chemical_formula_sum   'K6 Mg6 Si4 Ge2 O21'
+_cell_volume   471.33669336
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  K  K0  1  0.49828821  0.16728729  0.83314073  1  53.40000000
+  K  K1  1  0.83240232  0.49933679  0.16698747  1  53.40000000
+  K  K2  1  0.16611317  0.83362845  0.49895607  1  53.50000000
+  K  K3  1  0.50024408  0.83287591  0.16666553  1  53.40000000
+  K  K4  1  0.83157134  0.16696094  0.50078782  1  53.40000000
+  K  K5  1  0.16605611  0.50106434  0.83230417  1  53.50000000
+  Mg  Mg6  1  0.33077070  0.66772141  0.00038766  1  90.00000000
+  Mg  Mg7  1  0.66683148  0.00023657  0.33219625  1  89.50000000
+  Mg  Mg8  1  0.99934490  0.33226481  0.66809614  1  88.10000000
+  Mg  Mg9  1  0.33085155  0.00010675  0.66882311  1  89.20000000
+  Mg  Mg10  1  0.66692531  0.33174014  0.99964835  1  88.70000000
+  Mg  Mg11  1  0.99873590  0.66835467  0.33172075  1  89.50000000
+  Si  Si12  1  0.58430557  0.58615247  0.58567891  1  84.00000000
+  Si  Si13  1  0.92000139  0.92092212  0.92008769  1  92.80000000
+  Si  Si14  1  0.07782624  0.07919955  0.08025095  1  92.80000000
+  Si  Si15  1  0.41331497  0.41463716  0.41443725  1  83.90000000
+  Ge  Ge16  1  0.25378240  0.25475118  0.25597888  1  88.80000000
+  Ge  Ge17  1  0.74392074  0.74482873  0.74478434  1  88.60000000
+  O  O18  1  0.16027705  0.16131877  0.16794752  1  88.80000000
+  O  O19  1  0.49837778  0.50194325  0.49895844  1  83.90000000
+  O  O20  1  0.83690411  0.83714045  0.83462225  1  88.60000000
+  O  O21  1  0.28993985  0.59725100  0.29052971  1  99.70000000
+  O  O22  1  0.61513618  0.94863672  0.61664411  1  97.30000000
+  O  O23  1  0.95544392  0.26536722  0.95719869  1  99.50000000
+  O  O24  1  0.26412465  0.95687334  0.95716477  1  99.50000000
+  O  O25  1  0.59632650  0.29132700  0.29096888  1  99.80000000
+  O  O26  1  0.94741546  0.61599595  0.61643143  1  97.10000000
+  O  O27  1  0.29019350  0.29126275  0.59807412  1  99.80000000
+  O  O28  1  0.61533531  0.61634046  0.94866010  1  97.00000000
+  O  O29  1  0.95462371  0.95578757  0.26506592  1  99.50000000
+  O  O30  1  0.38266866  0.05158506  0.38450543  1  97.40000000
+  O  O31  1  0.70755331  0.40274959  0.70905300  1  99.80000000
+  O  O32  1  0.04300712  0.73480459  0.04275338  1  99.50000000
+  O  O33  1  0.73386121  0.04344410  0.04305707  1  99.50000000
+  O  O34  1  0.05050736  0.38416445  0.38395211  1  97.50000000
+  O  O35  1  0.40146515  0.70945707  0.70942294  1  99.80000000
+  O  O36  1  0.38235693  0.38269874  0.05152785  1  96.60000000
+  O  O37  1  0.70793158  0.70951982  0.40280915  1  99.80000000
+  O  O38  1  0.04271289  0.04445049  0.73488344  1  99.50000000

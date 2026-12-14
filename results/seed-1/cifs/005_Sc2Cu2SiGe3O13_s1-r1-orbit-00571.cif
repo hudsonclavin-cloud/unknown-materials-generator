@@ -1,0 +1,79 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Sc2Cu2SiGe3O13; candidate s1-r1-orbit-00571; generator arm orbit; parent mp-aaaabdnh (Sc2Cu2Ge4O13)
+# predicted energy above hull 0.0259 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.836; score 81.5
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Sc2Cu2SiGe3O13
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.97895665
+_cell_length_b   8.85705458
+_cell_length_c   12.35130729
+_cell_angle_alpha   90.00320868
+_cell_angle_beta   96.07659459
+_cell_angle_gamma   90.01329610
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Sc2Cu2SiGe3O13
+_chemical_formula_sum   'Sc4 Cu4 Si2 Ge6 O26'
+_cell_volume   541.61853139
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Sc  Sc0  1  0.04604259  0.56204203  0.37376930  1  94.20000000
+  Sc  Sc1  1  0.95831754  0.06208936  0.62692007  1  94.20000000
+  Sc  Sc2  1  0.95826851  0.43652822  0.62683005  1  94.00000000
+  Sc  Sc3  1  0.04626368  0.93650345  0.37390559  1  94.00000000
+  Cu  Cu4  1  0.04906180  0.49682233  0.12449541  1  95.60000000
+  Cu  Cu5  1  0.95564118  0.99681580  0.87620942  1  95.60000000
+  Cu  Cu6  1  0.95640539  0.50126046  0.87625266  1  95.70000000
+  Cu  Cu7  1  0.04816243  0.00118947  0.12450719  1  95.50000000
+  Si  Si8  1  0.63932551  0.24900458  0.00728208  1  99.80000000
+  Si  Si9  1  0.36524363  0.74920070  0.99339829  1  99.80000000
+  Ge  Ge10  1  0.40339132  0.24936427  0.48213102  1  99.60000000
+  Ge  Ge11  1  0.60105574  0.74920892  0.51859390  1  99.60000000
+  Ge  Ge12  1  0.68091775  0.24915571  0.24676577  1  97.10000000
+  Ge  Ge13  1  0.32351828  0.74921101  0.75391000  1  97.30000000
+  Ge  Ge14  1  0.51453050  0.24937545  0.76968195  1  99.60000000
+  Ge  Ge15  1  0.49002811  0.74932954  0.23101820  1  99.60000000
+  O  O16  1  0.18041618  0.90287089  0.99638816  1  99.30000000
+  O  O17  1  0.82397723  0.40283220  0.00431061  1  99.30000000
+  O  O18  1  0.82266787  0.09474488  0.00426595  1  99.30000000
+  O  O19  1  0.18208292  0.59482116  0.99643809  1  99.30000000
+  O  O20  1  0.71369655  0.24932001  0.56538237  1  98.30000000
+  O  O21  1  0.29063743  0.74924413  0.43534450  1  98.40000000
+  O  O22  1  0.12559242  0.91544467  0.74798784  1  95.60000000
+  O  O23  1  0.87888750  0.41541068  0.25269310  1  95.60000000
+  O  O24  1  0.87853794  0.08280037  0.25280520  1  95.50000000
+  O  O25  1  0.12616584  0.58276455  0.74803720  1  95.70000000
+  O  O26  1  0.79222707  0.91588138  0.50583745  1  94.00000000
+  O  O27  1  0.21219273  0.41595652  0.49484982  1  94.00000000
+  O  O28  1  0.21213315  0.08269521  0.49500062  1  94.20000000
+  O  O29  1  0.79249027  0.58277011  0.50574620  1  94.20000000
+  O  O30  1  0.48196752  0.24909454  0.11816693  1  99.80000000
+  O  O31  1  0.52253453  0.74947158  0.88249077  1  99.80000000
+  O  O32  1  0.79272270  0.74925253  0.31911469  1  98.20000000
+  O  O33  1  0.21198695  0.24936797  0.68156761  1  98.20000000
+  O  O34  1  0.55887401  0.74913383  0.65924907  1  97.30000000
+  O  O35  1  0.44589515  0.24923210  0.34145040  1  97.10000000
+  O  O36  1  0.59874826  0.74945986  0.09783970  1  99.80000000
+  O  O37  1  0.40562885  0.24914806  0.90286443  1  99.80000000
+  O  O38  1  0.28823600  0.58585365  0.24265678  1  99.80000000
+  O  O39  1  0.71651821  0.08592710  0.75813538  1  99.80000000
+  O  O40  1  0.71612403  0.41296288  0.75807804  1  99.80000000
+  O  O41  1  0.28840370  0.91284062  0.24267035  1  99.80000000

@@ -1,0 +1,61 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula NaTl4Ag3(TeO3)4; candidate s1-r1-orbit-00648; generator arm orbit; parent mp-aaacpuxk (TlAgTeO3)
+# predicted energy above hull 0.0553 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.814; score 77.5
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_NaTl4Ag3(TeO3)4
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   5.27773912
+_cell_length_b   9.88702470
+_cell_length_c   9.90943965
+_cell_angle_alpha   69.93772559
+_cell_angle_beta   74.46791830
+_cell_angle_gamma   74.45347864
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   NaTl4Ag3(TeO3)4
+_chemical_formula_sum   'Na1 Tl4 Ag3 Te4 O12'
+_cell_volume   459.02042285
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Na  Na0  1  0.74474270  0.63509866  0.86236266  1  59.50000000
+  Tl  Tl1  1  0.42244934  0.45891054  0.71542932  1  96.80000000
+  Tl  Tl2  1  0.60546176  0.53531546  0.28673330  1  97.20000000
+  Tl  Tl3  1  0.10268198  0.28261954  0.53574006  1  96.70000000
+  Tl  Tl4  1  0.92483430  0.71743819  0.45929255  1  97.50000000
+  Ag  Ag5  1  0.24146300  0.36526451  0.14746420  1  85.80000000
+  Ag  Ag6  1  0.73786157  0.14603606  0.36352416  1  85.00000000
+  Ag  Ag7  1  0.24603329  0.85734846  0.63151085  1  84.80000000
+  Te  Te8  1  0.87013204  0.24872705  0.97083829  1  98.30000000
+  Te  Te9  1  0.08694066  0.75305819  0.02715207  1  98.50000000
+  Te  Te10  1  0.58690775  0.02317448  0.75540717  1  98.40000000
+  Te  Te11  1  0.36859297  0.97400471  0.24346473  1  98.60000000
+  O  O12  1  0.79433950  0.34597685  0.11699099  1  98.80000000
+  O  O13  1  0.25725679  0.65976758  0.87846526  1  98.50000000
+  O  O14  1  0.75135866  0.86745650  0.67083355  1  98.40000000
+  O  O15  1  0.29299448  0.12210668  0.33824240  1  98.60000000
+  O  O16  1  0.93624367  0.41210195  0.80510768  1  98.30000000
+  O  O17  1  0.16068655  0.59026134  0.19389590  1  99.40000000
+  O  O18  1  0.66011985  0.18738304  0.58977841  1  99.30000000
+  O  O19  1  0.43626043  0.80763083  0.40801124  1  99.30000000
+  O  O20  1  0.50959011  0.25748915  0.95936685  1  99.50000000
+  O  O21  1  0.72571620  0.73997696  0.04495049  1  98.10000000
+  O  O22  1  0.22418353  0.03980866  0.74273937  1  99.40000000
+  O  O23  1  0.00817891  0.96113621  0.25398758  1  99.50000000

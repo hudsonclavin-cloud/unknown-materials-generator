@@ -1,0 +1,77 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula BaCaAl4(SiO6)2; candidate s1-r1-orbit-00608; generator arm orbit; parent mp-aaacgagu (CaAl2SiO6)
+# predicted energy above hull 0.0842 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.79; score 70.2
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_BaCaAl4(SiO6)2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   5.40679331
+_cell_length_b   9.01437618
+_cell_length_c   9.81514633
+_cell_angle_alpha   89.99521605
+_cell_angle_beta   105.12411918
+_cell_angle_gamma   90.00700338
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   BaCaAl4(SiO6)2
+_chemical_formula_sum   'Ba2 Ca2 Al8 Si4 O24'
+_cell_volume   461.80945131
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Ba  Ba0  1  0.50245374  0.44204539  0.25029334  1  83.40000000
+  Ba  Ba1  1  0.50242007  0.55741253  0.75035941  1  83.40000000
+  Ca  Ca2  1  0.00226190  0.93801471  0.75011235  1  81.60000000
+  Ca  Ca3  1  0.00230580  0.06152564  0.25019890  1  81.90000000
+  Al  Al4  1  0.15251108  0.65762540  0.97272439  1  98.40000000
+  Al  Al5  1  0.85177477  0.65741445  0.52742898  1  98.40000000
+  Al  Al6  1  0.85214148  0.34207328  0.02748289  1  98.40000000
+  Al  Al7  1  0.15237652  0.34193097  0.47277856  1  98.40000000
+  Al  Al8  1  0.00180236  0.34095935  0.74987197  1  31.60000000
+  Al  Al9  1  0.50221441  0.84725510  0.25014753  1  76.60000000
+  Al  Al10  1  0.50220253  0.15218251  0.75020161  1  76.70000000
+  Al  Al11  1  0.00228860  0.65867116  0.25013639  1  32.20000000
+  Si  Si12  1  0.66097709  0.14760385  0.46023713  1  98.80000000
+  Si  Si13  1  0.34352001  0.14777638  0.04009390  1  98.90000000
+  Si  Si14  1  0.34322049  0.85158937  0.54006455  1  98.80000000
+  Si  Si15  1  0.66123427  0.85192284  0.96024764  1  98.90000000
+  O  O16  1  0.76267488  0.15342034  0.63517841  1  76.70000000
+  O  O17  1  0.67806625  0.99024557  0.38105277  1  96.20000000
+  O  O18  1  0.37511353  0.22527511  0.40744117  1  99.60000000
+  O  O19  1  0.26115836  0.69364613  0.15783750  1  88.50000000
+  O  O20  1  0.15148951  0.48100103  0.89321087  1  94.80000000
+  O  O21  1  0.86521450  0.75267362  0.89718187  1  98.40000000
+  O  O22  1  0.24187299  0.15320203  0.86518241  1  76.90000000
+  O  O23  1  0.32640223  0.99053523  0.11961051  1  96.20000000
+  O  O24  1  0.62939336  0.22548042  0.09288135  1  99.60000000
+  O  O25  1  0.74333966  0.69362390  0.34235460  1  88.40000000
+  O  O26  1  0.85194612  0.48052120  0.60629545  1  94.90000000
+  O  O27  1  0.13919246  0.75232968  0.60312534  1  98.40000000
+  O  O28  1  0.74341533  0.30586888  0.84239066  1  88.40000000
+  O  O29  1  0.85252174  0.51889184  0.10652821  1  94.80000000
+  O  O30  1  0.13957975  0.24718154  0.10307319  1  98.40000000
+  O  O31  1  0.24147561  0.84596273  0.36513274  1  76.60000000
+  O  O32  1  0.32638067  0.00891907  0.61949363  1  96.20000000
+  O  O33  1  0.62897772  0.77383010  0.59283608  1  99.60000000
+  O  O34  1  0.26093965  0.30584896  0.65788913  1  88.30000000
+  O  O35  1  0.15170341  0.51861394  0.39345561  1  94.80000000
+  O  O36  1  0.86508370  0.24679629  0.39718630  1  98.40000000
+  O  O37  1  0.76279613  0.84625489  0.13516832  1  76.70000000
+  O  O38  1  0.67848723  0.00922917  0.88092583  1  96.30000000
+  O  O39  1  0.37533338  0.77426580  0.90739344  1  99.60000000

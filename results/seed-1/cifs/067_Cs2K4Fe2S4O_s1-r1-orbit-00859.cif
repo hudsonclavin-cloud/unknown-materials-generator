@@ -1,0 +1,50 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Cs2K4Fe2S4O; candidate s1-r1-orbit-00859; generator arm orbit; parent mp-aaabctcq (Cs2K4Fe2O5)
+# predicted energy above hull -0.0258 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.87; score 71.4
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Cs2K4Fe2S4O
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   7.72515221
+_cell_length_b   7.72575958
+_cell_length_c   7.82353283
+_cell_angle_alpha   89.62575910
+_cell_angle_beta   90.30757772
+_cell_angle_gamma   62.42586730
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Cs2K4Fe2S4O
+_chemical_formula_sum   'Cs2 K4 Fe2 S4 O1'
+_cell_volume   413.86467773
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Cs  Cs0  1  0.66788746  0.32981369  0.25884193  1  97.10000000
+  Cs  Cs1  1  0.33294305  0.66422983  0.74504144  1  97.30000000
+  K  K2  1  0.21435239  0.21063448  0.00205041  1  92.60000000
+  K  K3  1  0.78648147  0.78223579  0.00190603  1  92.50000000
+  K  K4  1  0.79480110  0.79102205  0.50153302  1  89.80000000
+  K  K5  1  0.20611121  0.20222651  0.50161805  1  90.00000000
+  Fe  Fe6  1  0.17904729  0.81830564  0.17881904  1  98.30000000
+  Fe  Fe7  1  0.82237689  0.17497460  0.82456145  1  98.40000000
+  S  S8  1  0.14679626  0.54825013  0.25970554  1  100.00000000
+  S  S9  1  0.55209746  0.14297300  0.74328615  1  100.00000000
+  S  S10  1  0.85477169  0.44513499  0.74332205  1  100.00000000
+  S  S11  1  0.44896600  0.85084922  0.25994977  1  100.00000000
+  O  O12  1  0.00036086  0.99719244  0.00239607  1  98.30000000

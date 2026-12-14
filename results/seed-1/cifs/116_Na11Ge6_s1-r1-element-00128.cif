@@ -1,0 +1,71 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Na11Ge6; candidate s1-r1-element-00128; generator arm element; parent mp-aaaabrvr (Li11Ge6)
+# predicted energy above hull 0.0923 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.783; score 64.4
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Na11Ge6
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   14.50147465
+_cell_length_b   14.50027445
+_cell_length_c   12.22308619
+_cell_angle_alpha   89.98653852
+_cell_angle_beta   90.01131921
+_cell_angle_gamma   160.08332599
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Na11Ge6
+_chemical_formula_sum   'Na22 Ge12'
+_cell_volume   875.55149135
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Na  Na0  1  0.81894182  0.17922865  0.88490706  1  83.90000000
+  Na  Na1  1  0.18085400  0.82218746  0.11403919  1  84.10000000
+  Na  Na2  1  0.17382293  0.81736461  0.39001336  1  83.70000000
+  Na  Na3  1  0.81997397  0.17593212  0.61019093  1  83.70000000
+  Na  Na4  1  0.08281813  0.91084983  0.99344855  1  84.10000000
+  Na  Na5  1  0.91329135  0.08675253  0.00488246  1  83.90000000
+  Na  Na6  1  0.91479912  0.08235808  0.49432899  1  83.70000000
+  Na  Na7  1  0.08067156  0.91300783  0.50485070  1  83.70000000
+  Na  Na8  1  0.85888328  0.14393204  0.25024883  1  96.50000000
+  Na  Na9  1  0.13876569  0.85203003  0.74783961  1  96.30000000
+  Na  Na10  1  0.97623084  0.02677195  0.24691202  1  96.40000000
+  Na  Na11  1  0.02023631  0.96929217  0.74964731  1  96.50000000
+  Na  Na12  1  0.36244989  0.63377341  0.75198464  1  91.50000000
+  Na  Na13  1  0.63407181  0.36255098  0.25230047  1  91.60000000
+  Na  Na14  1  0.46361915  0.53252770  0.88302568  1  92.80000000
+  Na  Na15  1  0.53581239  0.46383057  0.11876553  1  92.30000000
+  Na  Na16  1  0.53403818  0.46613801  0.38061455  1  92.80000000
+  Na  Na17  1  0.46100003  0.53129085  0.62110750  1  91.80000000
+  Na  Na18  1  0.24039331  0.75660657  0.60793150  1  93.90000000
+  Na  Na19  1  0.75787506  0.23995366  0.38989611  1  94.50000000
+  Na  Na20  1  0.76254585  0.24346324  0.10806850  1  94.00000000
+  Na  Na21  1  0.24135300  0.75985926  0.89120963  1  94.50000000
+  Ge  Ge22  1  0.08057535  0.91741994  0.24945720  1  91.60000000
+  Ge  Ge23  1  0.91541449  0.07830061  0.75021923  1  91.50000000
+  Ge  Ge24  1  0.28322738  0.72032736  0.24947825  1  95.50000000
+  Ge  Ge25  1  0.71860858  0.28034979  0.74763962  1  95.60000000
+  Ge  Ge26  1  0.66358830  0.32815402  0.57202016  1  94.50000000
+  Ge  Ge27  1  0.33200090  0.66695461  0.42532456  1  94.50000000
+  Ge  Ge28  1  0.33489727  0.66949174  0.07351083  1  94.70000000
+  Ge  Ge29  1  0.66730571  0.33105925  0.92391876  1  94.70000000
+  Ge  Ge30  1  0.57927493  0.41247972  0.64506357  1  92.80000000
+  Ge  Ge31  1  0.41700208  0.58314568  0.35331915  1  92.90000000
+  Ge  Ge32  1  0.41955782  0.58516238  0.14681359  1  92.90000000
+  Ge  Ge33  1  0.57896312  0.41191487  0.85150748  1  92.80000000

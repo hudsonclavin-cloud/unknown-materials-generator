@@ -1,0 +1,304 @@
+{
+  "command": "umgen run --n 1000 --seed 1 --out results/seed-1 --workers 4 --phonons-top 6",
+  "config": {
+    "arms": {
+      "denovo": 0.05,
+      "element": 0.1,
+      "ionic": 0.45,
+      "orbit": 0.4
+    },
+    "cache_dir": "/workspace/unknown-materials-generator/.umgen_cache",
+    "composition_tolerance": 0.02,
+    "consistency_check": true,
+    "controls_fraction": 0.25,
+    "ehull_keep": 0.1,
+    "exclude_elements": [
+      "Ac",
+      "Am",
+      "Ar",
+      "At",
+      "Bk",
+      "Cf",
+      "Cm",
+      "Es",
+      "Fm",
+      "Fr",
+      "H",
+      "He",
+      "Kr",
+      "Lr",
+      "Md",
+      "Ne",
+      "No",
+      "Np",
+      "Pa",
+      "Pm",
+      "Po",
+      "Pu",
+      "Ra",
+      "Rn",
+      "Tc",
+      "Th",
+      "U",
+      "Xe",
+      "Yb"
+    ],
+    "fmax": 0.05,
+    "max_controls": 150,
+    "max_elements": 5,
+    "max_sites": 50,
+    "max_steps": 400,
+    "model": "mattersim-1m",
+    "n_candidates": 1000,
+    "novelty_sources": [
+      "mp",
+      "mc3d",
+      "uci",
+      "alexandria",
+      "cod",
+      "nemad",
+      "pubchem",
+      "openalex"
+    ],
+    "openalex_max": 200,
+    "out_dir": "results/seed-1",
+    "phonons_top": 6,
+    "rattle": 0.05,
+    "relax_timeout": 600.0,
+    "rounds": 1,
+    "seed": 1,
+    "temperature": 1.5,
+    "template_experimental_only": true,
+    "template_max_ehull": 0.05,
+    "workers": 4
+  },
+  "coverage_statement": "Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. \"Unknown\" therefore means \"not found in the sources listed\", not \"proven to be new\".\n\nAlexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. \"Unknown\" therefore means \"not found in the sources listed\", not \"proven to be new\".\n\nLiterature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. \"Unknown\" therefore means \"not found in the sources listed\", not \"proven to be new\".",
+  "databases": {
+    "materials_project": {
+      "db_version": "2026.09.28",
+      "n_summary": 154377,
+      "n_thermo": 152426
+    }
+  },
+  "finished_utc": "2026-12-14T07:11:22Z",
+  "funnel": {
+    "by_arm": {
+      "denovo": {
+        "attempts": 83,
+        "controls": 7,
+        "generated": 80,
+        "known_in_mp": 20,
+        "known_offline": 0,
+        "plausible": 77,
+        "relaxed": 62,
+        "unknown": 2,
+        "within_keep": 7
+      },
+      "element": {
+        "attempts": 172,
+        "controls": 2,
+        "generated": 68,
+        "known_in_mp": 8,
+        "known_offline": 0,
+        "plausible": 67,
+        "relaxed": 61,
+        "unknown": 25,
+        "within_keep": 36
+      },
+      "ionic": {
+        "attempts": 791,
+        "controls": 26,
+        "generated": 457,
+        "known_in_mp": 81,
+        "known_offline": 1,
+        "plausible": 409,
+        "relaxed": 350,
+        "unknown": 99,
+        "within_keep": 147
+      },
+      "orbit": {
+        "attempts": 716,
+        "controls": 2,
+        "generated": 395,
+        "known_in_mp": 5,
+        "known_offline": 0,
+        "plausible": 376,
+        "relaxed": 370,
+        "unknown": 184,
+        "within_keep": 190
+      }
+    },
+    "rejected_by_reason": {
+      "composition_in_materials_project": 77,
+      "implausible": 71,
+      "known_offline": 1,
+      "relaxation_failed": 8
+    },
+    "totals": {
+      "attempts": 1762,
+      "controls": 37,
+      "generated": 1000,
+      "known_in_mp": 114,
+      "known_offline": 1,
+      "plausible": 929,
+      "relaxed": 843,
+      "unknown": 310,
+      "within_keep": 380
+    }
+  },
+  "hull": "MP GGA_GGA+U 2026.09.28",
+  "literature_recheck": {
+    "at_utc": "2026-12-14T07:14:57Z",
+    "changed": {
+      "CaAlVO5": "inconclusive",
+      "Mn3SiO5": "inconclusive",
+      "Na2HgSeS": "inconclusive"
+    },
+    "searched": 120
+  },
+  "model": {
+    "checkpoint": "mattersim-v1.0.0-1M.pth",
+    "checkpoint_sha256": "28b0b0b0f13efefee06b47ea4c9105a26bd3e2c8396da193430da96b3b49a8be",
+    "ehull_mae_ev_per_atom": 0.016,
+    "energy_kind": "uncorrected",
+    "energy_mae_ev_per_atom": 0.014,
+    "extra": "mattersim",
+    "label": "MatterSim-v1.0.0-1M",
+    "license": "MIT",
+    "name": "mattersim-1m",
+    "package": "mattersim",
+    "requirement": "mattersim==1.2.5"
+  },
+  "not_checked": [
+    "No DFT calculation was run. All energies come from a machine-learned potential trained on DFT data.",
+    "Dynamic stability (phonons) is only checked for candidates listed with a phonon result.",
+    "Compositional disorder: an ordered model here may correspond in reality to a disordered solid solution or alloy that is already known. This was the main failure of published discovery claims.",
+    "Synthesizability: no reaction pathway, precursor or kinetic consideration.",
+    "Temperature and pressure: all energies are for zero temperature and zero pressure.",
+    "Magnetic order: the potential is given no magnetic configuration; errors are larger for transition-metal oxides and fluorides.",
+    "Databases that could not be reached: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents."
+  ],
+  "started_utc": "2026-12-14T05:19:16Z",
+  "timing_seconds": {
+    "consistency": 1054.6,
+    "controls": 2.9,
+    "generate_round1": 103.0,
+    "novelty": 2216.4,
+    "phonons": 616.3,
+    "relax_round1": 2709.4,
+    "setup": 4.7,
+    "total": 6726.0
+  },
+  "umgen_version": "0.1.0",
+  "validation": {
+    "alexandria": {
+      "by_threshold": [
+        {
+          "mae": 0.1379967692692583,
+          "mean_signed_error": -0.001464666463547668,
+          "n": 109,
+          "precision": 0.7857142857142857,
+          "predicted_positive": 42,
+          "recall": 0.5689655172413793,
+          "threshold": 0.05,
+          "true_positive": 33,
+          "truth_positive": 58
+        },
+        {
+          "mae": 0.1379967692692583,
+          "mean_signed_error": -0.001464666463547668,
+          "n": 109,
+          "precision": 0.9122807017543859,
+          "predicted_positive": 57,
+          "recall": 0.6666666666666666,
+          "threshold": 0.1,
+          "true_positive": 52,
+          "truth_positive": 78
+        }
+      ],
+      "n": 109
+    },
+    "calibration": {
+      "a": 1.768722404945796,
+      "b": -5.2776712066618625,
+      "brier": 0.15966969873823675,
+      "kind": "alexandria",
+      "n": 109,
+      "n_positive": 78,
+      "note": "logistic fit on 109 known-answer cases (78 within 0.10 eV/atom of the hull)",
+      "threshold": 0.1
+    },
+    "controls": {
+      "by_threshold": [
+        {
+          "mae": 0.12137861111111113,
+          "mean_signed_error": 0.10757861111111111,
+          "n": 36,
+          "precision": 1.0,
+          "predicted_positive": 19,
+          "recall": 0.6551724137931034,
+          "threshold": 0.05,
+          "true_positive": 19,
+          "truth_positive": 29
+        },
+        {
+          "mae": 0.12137861111111113,
+          "mean_signed_error": 0.10757861111111111,
+          "n": 36,
+          "precision": 0.9583333333333334,
+          "predicted_positive": 24,
+          "recall": 0.7666666666666667,
+          "threshold": 0.1,
+          "true_positive": 23,
+          "truth_positive": 30
+        }
+      ],
+      "mae_matched": 0.02769,
+      "mse_matched": 0.01706142857142857,
+      "n": 36,
+      "n_matched": 7
+    },
+    "experimental_list": {
+      "median_e_above_hull": null,
+      "n": 0,
+      "within_keep": 0
+    },
+    "reliability": [
+      {
+        "mean_predicted": 0.08853096239400222,
+        "n": 5,
+        "observed_fraction": 0.2,
+        "p_high": 0.2,
+        "p_low": 0.0
+      },
+      {
+        "mean_predicted": 0.2897806813712945,
+        "n": 5,
+        "observed_fraction": 0.4,
+        "p_high": 0.4,
+        "p_low": 0.2
+      },
+      {
+        "mean_predicted": 0.49715596618955715,
+        "n": 8,
+        "observed_fraction": 0.375,
+        "p_high": 0.6,
+        "p_low": 0.4
+      },
+      {
+        "mean_predicted": 0.7197259569100981,
+        "n": 39,
+        "observed_fraction": 0.6153846153846154,
+        "p_high": 0.8,
+        "p_low": 0.6
+      },
+      {
+        "mean_predicted": 0.8469680364112315,
+        "n": 52,
+        "observed_fraction": 0.9230769230769231,
+        "p_high": 1.0,
+        "p_low": 0.8
+      }
+    ]
+  }
+}

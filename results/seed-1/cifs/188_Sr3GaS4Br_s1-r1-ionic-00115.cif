@@ -1,0 +1,73 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Sr3GaS4Br; candidate s1-r1-ionic-00115; generator arm ionic; parent mp-aaacqodq (Ba3GaS4Br)
+# predicted energy above hull 0.0431 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.824; score 51.7
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Sr3GaS4Br
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   8.38102345
+_cell_length_b   9.28355383
+_cell_length_c   12.09906404
+_cell_angle_alpha   89.89919373
+_cell_angle_beta   89.99118199
+_cell_angle_gamma   90.00674994
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Sr3GaS4Br
+_chemical_formula_sum   'Sr12 Ga4 S16 Br4'
+_cell_volume   941.37445888
+_cell_formula_units_Z   4
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Sr  Sr0  1  0.42694067  0.75161836  0.48183944  1  72.40000000
+  Sr  Sr1  1  0.07650320  0.74962084  0.98154882  1  72.30000000
+  Sr  Sr2  1  0.57640726  0.25164983  0.51937607  1  71.80000000
+  Sr  Sr3  1  0.92708591  0.24992858  0.01895473  1  72.90000000
+  Sr  Sr4  1  0.92301480  0.51157704  0.32694762  1  7.00000000
+  Sr  Sr5  1  0.58073228  0.98993951  0.82773372  1  7.10000000
+  Sr  Sr6  1  0.08034230  0.01178422  0.67195556  1  8.10000000
+  Sr  Sr7  1  0.42443026  0.48983096  0.17344536  1  8.90000000
+  Sr  Sr8  1  0.10873725  0.46768813  0.65557688  1  0.80000000
+  Sr  Sr9  1  0.39309400  0.03365506  0.15593955  1  0.70000000
+  Sr  Sr10  1  0.89456290  0.96773889  0.34538086  1  1.20000000
+  Sr  Sr11  1  0.60757753  0.53387943  0.84553847  1  1.30000000
+  Ga  Ga12  1  0.69596405  0.75485138  0.11235644  1  92.00000000
+  Ga  Ga13  1  0.80731270  0.74669155  0.61248162  1  92.50000000
+  Ga  Ga14  1  0.30790373  0.25397259  0.88853105  1  92.40000000
+  Ga  Ga15  1  0.19510252  0.24775487  0.38840127  1  92.30000000
+  S  S16  1  0.82202687  0.54777486  0.06578197  1  98.70000000
+  S  S17  1  0.68137296  0.95357841  0.56485167  1  98.70000000
+  S  S18  1  0.18068756  0.04797274  0.93618190  1  98.40000000
+  S  S19  1  0.32312977  0.45365623  0.43556684  1  98.70000000
+  S  S20  1  0.17179726  0.45895340  0.90684143  1  92.40000000
+  S  S21  1  0.33015863  0.04241275  0.40829352  1  92.30000000
+  S  S22  1  0.83430658  0.95844744  0.09367408  1  92.00000000
+  S  S23  1  0.66898593  0.54281955  0.59444661  1  92.50000000
+  S  S24  1  0.64902821  0.72122410  0.29670769  1  100.00000000
+  S  S25  1  0.85421255  0.78060054  0.79658625  1  99.90000000
+  S  S26  1  0.35440490  0.22042825  0.70430432  1  99.90000000
+  S  S27  1  0.14928451  0.28139806  0.20408401  1  99.90000000
+  S  S28  1  0.46689178  0.75991447  0.01060504  1  99.80000000
+  S  S29  1  0.03618292  0.74108851  0.51045878  1  99.90000000
+  S  S30  1  0.53719192  0.25851629  0.99020902  1  99.90000000
+  S  S31  1  0.96567211  0.24375683  0.48986729  1  99.80000000
+  Br  Br32  1  0.17057801  0.74513172  0.23063994  1  0.90000000
+  Br  Br33  1  0.33296570  0.75736125  0.73070070  1  0.90000000
+  Br  Br34  1  0.83376202  0.24499663  0.77019465  1  0.80000000
+  Br  Br35  1  0.66948220  0.25466631  0.27034215  1  0.80000000

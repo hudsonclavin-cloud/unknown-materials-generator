@@ -21,6 +21,7 @@ python -m venv .venv
 
 umgen index                      # once: Materials Project index (~4 min, ~315 requests) + 3,000 parent structures
 umgen run --n 400 --seed 0       # draw, gate, relax, place on hull, check novelty, report
+umgen recheck results/seed-0     # finish the metered literature search the run's allowance did not reach
 umgen check Li3YCl6 Tb2O2SO4     # novelty cascade for given formulas
 umgen web results/seed-0         # export a run for the explorer page in web/
 ```
@@ -125,6 +126,47 @@ Measured by the module tests and the research behind them (details in the test f
   against the live services.
 
 Each run measures itself again on its own controls and Alexandria cases; see its `REPORT.md`.
+
+## First production run: `results/seed-1`
+
+`umgen run --n 1000 --seed 1 --out results/seed-1 --workers 4 --phonons-top 6` (1 h 52 min on 4 CPU
+cores), then `umgen recheck results/seed-1` to finish the literature search for the 120 unknown
+candidates the run's 200-search OpenAlex allowance had not reached. Browse it in the explorer page.
+
+| step | count |
+|---|---|
+| draws (1,762 attempts) | 1,000 |
+| passed the geometry gates | 929 |
+| already in Materials Project (37 kept as controls) | 114 |
+| relaxed, controls included | 843 |
+| new to Materials Project, placed on the hull | 807 |
+| predicted within 0.10 eV/atom of the hull | 380 |
+| of those, not found in any source: **tier A** (no known close relative) | **226** |
+| of those, not found, but a close relative is known: tier B | 84 |
+| already predicted in Alexandria | 46 |
+| found in the literature or experimental lists, or the check could not decide | 24 |
+
+How far to trust it, measured in this run:
+
+- Known answers: on 109 Alexandria compositions absent from Materials Project, 91 % of those predicted
+  within 0.10 eV/atom really are (DFT), and 67 % of the real ones are found. On 36 Materials Project
+  controls: 96 % and 77 %. Mean absolute error is 0.14 and 0.12 eV/atom, but most of it comes from the
+  generator not reproducing the ground-state structure: on the 7 controls where it did, the error is
+  0.028 eV/atom; where it did not, the prediction is a median 0.11 eV/atom too high.
+- The calibrated probability of being within 0.10 eV/atom varies little across the shortlist (about 0.78
+  at 0.10 eV/atom to 0.89 at −0.06), so within the list the predicted hull distance separates good from
+  bad only weakly. Expect roughly one in ten candidates to be confirmed by DFT (see the prior above);
+  this run's 91 % is measured on compositions someone already thought worth computing, so it is an
+  upper bound.
+- 48 of the 310 unknowns are predicted below the known hull. Taken literally, each would be a new
+  ground state; more often a strongly negative value is a potential error, so these need DFT first.
+- 76 of the 310 have no symmetry (P1) and 41 only an inversion centre (P-1). Many are partial
+  substitutions in a supercell; they may be ordered models of a disordered solid.
+- Phonons were computed for the 6 unknowns lowest on the hull: CuNiSbS2O, Rb2LiTm4TlF16, LiErBr3 and
+  Gd2(CN2)3 have no imaginary modes; LaSeF9 (−0.88 THz) and Rb6TeIrO9 (−0.50 THz) are dynamically
+  unstable in the structure given. The top of the ranked list has no phonon check yet.
+- The recheck turned 3 of 120 verdicts inconclusive (CaAlVO5, Mn3SiO5, Na2HgSeS): OpenAlex returned
+  papers that could not be confirmed to name the formula.
 
 ## Coverage
 

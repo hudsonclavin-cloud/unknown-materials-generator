@@ -1,0 +1,77 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Mn2CoSi(O2F)2; candidate s1-r1-orbit-00686; generator arm orbit; parent mp-aaabfoef (Mn3Si(O2F)2)
+# predicted energy above hull 0.0406 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.826; score 65.8
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Mn2CoSi(O2F)2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.88039384
+_cell_length_b   9.29716774
+_cell_length_c   10.71046097
+_cell_angle_alpha   90.01072166
+_cell_angle_beta   90.00624086
+_cell_angle_gamma   89.99768871
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Mn2CoSi(O2F)2
+_chemical_formula_sum   'Mn8 Co4 Si4 O16 F8'
+_cell_volume   485.97473230
+_cell_formula_units_Z   4
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Mn  Mn0  1  0.98852770  0.42973371  0.36405057  1  82.90000000
+  Mn  Mn1  1  0.48859082  0.92985657  0.13566771  1  83.30000000
+  Mn  Mn2  1  0.98940773  0.06919579  0.36393063  1  84.00000000
+  Mn  Mn3  1  0.02062458  0.92968365  0.63559843  1  83.20000000
+  Mn  Mn4  1  0.52007408  0.42995352  0.86378345  1  83.80000000
+  Mn  Mn5  1  0.48888012  0.56918322  0.13555193  1  83.80000000
+  Mn  Mn6  1  0.01931713  0.56904281  0.63558661  1  83.50000000
+  Mn  Mn7  1  0.52016584  0.06937700  0.86418681  1  83.60000000
+  Co  Co8  1  0.00077203  0.74957925  0.90903634  1  82.20000000
+  Co  Co9  1  0.00831692  0.24960053  0.09044655  1  81.80000000
+  Co  Co10  1  0.50717084  0.74922308  0.40892945  1  82.80000000
+  Co  Co11  1  0.50167851  0.24891891  0.59057598  1  82.50000000
+  Si  Si12  1  0.42525764  0.24953943  0.27738076  1  98.50000000
+  Si  Si13  1  0.58350727  0.74968632  0.72220248  1  98.40000000
+  Si  Si14  1  0.08405862  0.24957196  0.77707931  1  98.40000000
+  Si  Si15  1  0.92476166  0.74953350  0.22244950  1  98.50000000
+  O  O16  1  0.24865860  0.74954000  0.72696625  1  100.00000000
+  O  O17  1  0.76018399  0.24951371  0.27278847  1  100.00000000
+  O  O18  1  0.21433866  0.24991257  0.92029704  1  98.90000000
+  O  O19  1  0.23320429  0.11051382  0.70648443  1  98.40000000
+  O  O20  1  0.27656120  0.38870181  0.20691930  1  98.50000000
+  O  O21  1  0.29527081  0.24885064  0.42056376  1  99.00000000
+  O  O22  1  0.23281912  0.38840170  0.70606082  1  98.50000000
+  O  O23  1  0.77629123  0.88868622  0.29301000  1  98.50000000
+  O  O24  1  0.73226602  0.88859353  0.79306289  1  98.50000000
+  O  O25  1  0.71354753  0.74943638  0.57901584  1  99.00000000
+  O  O26  1  0.73234892  0.61080856  0.79316139  1  98.40000000
+  O  O27  1  0.74941226  0.24950249  0.77249622  1  100.00000000
+  O  O28  1  0.25972504  0.74946531  0.22719770  1  100.00000000
+  O  O29  1  0.27632553  0.11097333  0.20604570  1  98.50000000
+  O  O30  1  0.79470935  0.74919725  0.07923966  1  99.00000000
+  O  O31  1  0.77587264  0.61079542  0.29349288  1  98.50000000
+  F  F32  1  0.76719977  0.41205096  0.53431639  1  97.00000000
+  F  F33  1  0.26727478  0.58665271  0.96522255  1  96.90000000
+  F  F34  1  0.26660510  0.91271115  0.96541659  1  96.90000000
+  F  F35  1  0.74088653  0.41205060  0.03435682  1  96.90000000
+  F  F36  1  0.76914705  0.08654616  0.53453820  1  97.00000000
+  F  F37  1  0.24074547  0.58640517  0.46536345  1  96.90000000
+  F  F38  1  0.24245163  0.91263252  0.46522672  1  97.00000000
+  F  F39  1  0.74085898  0.08701789  0.03456022  1  96.90000000

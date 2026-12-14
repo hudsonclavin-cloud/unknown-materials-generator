@@ -190,6 +190,25 @@ def split_by_verdict(candidates: Iterable[Candidate], ehull_keep: float) -> dict
     return out
 
 
+# Names of the CIF files write_outputs makes: a rank of three or more digits, then formula and candidate id.
+_OWN_CIF = re.compile(r"^\d{3,}_.+\.cif$")
+
+
+def remove_stale_cifs(cif_dir: Path, keep: set[str]) -> int:
+    """Delete CIFs an earlier write of this run made that the current table no longer lists.
+
+    Ranks change when a run is rewritten (a literature recheck moves candidates between verdicts and tiers),
+    so the old rank-prefixed files would otherwise stay beside the new ones, including structures of
+    candidates that are no longer unknown. Only files named the way write_outputs names them are touched.
+    """
+    removed = 0
+    for path in Path(cif_dir).glob("*.cif"):
+        if path.name not in keep and _OWN_CIF.match(path.name) and path.is_file():
+            path.unlink()
+            removed += 1
+    return removed
+
+
 def write_outputs(run_dir: Path, candidates: Sequence[Candidate], summary: dict[str, Any]) -> dict[str, Any]:
     """Write every output file of a run and return a small index of what was written."""
     run_dir = Path(run_dir)
@@ -204,6 +223,7 @@ def write_outputs(run_dir: Path, candidates: Sequence[Candidate], summary: dict[
             fh.write(json.dumps(c.to_dict(), sort_keys=True) + "\n")
 
     headline_rows = []
+    written: set[str] = set()
     for rank, c in enumerate(groups["unknown"], start=1):
         cif_name = f"{rank:03d}_{safe_name(c.formula)}_{safe_name(c.cid)}.cif"
         header = [
@@ -220,7 +240,12 @@ def write_outputs(run_dir: Path, candidates: Sequence[Candidate], summary: dict[
             log.warning("could not write CIF for %s: %s", c.cid, exc)
             cif_name = ""
         headline_rows.append(candidate_row(c, rank, f"cifs/{cif_name}" if cif_name else ""))
+        if cif_name:
+            written.add(cif_name)
     _write_csv(run_dir / "unknown_candidates.csv", headline_rows, HEADLINE_COLUMNS)
+    removed = remove_stale_cifs(cif_dir, written)
+    if removed:
+        log.info("removed %d CIF files left by an earlier write of this run", removed)
 
     elsewhere = [candidate_row(c, i) for i, c in enumerate(groups["computed"], start=1)]
     for row, c in zip(elsewhere, groups["computed"]):

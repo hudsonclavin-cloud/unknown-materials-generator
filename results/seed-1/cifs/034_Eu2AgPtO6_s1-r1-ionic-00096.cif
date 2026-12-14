@@ -1,0 +1,47 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Eu2AgPtO6; candidate s1-r1-ionic-00096; generator arm ionic; parent mp-aaacjjlm (Sr2NiIrO6)
+# predicted energy above hull 0.0606 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.81; score 75.6
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Eu2AgPtO6
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   5.75905054
+_cell_length_b   6.22484883
+_cell_length_c   5.46219354
+_cell_angle_alpha   116.89255920
+_cell_angle_beta   115.67957763
+_cell_angle_gamma   100.07528349
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Eu2AgPtO6
+_chemical_formula_sum   'Eu2 Ag1 Pt1 O6'
+_cell_volume   139.62631719
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Eu  Eu0  1  0.24272336  0.72067058  0.47069410  1  85.90000000
+  Eu  Eu1  1  0.76686693  0.28313028  0.53202237  1  86.20000000
+  Ag  Ag2  1  0.00472969  0.00188091  0.00119632  1  93.90000000
+  Pt  Pt3  1  0.50483081  0.50185936  0.00120842  1  98.90000000
+  O  O4  1  0.16358590  0.33237309  0.98842568  1  93.90000000
+  O  O5  1  0.84611925  0.67155040  0.01424597  1  93.90000000
+  O  O6  1  0.19207074  0.35042234  0.51682026  1  96.00000000
+  O  O7  1  0.81734920  0.65325864  0.48557043  1  96.00000000
+  O  O8  1  0.42862927  0.82768120  0.13973665  1  94.10000000
+  O  O9  1  0.58092564  0.17616373  0.86234284  1  94.10000000

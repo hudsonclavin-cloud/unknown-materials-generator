@@ -1,0 +1,44 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Dy2VSe4; candidate s1-r1-ionic-00800; generator arm ionic; parent mp-aaaaablc (Cr3S4)
+# predicted energy above hull 0.0932 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.782; score 70.2
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Dy2VSe4
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   7.48310131
+_cell_length_b   7.49401769
+_cell_length_c   6.98780863
+_cell_angle_alpha   62.78454310
+_cell_angle_beta   117.18160954
+_cell_angle_gamma   149.25848195
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Dy2VSe4
+_chemical_formula_sum   'Dy2 V1 Se4'
+_cell_volume   176.37309193
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Dy  Dy0  1  0.73531072  0.25983558  0.73193086  1  88.70000000
+  Dy  Dy1  1  0.26491148  0.73150220  0.27418445  1  88.50000000
+  V  V2  1  0.99994009  0.99550482  0.00312020  1  91.30000000
+  Se  Se3  1  0.11516077  0.87928179  0.43109757  1  88.70000000
+  Se  Se4  1  0.61856052  0.37772499  0.97223211  1  91.30000000
+  Se  Se5  1  0.38136009  0.61342209  0.03364497  1  91.30000000
+  Se  Se6  1  0.88506942  0.11199540  0.57478696  1  88.50000000

@@ -1,0 +1,77 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Cs2MnIn2Se5; candidate s1-r1-ionic-00851; generator arm ionic; parent mp-aaabfrgz (Cs2MnBi2S5)
+# predicted energy above hull 0.0527 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.816; score 67.8
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Cs2MnIn2Se5
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.11958350
+_cell_length_b   16.86302222
+_cell_length_c   19.03858258
+_cell_angle_alpha   89.98303684
+_cell_angle_beta   89.99591588
+_cell_angle_gamma   89.98664091
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Cs2MnIn2Se5
+_chemical_formula_sum   'Cs8 Mn4 In8 Se20'
+_cell_volume   1322.58411635
+_cell_formula_units_Z   4
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Cs  Cs0  1  0.24932218  0.50737026  0.12438732  1  94.80000000
+  Cs  Cs1  1  0.75008155  0.52565521  0.38739860  1  88.70000000
+  Cs  Cs2  1  0.24895517  0.97476727  0.88519621  1  88.40000000
+  Cs  Cs3  1  0.74913965  0.99267164  0.62499175  1  94.30000000
+  Cs  Cs4  1  0.74854852  0.49273953  0.87662577  1  94.20000000
+  Cs  Cs5  1  0.74888843  0.02528939  0.11404489  1  89.10000000
+  Cs  Cs6  1  0.25049679  0.47468845  0.61591683  1  88.00000000
+  Cs  Cs7  1  0.24728629  0.00716588  0.37752219  1  94.70000000
+  Mn  Mn8  1  0.74926796  0.78371939  0.36109237  1  94.60000000
+  Mn  Mn9  1  0.74974854  0.28348419  0.14056273  1  94.80000000
+  Mn  Mn10  1  0.24892152  0.21692954  0.64110763  1  94.00000000
+  Mn  Mn11  1  0.24847047  0.71720162  0.86040852  1  94.40000000
+  In  In12  1  0.24853996  0.25493572  0.98522721  1  69.90000000
+  In  In13  1  0.74930833  0.24561648  0.48669217  1  69.50000000
+  In  In14  1  0.74971430  0.70777462  0.68485517  1  81.30000000
+  In  In15  1  0.74868572  0.74595735  0.01482082  1  68.50000000
+  In  In16  1  0.24848114  0.79234288  0.18374560  1  80.80000000
+  In  In17  1  0.74874244  0.20784666  0.81756876  1  81.60000000
+  In  In18  1  0.24941600  0.75460192  0.51645930  1  70.70000000
+  In  In19  1  0.24811718  0.29227434  0.31790083  1  79.30000000
+  Se  Se20  1  0.24899611  0.12599312  0.74609886  1  81.60000000
+  Se  Se21  1  0.24984975  0.35672996  0.44691189  1  69.50000000
+  Se  Se22  1  0.24741167  0.85715006  0.05502157  1  68.50000000
+  Se  Se23  1  0.74956257  0.87413512  0.25534835  1  80.80000000
+  Se  Se24  1  0.75131809  0.37398776  0.24602581  1  79.30000000
+  Se  Se25  1  0.74884954  0.80209297  0.87586918  1  85.10000000
+  Se  Se26  1  0.24839023  0.31406157  0.84667251  1  83.30000000
+  Se  Se27  1  0.24953064  0.69855363  0.37761481  1  85.50000000
+  Se  Se28  1  0.74770748  0.68636734  0.15319022  1  83.40000000
+  Se  Se29  1  0.24909343  0.81391922  0.65535103  1  81.80000000
+  Se  Se30  1  0.24883127  0.14159795  0.52789896  1  83.50000000
+  Se  Se31  1  0.24938897  0.19854048  0.12395703  1  85.60000000
+  Se  Se32  1  0.74895608  0.30213588  0.62572539  1  84.40000000
+  Se  Se33  1  0.74947835  0.85837909  0.47496754  1  83.90000000
+  Se  Se34  1  0.74913378  0.64361117  0.55560137  1  70.70000000
+  Se  Se35  1  0.24908713  0.64210238  0.97401013  1  84.30000000
+  Se  Se36  1  0.25040429  0.62545321  0.75592389  1  81.30000000
+  Se  Se37  1  0.74871794  0.14344685  0.94637209  1  69.90000000
+  Se  Se38  1  0.74671274  0.18644566  0.34844016  1  84.10000000
+  Se  Se39  1  0.74857651  0.35826469  0.02656184  1  84.90000000

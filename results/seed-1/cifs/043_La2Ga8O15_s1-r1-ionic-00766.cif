@@ -1,0 +1,87 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula La2Ga8O15; candidate s1-r1-ionic-00766; generator arm ionic; parent mp-aaacgasq (La2B8O15)
+# predicted energy above hull 0.0940 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.781; score 74.3
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_La2Ga8O15
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   10.68503974
+_cell_length_b   5.19333258
+_cell_length_c   15.61827820
+_cell_angle_alpha   91.32137944
+_cell_angle_beta   120.76320123
+_cell_angle_gamma   89.43913800
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   La2Ga8O15
+_chemical_formula_sum   'La4 Ga16 O30'
+_cell_volume   744.52242592
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  La  La0  1  0.14121079  0.15219236  0.98479800  1  88.70000000
+  La  La1  1  0.86320633  0.15580996  0.52437531  1  84.80000000
+  La  La2  1  0.86010226  0.84950185  0.01601313  1  88.70000000
+  La  La3  1  0.13810248  0.84587481  0.47643891  1  84.80000000
+  Ga  Ga4  1  0.08732049  0.21702363  0.19683069  1  90.40000000
+  Ga  Ga5  1  0.91309599  0.22233877  0.31057731  1  90.20000000
+  Ga  Ga6  1  0.91398786  0.78467405  0.80397940  1  90.40000000
+  Ga  Ga7  1  0.08821565  0.77934361  0.69023855  1  90.20000000
+  Ga  Ga8  1  0.26178352  0.71273748  0.22108889  1  98.00000000
+  Ga  Ga9  1  0.73526164  0.72389862  0.27793925  1  96.90000000
+  Ga  Ga10  1  0.73952596  0.28896203  0.77972201  1  98.00000000
+  Ga  Ga11  1  0.26605004  0.27778661  0.72287599  1  96.90000000
+  Ga  Ga12  1  0.59263390  0.19701352  0.12281290  1  97.30000000
+  Ga  Ga13  1  0.40920942  0.19884867  0.37682070  1  97.40000000
+  Ga  Ga14  1  0.40868100  0.80467552  0.87800086  1  97.30000000
+  Ga  Ga15  1  0.59209641  0.80285187  0.62399198  1  97.40000000
+  Ga  Ga16  1  0.40094178  0.69530711  0.07498099  1  96.70000000
+  Ga  Ga17  1  0.59855381  0.69711466  0.42429430  1  96.70000000
+  Ga  Ga18  1  0.60037368  0.30638508  0.92583310  1  96.70000000
+  Ga  Ga19  1  0.40275161  0.30458348  0.57651820  1  96.70000000
+  O  O20  1  0.00692427  0.24676957  0.05973517  1  90.40000000
+  O  O21  1  0.98740259  0.24127900  0.44679174  1  84.80000000
+  O  O22  1  0.99439041  0.75493284  0.94107754  1  90.40000000
+  O  O23  1  0.01390398  0.76040233  0.55402264  1  84.80000000
+  O  O24  1  0.08331430  0.85298608  0.18880605  1  98.20000000
+  O  O25  1  0.91020800  0.86073810  0.30490407  1  97.10000000
+  O  O26  1  0.91799377  0.14871122  0.81200224  1  98.20000000
+  O  O27  1  0.09110527  0.14094582  0.69591544  1  97.10000000
+  O  O28  1  0.27866600  0.63336051  0.75507170  1  99.90000000
+  O  O29  1  0.72148522  0.64310536  0.74874075  1  99.30000000
+  O  O30  1  0.72264649  0.36832357  0.24574410  1  99.90000000
+  O  O31  1  0.27982357  0.35859384  0.25207130  1  99.30000000
+  O  O32  1  0.27589046  0.81895940  0.11416301  1  96.80000000
+  O  O33  1  0.72245685  0.82630681  0.38658776  1  96.90000000
+  O  O34  1  0.72542606  0.18274222  0.88665051  1  96.80000000
+  O  O35  1  0.27884882  0.17538900  0.61422490  1  96.90000000
+  O  O36  1  0.31853425  0.84388755  0.95127233  1  97.30000000
+  O  O37  1  0.67853194  0.84984870  0.54927946  1  97.40000000
+  O  O38  1  0.68278199  0.15780624  0.04954193  1  97.30000000
+  O  O39  1  0.32277429  0.15185145  0.45153335  1  97.40000000
+  O  O40  1  0.58163779  0.85757267  0.15962220  1  99.70000000
+  O  O41  1  0.41722470  0.85345809  0.33829755  1  99.40000000
+  O  O42  1  0.41967896  0.14411404  0.84119062  1  99.70000000
+  O  O43  1  0.58408183  0.14824207  0.66251550  1  99.40000000
+  O  O44  1  0.40927185  0.34233722  0.07087553  1  96.70000000
+  O  O45  1  0.59200733  0.34490376  0.42914275  1  96.70000000
+  O  O46  1  0.59204282  0.65935506  0.92993792  1  96.70000000
+  O  O47  1  0.40929962  0.65679585  0.57167183  1  96.70000000
+  O  O48  1  0.02379168  0.37436665  0.27072351  1  90.20000000
+  O  O49  1  0.97752158  0.62731618  0.73009266  1  90.20000000

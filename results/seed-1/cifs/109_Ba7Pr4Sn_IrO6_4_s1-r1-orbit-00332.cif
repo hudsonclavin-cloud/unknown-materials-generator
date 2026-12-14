@@ -1,0 +1,77 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Ba7Pr4Sn(IrO6)4; candidate s1-r1-orbit-00332; generator arm orbit; parent mp-aaabfumb (Ba2PrIrO6)
+# predicted energy above hull 0.0693 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.803; score 65.1
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Ba7Pr4Sn(IrO6)4
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   8.61475940
+_cell_length_b   8.64885810
+_cell_length_c   8.61314671
+_cell_angle_alpha   90.37161446
+_cell_angle_beta   89.14556944
+_cell_angle_gamma   89.89401088
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Ba7Pr4Sn(IrO6)4
+_chemical_formula_sum   'Ba7 Pr4 Sn1 Ir4 O24'
+_cell_volume   641.66081613
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Ba  Ba0  1  0.99736808  0.23906748  0.00125686  1  57.40000000
+  Ba  Ba1  1  0.50235979  0.76165666  0.49804261  1  63.70000000
+  Ba  Ba2  1  0.99971064  0.75795194  0.99734762  1  62.80000000
+  Ba  Ba3  1  0.99828468  0.75595809  0.49861352  1  63.20000000
+  Ba  Ba4  1  0.50441148  0.75696429  0.00121257  1  56.10000000
+  Ba  Ba5  1  0.99904859  0.24035551  0.49876437  1  55.80000000
+  Ba  Ba6  1  0.50283671  0.24065546  0.00068974  1  51.50000000
+  Pr  Pr7  1  0.24357503  0.49928347  0.23834883  1  88.70000000
+  Pr  Pr8  1  0.75568427  0.49312268  0.75191233  1  92.90000000
+  Pr  Pr9  1  0.25963243  0.00182424  0.74250155  1  91.00000000
+  Pr  Pr10  1  0.74090827  0.00604486  0.26076312  1  90.70000000
+  Sn  Sn11  1  0.45964830  0.32785877  0.50777302  1  0.00000000
+  Ir  Ir12  1  0.24472359  0.99708804  0.24513592  1  96.30000000
+  Ir  Ir13  1  0.75681569  0.99429981  0.75769453  1  96.80000000
+  Ir  Ir14  1  0.25293114  0.49875545  0.74817188  1  97.60000000
+  Ir  Ir15  1  0.74936382  0.49975943  0.25417460  1  96.60000000
+  O  O16  1  0.28991297  0.50248015  0.97433809  1  88.70000000
+  O  O17  1  0.78945618  0.49882052  0.48061516  1  94.10000000
+  O  O18  1  0.23457604  0.22719964  0.24262335  1  94.50000000
+  O  O19  1  0.75536166  0.22321881  0.76643999  1  92.90000000
+  O  O20  1  0.24725723  0.72742039  0.74132908  1  96.30000000
+  O  O21  1  0.73272586  0.72922542  0.25828180  1  97.70000000
+  O  O22  1  0.23634356  0.47833268  0.51358530  1  24.80000000
+  O  O23  1  0.70808485  0.50068527  0.02607121  1  97.40000000
+  O  O24  1  0.98708656  0.00206544  0.74471661  1  93.80000000
+  O  O25  1  0.47380294  0.99818601  0.22739368  1  91.30000000
+  O  O26  1  0.52768100  0.98277373  0.77310026  1  92.30000000
+  O  O27  1  0.01409802  0.99048632  0.25899276  1  94.70000000
+  O  O28  1  0.26504408  0.27014833  0.74851928  1  91.00000000
+  O  O29  1  0.76580264  0.27248832  0.24416393  1  90.80000000
+  O  O30  1  0.25286817  0.76665241  0.24456068  1  90.10000000
+  O  O31  1  0.76325868  0.76377630  0.75721481  1  93.20000000
+  O  O32  1  0.24993218  0.98943398  0.47349374  1  91.00000000
+  O  O33  1  0.76541012  0.99358317  0.98832444  1  94.50000000
+  O  O34  1  0.23422322  0.99815206  0.01495870  1  94.40000000
+  O  O35  1  0.75296359  0.98778272  0.52880647  1  90.70000000
+  O  O36  1  0.02527645  0.49036794  0.78047234  1  92.90000000
+  O  O37  1  0.51734226  0.48432903  0.30641442  1  46.00000000
+  O  O38  1  0.48512113  0.50034469  0.69879207  1  57.70000000
+  O  O39  1  0.97671981  0.51307513  0.21424658  1  90.10000000

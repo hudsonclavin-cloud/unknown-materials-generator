@@ -1,0 +1,51 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula LiCaVO4; candidate s1-r1-ionic-00002; generator arm ionic; parent mp-aaaabcok (NaCaVO4)
+# predicted energy above hull 0.0681 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.804; score 51.0
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_LiCaVO4
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   5.18910380
+_cell_length_b   5.34493481
+_cell_length_c   7.25452085
+_cell_angle_alpha   88.83020439
+_cell_angle_beta   88.51478271
+_cell_angle_gamma   103.96332950
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   LiCaVO4
+_chemical_formula_sum   'Li2 Ca2 V2 O8'
+_cell_volume   195.12222123
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Li  Li0  1  0.37785992  0.35251704  0.50233090  1  94.80000000
+  Li  Li1  1  0.62730740  0.64909436  0.01773715  1  92.30000000
+  Ca  Ca2  1  0.17294526  0.74266077  0.77100243  1  84.30000000
+  Ca  Ca3  1  0.84355190  0.25551127  0.23864853  1  59.70000000
+  V  V4  1  0.81837426  0.16897486  0.74514295  1  98.30000000
+  V  V5  1  0.18594756  0.83455032  0.26378016  1  98.50000000
+  O  O6  1  0.27643782  0.67711892  0.07576802  1  92.30000000
+  O  O7  1  0.72243819  0.29107034  0.54332500  1  94.80000000
+  O  O8  1  0.79754145  0.37452263  0.92913855  1  99.30000000
+  O  O9  1  0.22389538  0.65874746  0.46184166  1  98.80000000
+  O  O10  1  0.15365122  0.17100585  0.71667301  1  98.90000000
+  O  O11  1  0.84952430  0.81963839  0.22891834  1  99.10000000
+  O  O12  1  0.65070606  0.84940241  0.78925576  1  96.20000000
+  O  O13  1  0.34518997  0.16168213  0.26794636  1  98.90000000

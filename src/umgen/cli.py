@@ -4,6 +4,7 @@
     umgen run --n 400 --seed 0  generate, relax, check and report
     umgen check Li3YCl6 ...     run the novelty cascade on given formulas
     umgen report RUN_DIR        rebuild the report files of a finished run
+    umgen recheck RUN_DIR       finish the metered literature search for a run's unknown candidates
     umgen web RUN_DIR           export a run for the explorer page in web/
 """
 from __future__ import annotations
@@ -90,6 +91,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_report = sub.add_parser("report", help="rebuild the report files of a finished run")
     p_report.add_argument("run_dir", type=Path)
+
+    p_re = sub.add_parser("recheck", help="finish the literature search for unknown candidates of a finished run")
+    p_re.add_argument("run_dir", type=Path)
+    p_re.add_argument("--max", type=int, default=None, help="search at most this many (default: all)")
 
     p_web = sub.add_parser("web", help="export a finished run as data.json for the explorer page in web/")
     p_web.add_argument("run_dir", type=Path)
@@ -244,6 +249,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             return cmd_check(args, cache_dir)
         if args.command == "report":
             return cmd_report(args)
+        if args.command == "recheck":
+            from .pipeline import complete_literature_search
+            result = complete_literature_search(args.run_dir, cache_dir, args.max)
+            print(f"searched {result['searched']}; verdict changed for {len(result['changed'])}: "
+                  + ", ".join(f"{f} -> {v}" for f, v in sorted(result["changed"].items())))
+            return 0
         if args.command == "web":
             return cmd_web(args)
     except KeyboardInterrupt:

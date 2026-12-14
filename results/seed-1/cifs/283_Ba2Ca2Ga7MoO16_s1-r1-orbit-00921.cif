@@ -1,0 +1,65 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Ba2Ca2Ga7MoO16; candidate s1-r1-orbit-00921; generator arm orbit; parent mp-aaabfyoc (BaCa(GaO2)4)
+# predicted energy above hull 0.0686 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.803; score 62.4
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Ba2Ca2Ga7MoO16
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   6.84345412
+_cell_length_b   6.86649594
+_cell_length_c   10.09374175
+_cell_angle_alpha   103.96888042
+_cell_angle_beta   105.46124912
+_cell_angle_gamma   104.54223045
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Ba2Ca2Ga7MoO16
+_chemical_formula_sum   'Ba2 Ca2 Ga7 Mo1 O16'
+_cell_volume   417.63437502
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Ba  Ba0  1  0.99353394  0.99022767  0.98632924  1  61.00000000
+  Ba  Ba1  1  0.50474493  0.99977481  0.50157774  1  78.80000000
+  Ca  Ca2  1  0.54636045  0.51588455  0.03420288  1  48.00000000
+  Ca  Ca3  1  0.04042742  0.50587079  0.53792631  1  96.90000000
+  Ga  Ga4  1  0.98319860  0.45914259  0.85561722  1  98.90000000
+  Ga  Ga5  1  0.64843823  0.11698388  0.18543605  1  98.80000000
+  Ga  Ga6  1  0.14876165  0.12648872  0.68519405  1  99.20000000
+  Ga  Ga7  1  0.56296118  0.53493136  0.68828282  1  98.90000000
+  Ga  Ga8  1  0.04358577  0.54130352  0.18287675  1  99.00000000
+  Ga  Ga9  1  0.39616130  0.87645597  0.85153548  1  99.40000000
+  Ga  Ga10  1  0.89160903  0.88034788  0.35350508  1  99.00000000
+  Mo  Mo11  1  0.46286400  0.44386985  0.34889933  1  76.40000000
+  O  O12  1  0.57826354  0.87303352  0.02522180  1  99.40000000
+  O  O13  1  0.06578681  0.87409994  0.52888164  1  99.30000000
+  O  O14  1  0.33079198  0.12796211  0.86089556  1  99.50000000
+  O  O15  1  0.83767707  0.13714098  0.36439167  1  99.40000000
+  O  O16  1  0.39749538  0.14664002  0.21600385  1  81.40000000
+  O  O17  1  0.91417236  0.19359683  0.71829687  1  98.90000000
+  O  O18  1  0.51564985  0.79591157  0.70928650  1  99.50000000
+  O  O19  1  0.97831832  0.79129158  0.19602733  1  99.00000000
+  O  O20  1  0.73993014  0.53608307  0.86527055  1  99.30000000
+  O  O21  1  0.22158833  0.56298566  0.36523966  1  76.40000000
+  O  O22  1  0.15538370  0.45808796  0.03538093  1  99.80000000
+  O  O23  1  0.67107448  0.45098160  0.53841206  1  77.40000000
+  O  O24  1  0.77295842  0.33381552  0.12235831  1  98.80000000
+  O  O25  1  0.29117353  0.32724414  0.61589053  1  98.90000000
+  O  O26  1  0.60515934  0.69910756  0.29877962  1  79.50000000
+  O  O27  1  0.12143463  0.67666676  0.79674416  1  99.40000000

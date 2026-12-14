@@ -1,0 +1,83 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Ce6Tl5Pd12; candidate s1-r1-element-00491; generator arm element; parent mp-aaabkngj (Ce6In5Pd12)
+# predicted energy above hull 0.0658 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.806; score 53.8
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Ce6Tl5Pd12
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   8.28903335
+_cell_length_b   8.28839599
+_cell_length_c   16.42694294
+_cell_angle_alpha   90.00697195
+_cell_angle_beta   89.99396994
+_cell_angle_gamma   120.00835997
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Ce6Tl5Pd12
+_chemical_formula_sum   'Ce12 Tl10 Pd24'
+_cell_volume   977.29384583
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Ce  Ce0  1  0.00096238  0.28418674  0.62537035  1  63.40000000
+  Ce  Ce1  1  0.71906752  0.72084163  0.62522755  1  64.10000000
+  Ce  Ce2  1  0.71858504  0.00181734  0.37320717  1  64.10000000
+  Ce  Ce3  1  0.28291077  0.00206934  0.62392576  1  67.80000000
+  Ce  Ce4  1  0.28282951  0.28230945  0.12463278  1  65.80000000
+  Ce  Ce5  1  0.28279912  0.28373102  0.37416220  1  65.00000000
+  Ce  Ce6  1  0.00074665  0.71867467  0.12561806  1  63.70000000
+  Ce  Ce7  1  0.28277369  0.00034259  0.87342411  1  64.60000000
+  Ce  Ce8  1  0.00129700  0.28297767  0.87509240  1  68.90000000
+  Ce  Ce9  1  0.71800133  0.99993492  0.12423154  1  68.40000000
+  Ce  Ce10  1  0.71966525  0.71898820  0.87363611  1  65.80000000
+  Ce  Ce11  1  0.00035213  0.71948751  0.37471724  1  68.20000000
+  Tl  Tl12  1  0.00052277  0.37021595  0.24980762  1  76.30000000
+  Tl  Tl13  1  0.37030424  0.37044838  0.74940468  1  76.20000000
+  Tl  Tl14  1  0.66773361  0.33291246  0.99955558  1  85.30000000
+  Tl  Tl15  1  0.36948324  0.00099691  0.24922692  1  75.10000000
+  Tl  Tl16  1  0.33484140  0.66615217  0.99941322  1  85.20000000
+  Tl  Tl17  1  0.00180968  0.63210753  0.74973174  1  73.30000000
+  Tl  Tl18  1  0.66717959  0.33597370  0.49938246  1  85.10000000
+  Tl  Tl19  1  0.63103133  0.63190190  0.24925061  1  73.30000000
+  Tl  Tl20  1  0.33355077  0.66896264  0.49944730  1  85.50000000
+  Tl  Tl21  1  0.63203582  0.00239355  0.74921442  1  73.50000000
+  Pd  Pd22  1  0.00011476  0.63664330  0.56444888  1  72.70000000
+  Pd  Pd23  1  0.66702109  0.33551993  0.33232264  1  82.50000000
+  Pd  Pd24  1  0.63706927  0.63545938  0.06354397  1  75.90000000
+  Pd  Pd25  1  0.63579420  0.63851819  0.43535448  1  75.40000000
+  Pd  Pd26  1  0.33315912  0.66719229  0.33225200  1  83.50000000
+  Pd  Pd27  1  0.63545652  0.99996639  0.93427781  1  72.30000000
+  Pd  Pd28  1  0.66748000  0.33506120  0.66663118  1  82.80000000
+  Pd  Pd29  1  0.36556219  0.36791856  0.56440367  1  74.20000000
+  Pd  Pd30  1  0.33508591  0.67027491  0.66661353  1  82.70000000
+  Pd  Pd31  1  0.33398234  0.66757279  0.16649757  1  82.40000000
+  Pd  Pd32  1  0.36648876  0.36469749  0.93467542  1  74.10000000
+  Pd  Pd33  1  0.33509439  0.66738220  0.83228045  1  81.70000000
+  Pd  Pd34  1  0.00159988  0.63727954  0.93646538  1  73.30000000
+  Pd  Pd35  1  0.66904240  0.33529580  0.83239176  1  82.90000000
+  Pd  Pd36  1  0.00038959  0.36527410  0.43577029  1  76.30000000
+  Pd  Pd37  1  0.63821625  0.00276391  0.56269367  1  74.10000000
+  Pd  Pd38  1  0.00157743  0.99930930  0.99957272  1  70.90000000
+  Pd  Pd39  1  0.00101189  0.36662563  0.06495530  1  70.90000000
+  Pd  Pd40  1  0.36658454  0.00242487  0.43402535  1  72.20000000
+  Pd  Pd41  1  0.36387209  0.99963850  0.06294922  1  75.10000000
+  Pd  Pd42  1  0.00043182  0.00309422  0.49941742  1  72.20000000
+  Pd  Pd43  1  0.66722703  0.33309306  0.16666948  1  82.30000000
+  Pd  Pd44  1  0.00169950  0.00170384  0.74976609  1  73.50000000
+  Pd  Pd45  1  0.00119921  0.00210868  0.24927462  1  73.30000000

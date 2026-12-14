@@ -686,3 +686,56 @@ class Pipeline:
             "not_checked": NOT_CHECKED,
             "timing_seconds": {k: round(v, 1) for k, v in self.timing.items()},
         }
+
+
+def complete_literature_search(run_dir: Path, cache_dir: Path, limit: int | None = None,
+                               progress: Callable[[str], None] | None = None) -> dict[str, Any]:
+    """Run the metered literature search for unknown candidates of a finished run that did not get one.
+
+    A run searches only its best ``openalex_max`` unknown candidates; the rest keep the verdict
+    "unknown" with the flag ``no_literature_search``. This finishes the job and rewrites every output
+    file of the run. Returns ``{"searched": n, "changed": {formula: new verdict}}``.
+    """
+    from .mp.index import MPIndex
+    from .novelty.cascade import NoveltyChecker
+
+    say = progress or (lambda m: log.info(m))
+    run_dir = Path(run_dir)
+    summary = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    with (run_dir / "candidates.jsonl").open(encoding="utf-8") as fh:
+        candidates = [Candidate.from_dict(json.loads(line)) for line in fh if line.strip()]
+    cfg = summary["config"]
+    checker = NoveltyChecker(MPIndex.load(cache_dir), cache_dir, sources=tuple(cfg["novelty_sources"]),
+                             composition_tolerance=cfg["composition_tolerance"])
+    todo = [c for c in candidates if c.status != "rejected" and not c.meta.get("control")
+            and (c.novelty or {}).get("verdict") == "unknown" and "no_literature_search" in (c.novelty.get("flags") or [])]
+    todo.sort(key=lambda c: (c.stability["e_above_hull"], c.cid))
+    if limit is not None:
+        todo = todo[:limit]
+    if not todo:
+        say("every unknown candidate of this run already has a literature search; nothing to do")
+        return {"searched": 0, "changed": {}, "written": None}
+    changed: dict[str, str] = {}
+    for i, cand in enumerate(todo, start=1):
+        old_flags = set(cand.novelty.get("flags") or [])
+        cand.novelty = checker.check(cand.formula, cand.structure, use_openalex=True)
+        cand.flags = [f for f in cand.flags if f not in old_flags]
+        for flag in cand.novelty.get("flags") or []:
+            cand.add_flag(flag)
+        if cand.novelty.get("verdict") != "unknown":
+            changed[cand.formula] = cand.novelty.get("verdict")
+            funnel = summary.get("funnel") or {}
+            for counts in ((funnel.get("by_arm") or {}).get(cand.arm), funnel.get("totals")):
+                if counts and counts.get("unknown"):
+                    counts["unknown"] -= 1
+        if i % 20 == 0 or i == len(todo):
+            say(f"literature search {i}/{len(todo)}; {len(changed)} verdicts changed so far")
+    summary["coverage_statement"] = (summary.get("coverage_statement", "") + "\n\nLiterature searches completed after the "
+                                     f"run with `umgen recheck` for {len(todo)} further unknown candidates: "
+                                     + checker.coverage_statement()).strip()
+    earlier = summary.get("literature_recheck")
+    summary["literature_recheck"] = {"searched": len(todo), "changed": changed, "at_utc": _utcnow(),
+                                     **({"earlier": earlier} if earlier else {})}
+    written = report.write_outputs(run_dir, candidates, summary)
+    say(f"rewrote {run_dir}: {written}")
+    return {"searched": len(todo), "changed": changed, "written": written}

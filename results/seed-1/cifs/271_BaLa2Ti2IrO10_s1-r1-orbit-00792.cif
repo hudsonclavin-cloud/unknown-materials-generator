@@ -1,0 +1,69 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula BaLa2Ti2IrO10; candidate s1-r1-orbit-00792; generator arm orbit; parent mp-aaacqobs (BaLa2Ti3O10)
+# predicted energy above hull 0.0723 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.8; score 64.7
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_BaLa2Ti2IrO10
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   14.44440602
+_cell_length_b   14.44402948
+_cell_length_c   7.78999240
+_cell_angle_alpha   90.00831129
+_cell_angle_beta   89.99197917
+_cell_angle_gamma   164.16009775
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   BaLa2Ti2IrO10
+_chemical_formula_sum   'Ba2 La4 Ti4 Ir2 O20'
+_cell_volume   443.61747961
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Ba  Ba0  1  0.26400787  0.74310318  0.26232261  1  73.90000000
+  Ba  Ba1  1  0.74168902  0.26413177  0.76240796  1  73.80000000
+  La  La2  1  0.58361070  0.42274480  0.25904161  1  54.70000000
+  La  La3  1  0.42203167  0.58433901  0.75907280  1  54.70000000
+  La  La4  1  0.43014024  0.57587527  0.24990607  1  51.40000000
+  La  La5  1  0.57512196  0.43090447  0.74973171  1  51.60000000
+  Ti  Ti6  1  0.00256152  0.00323858  0.00213152  1  90.90000000
+  Ti  Ti7  1  0.00254623  0.00336786  0.50208524  1  90.80000000
+  Ti  Ti8  1  0.85524637  0.15115024  0.01137445  1  62.50000000
+  Ti  Ti9  1  0.15037104  0.85591192  0.51135354  1  62.50000000
+  Ir  Ir10  1  0.14369192  0.86254383  0.00647700  1  72.10000000
+  Ir  Ir11  1  0.86190595  0.14459139  0.50652431  1  72.00000000
+  O  O12  1  0.50423744  0.50211158  0.01386048  1  99.60000000
+  O  O13  1  0.50139164  0.50499452  0.51374024  1  99.60000000
+  O  O14  1  0.98751953  0.01865057  0.26171732  1  90.90000000
+  O  O15  1  0.01785445  0.98827694  0.76169908  1  90.80000000
+  O  O16  1  0.87962585  0.12659397  0.25266962  1  97.80000000
+  O  O17  1  0.12579961  0.88035804  0.75262471  1  97.80000000
+  O  O18  1  0.14907812  0.85752287  0.26834937  1  93.40000000
+  O  O19  1  0.85649965  0.14952457  0.76837998  1  93.40000000
+  O  O20  1  0.07086219  0.93559360  0.06267983  1  72.10000000
+  O  O21  1  0.93486343  0.07164970  0.56261729  1  72.00000000
+  O  O22  1  0.93756076  0.06884230  0.96461154  1  93.10000000
+  O  O23  1  0.06820435  0.93840191  0.46469120  1  93.10000000
+  O  O24  1  0.20982399  0.79580617  0.96574610  1  85.50000000
+  O  O25  1  0.79583189  0.21136679  0.46572282  1  85.50000000
+  O  O26  1  0.79492618  0.21180732  0.05442045  1  62.50000000
+  O  O27  1  0.21081560  0.79539303  0.55444364  1  62.50000000
+  O  O28  1  0.63095091  0.37530368  0.99794919  1  99.10000000
+  O  O29  1  0.37465420  0.63184618  0.49810363  1  99.10000000
+  O  O30  1  0.37097969  0.63523386  0.01615050  1  95.20000000
+  O  O31  1  0.63460388  0.37176643  0.51608726  1  95.20000000

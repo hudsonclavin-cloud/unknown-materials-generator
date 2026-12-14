@@ -1,0 +1,59 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Ca7Mn2NiO12; candidate s1-r1-ionic-00444; generator arm ionic; parent mp-aaabfxbx (Ca7Cu(PtO6)2)
+# predicted energy above hull 0.0131 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.846; score 61.9
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Ca7Mn2NiO12
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   6.47967237
+_cell_length_b   6.47787672
+_cell_length_c   6.46381639
+_cell_angle_alpha   88.80413872
+_cell_angle_beta   91.21332269
+_cell_angle_gamma   88.83399966
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Ca7Mn2NiO12
+_chemical_formula_sum   'Ca7 Mn2 Ni1 O12'
+_cell_volume   271.13699636
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Ca  Ca0  1  0.11587270  0.11300299  0.99930609  1  80.30000000
+  Ca  Ca1  1  0.75143802  0.38310827  0.63496746  1  79.20000000
+  Ca  Ca2  1  0.25124175  0.60623830  0.85764720  1  73.20000000
+  Ca  Ca3  1  0.89293838  0.88960917  0.49889998  1  73.70000000
+  Ca  Ca4  1  0.38653614  0.74841700  0.36334787  1  78.60000000
+  Ca  Ca5  1  0.75194933  0.74890812  0.99887145  1  85.30000000
+  Ca  Ca6  1  0.60913134  0.24830093  0.14107428  1  73.30000000
+  Mn  Mn7  1  0.49456499  0.00398900  0.74308984  1  98.50000000
+  Mn  Mn8  1  0.00675504  0.49182469  0.25535146  1  98.40000000
+  Ni  Ni9  1  0.25218812  0.24911010  0.49922533  1  82.20000000
+  O  O10  1  0.54153238  0.08201727  0.45766264  1  87.00000000
+  O  O11  1  0.71937423  0.57003773  0.30633990  1  92.70000000
+  O  O12  1  0.08461273  0.53869874  0.54063241  1  86.40000000
+  O  O13  1  0.92994542  0.44127025  0.96686772  1  92.90000000
+  O  O14  1  0.44437325  0.92749046  0.03141754  1  93.20000000
+  O  O15  1  0.29178385  0.41320728  0.20837193  1  88.50000000
+  O  O16  1  0.20973624  0.95579798  0.66585264  1  82.60000000
+  O  O17  1  0.57205507  0.71651148  0.69204546  1  92.70000000
+  O  O18  1  0.41625409  0.28919885  0.78970200  1  88.90000000
+  O  O19  1  0.05917978  0.77955716  0.17799039  1  92.80000000
+  O  O20  1  0.78251223  0.05595164  0.82001370  1  92.60000000
+  O  O21  1  0.95864018  0.20682873  0.33245698  1  82.20000000

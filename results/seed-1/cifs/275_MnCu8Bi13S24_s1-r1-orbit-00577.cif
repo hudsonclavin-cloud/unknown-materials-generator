@@ -1,0 +1,83 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula MnCu8Bi13S24; candidate s1-r1-orbit-00577; generator arm orbit; parent mp-aaabeunl (Cu4Bi7S12)
+# predicted energy above hull 0.0295 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.834; score 63.9
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_MnCu8Bi13S24
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   9.25314072
+_cell_length_b   9.25330902
+_cell_length_c   30.22337459
+_cell_angle_alpha   79.59952030
+_cell_angle_beta   100.39441262
+_cell_angle_gamma   155.44687261
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   MnCu8Bi13S24
+_chemical_formula_sum   'Mn1 Cu8 Bi13 S24'
+_cell_volume   1056.82163919
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Mn  Mn0  1  0.98328310  0.01803911  0.49685026  1  97.40000000
+  Cu  Cu1  1  0.59995563  0.40210048  0.74702145  1  97.80000000
+  Cu  Cu2  1  0.59019251  0.41046659  0.25644351  1  98.90000000
+  Cu  Cu3  1  0.40209757  0.59875014  0.25307950  1  97.40000000
+  Cu  Cu4  1  0.41215953  0.59034990  0.74300162  1  98.90000000
+  Cu  Cu5  1  0.65709862  0.34433214  0.56775013  1  82.50000000
+  Cu  Cu6  1  0.65934749  0.34120690  0.07329856  1  90.50000000
+  Cu  Cu7  1  0.34294468  0.65916995  0.43273167  1  83.70000000
+  Cu  Cu8  1  0.34007501  0.65891728  0.92647970  1  90.50000000
+  Bi  Bi9  1  0.00077859  0.00077510  0.99986738  1  98.00000000
+  Bi  Bi10  1  0.24129235  0.75845660  0.68080701  1  84.60000000
+  Bi  Bi11  1  0.23147180  0.76806999  0.18912587  1  86.10000000
+  Bi  Bi12  1  0.75911204  0.24095146  0.31949644  1  84.30000000
+  Bi  Bi13  1  0.76717225  0.22951850  0.81067782  1  86.60000000
+  Bi  Bi14  1  0.00025924  0.99998944  0.63169405  1  60.00000000
+  Bi  Bi15  1  0.99480302  0.00694773  0.14174758  1  59.80000000
+  Bi  Bi16  1  0.00113181  0.99829190  0.36792297  1  56.10000000
+  Bi  Bi17  1  0.00584273  0.99394144  0.85791270  1  60.60000000
+  Bi  Bi18  1  0.33107657  0.66901334  0.54734344  1  89.10000000
+  Bi  Bi19  1  0.32614070  0.67374413  0.04891743  1  71.20000000
+  Bi  Bi20  1  0.66480469  0.33384452  0.45608818  1  87.40000000
+  Bi  Bi21  1  0.67515860  0.32781761  0.95079578  1  70.80000000
+  S  S22  1  0.16881680  0.83262612  0.74866656  1  93.20000000
+  S  S23  1  0.15782057  0.84269702  0.25604201  1  92.00000000
+  S  S24  1  0.83303441  0.16781315  0.25160749  1  93.40000000
+  S  S25  1  0.84408983  0.15764951  0.74372974  1  92.30000000
+  S  S26  1  0.49253872  0.50878433  0.69133839  1  96.30000000
+  S  S27  1  0.48260635  0.51861086  0.19998038  1  95.50000000
+  S  S28  1  0.50964459  0.49105833  0.30838563  1  96.20000000
+  S  S29  1  0.51842855  0.48192730  0.79979411  1  95.40000000
+  S  S30  1  0.64926097  0.35129852  0.64025346  1  82.50000000
+  S  S31  1  0.64164691  0.35818858  0.14504723  1  90.50000000
+  S  S32  1  0.35051818  0.64933940  0.36029420  1  83.70000000
+  S  S33  1  0.35755571  0.64028402  0.85486982  1  90.50000000
+  S  S34  1  0.84654716  0.15368565  0.61211445  1  98.30000000
+  S  S35  1  0.83712145  0.16234070  0.11219009  1  0.00000000
+  S  S36  1  0.15401157  0.84575259  0.39047317  1  97.80000000
+  S  S37  1  0.16382003  0.83854423  0.88760134  1  0.00000000
+  S  S38  1  0.48480698  0.51773482  0.55215257  1  0.00000000
+  S  S39  1  0.48013477  0.52135712  0.06252405  1  0.00000000
+  S  S40  1  0.51764129  0.48604164  0.44769143  1  0.00000000
+  S  S41  1  0.52157321  0.48036475  0.93720363  1  0.00000000
+  S  S42  1  0.16939388  0.83203585  0.53086546  1  98.60000000
+  S  S43  1  0.16244159  0.83853245  0.03346134  1  99.90000000
+  S  S44  1  0.83890558  0.16276433  0.47112016  1  98.40000000
+  S  S45  1  0.83730343  0.16134759  0.96639776  1  99.90000000

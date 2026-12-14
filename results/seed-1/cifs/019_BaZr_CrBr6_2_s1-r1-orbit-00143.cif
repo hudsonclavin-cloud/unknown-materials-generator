@@ -1,0 +1,53 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula BaZr(CrBr6)2; candidate s1-r1-orbit-00143; generator arm orbit; parent mp-aaaabpas (CrBr3)
+# predicted energy above hull 0.0472 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.82; score 78.2
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_BaZr(CrBr6)2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   6.85119295
+_cell_length_b   7.99567769
+_cell_length_c   13.06087840
+_cell_angle_alpha   105.82642737
+_cell_angle_beta   89.80696256
+_cell_angle_gamma   115.03466929
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   BaZr(CrBr6)2
+_chemical_formula_sum   'Ba1 Zr1 Cr2 Br12'
+_cell_volume   618.50977462
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Ba  Ba0  1  0.50388177  0.00247394  0.49278159  1  83.60000000
+  Zr  Zr1  1  0.99917894  0.99824219  0.99110396  1  95.90000000
+  Cr  Cr2  1  0.00201740  0.00080190  0.69391567  1  94.10000000
+  Cr  Cr3  1  0.49718839  0.99745219  0.14289550  1  95.10000000
+  Br  Br4  1  0.91279642  0.21137708  0.16716125  1  98.40000000
+  Br  Br5  1  0.40551177  0.19394772  0.73060502  1  98.40000000
+  Br  Br6  1  0.45943391  0.21004017  0.31012474  1  95.10000000
+  Br  Br7  1  0.97320969  0.22055432  0.87910094  1  94.10000000
+  Br  Br8  1  0.43095685  0.20811172  0.03763382  1  96.30000000
+  Br  Br9  1  0.99513438  0.23280200  0.60338796  1  96.00000000
+  Br  Br10  1  0.53135371  0.78324700  0.23902056  1  95.30000000
+  Br  Br11  1  0.02609407  0.77838685  0.80469715  1  94.40000000
+  Br  Br12  1  0.08200728  0.78358547  0.09551636  1  98.50000000
+  Br  Br13  1  0.59891822  0.80976716  0.66562956  1  98.10000000
+  Br  Br14  1  0.01097659  0.77169365  0.52549219  1  95.60000000
+  Br  Br15  1  0.56685479  0.78762105  0.96737398  1  95.90000000

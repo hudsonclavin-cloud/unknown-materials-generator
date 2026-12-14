@@ -76,6 +76,66 @@ def test_write_outputs_writes_every_file(tmp_path):
     assert len((tmp_path / "candidates.jsonl").read_text().splitlines()) == 3
 
 
+def _summary(tmp_path, unknown: int = 0, arm: str = "ionic") -> dict:
+    return {"config": RunConfig(out_dir=tmp_path).to_dict(), "coverage_statement": "test coverage",
+            "funnel": {"totals": {"unknown": unknown}, "by_arm": {arm: {"unknown": unknown}}, "rejected_by_reason": {}},
+            "validation": {"calibration": cf.prior_calibration(0.1).to_dict()}, "not_checked": [],
+            "databases": {"materials_project": {"db_version": "test"}}, "hull": "test", "model": {"name": "m"}}
+
+
+def test_rewriting_a_run_removes_cifs_of_candidates_no_longer_listed(tmp_path):
+    first = [_candidate("a", "Na", "Cl", 0.01), _candidate("b", "K", "Br", 0.02)]
+    report.write_outputs(tmp_path, first, _summary(tmp_path))
+    (tmp_path / "cifs" / "my_own_notes.cif").write_text("kept")   # not named the way write_outputs names files
+    assert len(list((tmp_path / "cifs").glob("*.cif"))) == 3
+    # a recheck finds "a" in the literature: "b" moves up to rank 1 and the old files must go
+    second = [_candidate("a", "Na", "Cl", 0.01, verdict="literature"), _candidate("b", "K", "Br", 0.02)]
+    report.write_outputs(tmp_path, second, _summary(tmp_path))
+    names = sorted(p.name for p in (tmp_path / "cifs").glob("*.cif"))
+    assert names == ["001_KBr_b.cif", "my_own_notes.cif"]
+    rows = list(csv.DictReader((tmp_path / "unknown_candidates.csv").open()))
+    assert [r["cif"] for r in rows] == ["cifs/001_KBr_b.cif"]
+
+
+def test_recheck_searches_only_unsearched_unknowns_and_rewrites_the_run(tmp_path, monkeypatch):
+    from umgen import pipeline
+    from umgen.mp import index as mp_index
+    from umgen.novelty import cascade
+
+    searched = _candidate("a", "Na", "Cl", 0.01)
+    found = _candidate("b", "K", "Br", 0.02, novelty_flags=["no_literature_search"])
+    still = _candidate("c", "Rb", "I", 0.03, novelty_flags=["no_literature_search"])
+    report.write_outputs(tmp_path, [searched, found, still], _summary(tmp_path, unknown=3))
+    calls = []
+
+    class FakeChecker:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def check(self, formula, structure, use_openalex=False):
+            calls.append((formula, use_openalex))
+            verdict = "literature" if formula == "KBr" else "unknown"
+            return {"verdict": verdict, "in_mp": False, "flags": [], "analogs": [], "sources": {}}
+
+        def coverage_statement(self):
+            return "fake literature source"
+
+    monkeypatch.setattr(mp_index.MPIndex, "load", classmethod(lambda cls, cache_dir: None))
+    monkeypatch.setattr(cascade, "NoveltyChecker", FakeChecker)
+    result = pipeline.complete_literature_search(tmp_path, tmp_path / "cache")
+    assert calls == [("KBr", True), ("RbI", True)]       # the already-searched NaCl is left alone
+    assert result["searched"] == 2 and result["changed"] == {"KBr": "literature"}
+    summary = json.loads((tmp_path / "run.json").read_text())
+    assert summary["funnel"]["totals"]["unknown"] == 2 and summary["funnel"]["by_arm"]["ionic"]["unknown"] == 2
+    assert "umgen recheck" in summary["coverage_statement"]
+    rows = list(csv.DictReader((tmp_path / "unknown_candidates.csv").open()))
+    assert [r["formula"] for r in rows] == ["NaCl", "RbI"]
+    assert all("no_literature_search" not in r["novelty_flags"] for r in rows)
+    # nothing is left to search, so a second recheck changes nothing
+    assert pipeline.complete_literature_search(tmp_path, tmp_path / "cache")["searched"] == 0
+    assert json.loads((tmp_path / "run.json").read_text()) == summary
+
+
 def test_run_config_leaves_out_hydrogen_by_default():
     assert "H" in RunConfig().exclude_elements
     assert "H" in RUN_EXCLUDED_ELEMENTS

@@ -1,0 +1,51 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Ca2Ga2Pt3; candidate s1-r1-element-00455; generator arm element; parent mp-aaackwjh (Ca2Ni3Ge2)
+# predicted energy above hull 0.0904 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.784; score 55.5
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Ca2Ga2Pt3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.26944647
+_cell_length_b   7.05212573
+_cell_length_c   9.96481896
+_cell_angle_alpha   90.00120693
+_cell_angle_beta   89.99486305
+_cell_angle_gamma   90.00291084
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Ca2Ga2Pt3
+_chemical_formula_sum   'Ca4 Ga4 Pt6'
+_cell_volume   300.02747708
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Ca  Ca0  1  0.00169909  0.86713504  0.25029322  1  91.60000000
+  Ca  Ca1  1  0.00034391  0.13505891  0.75025830  1  90.90000000
+  Ca  Ca2  1  0.50066422  0.50034074  0.99973616  1  80.20000000
+  Ca  Ca3  1  0.50106008  0.50200427  0.49949132  1  80.30000000
+  Ga  Ga4  1  0.00141033  0.41135107  0.24953376  1  91.70000000
+  Ga  Ga5  1  0.00042941  0.59021818  0.74957823  1  92.00000000
+  Ga  Ga6  1  0.50050852  0.99991090  0.00045813  1  52.70000000
+  Ga  Ga7  1  0.50147467  0.00163583  0.49928753  1  50.30000000
+  Pt  Pt8  1  0.50127939  0.20590918  0.25005062  1  53.50000000
+  Pt  Pt9  1  0.50063089  0.79494660  0.75007534  1  50.30000000
+  Pt  Pt10  1  0.00124141  0.18498104  0.05471499  1  91.70000000
+  Pt  Pt11  1  0.00090045  0.81577176  0.94509961  1  92.00000000
+  Pt  Pt12  1  0.00084725  0.18675332  0.44545714  1  91.80000000
+  Pt  Pt13  1  0.00051216  0.81771263  0.55498234  1  91.60000000

@@ -1,0 +1,77 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula CsRb(Ti2Cl7)2; candidate s1-r1-orbit-00236; generator arm orbit; parent mp-aaacprax (CsTi2Cl7)
+# predicted energy above hull 0.0319 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.832; score 77.1
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_CsRb(Ti2Cl7)2
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   9.52442038
+_cell_length_b   9.52163081
+_cell_length_c   12.18518186
+_cell_angle_alpha   88.58762267
+_cell_angle_beta   91.39984588
+_cell_angle_gamma   98.02399887
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   CsRb(Ti2Cl7)2
+_chemical_formula_sum   'Cs2 Rb2 Ti8 Cl28'
+_cell_volume   1093.65281161
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Cs  Cs0  1  0.30002387  0.29992323  0.24994178  1  98.30000000
+  Cs  Cs1  1  0.70200757  0.70192422  0.74985656  1  98.30000000
+  Rb  Rb2  1  0.79279179  0.79364653  0.24863538  1  84.60000000
+  Rb  Rb3  1  0.20936892  0.21112557  0.74881350  1  83.30000000
+  Ti  Ti4  1  0.40482203  0.83557706  0.43187287  1  88.20000000
+  Ti  Ti5  1  0.90346975  0.33357944  0.43394101  1  86.80000000
+  Ti  Ti6  1  0.83492059  0.40407075  0.06813885  1  88.30000000
+  Ti  Ti7  1  0.33424913  0.90307070  0.06599998  1  86.90000000
+  Ti  Ti8  1  0.09900207  0.66859613  0.56617303  1  87.00000000
+  Ti  Ti9  1  0.59866923  0.16709981  0.56820252  1  88.30000000
+  Ti  Ti10  1  0.66893504  0.09863200  0.93371835  1  86.90000000
+  Ti  Ti11  1  0.16689263  0.59716483  0.93204874  1  88.20000000
+  Cl  Cl12  1  0.48295776  0.63400008  0.37018018  1  88.20000000
+  Cl  Cl13  1  0.97398637  0.12877239  0.37342088  1  86.80000000
+  Cl  Cl14  1  0.63356831  0.48205790  0.13047431  1  88.30000000
+  Cl  Cl15  1  0.12991035  0.97441397  0.12678826  1  86.90000000
+  Cl  Cl16  1  0.02791414  0.87309111  0.62704622  1  87.00000000
+  Cl  Cl17  1  0.52070382  0.36828028  0.63088589  1  88.30000000
+  Cl  Cl18  1  0.87402194  0.02852626  0.87332212  1  86.90000000
+  Cl  Cl19  1  0.36821919  0.51878783  0.87026038  1  88.20000000
+  Cl  Cl20  1  0.04673245  0.54865589  0.74918204  1  97.10000000
+  Cl  Cl21  1  0.55024175  0.04574905  0.75058145  1  97.30000000
+  Cl  Cl22  1  0.95568114  0.45264413  0.25060057  1  97.10000000
+  Cl  Cl23  1  0.45378813  0.95567593  0.24895899  1  97.20000000
+  Cl  Cl24  1  0.77100806  0.15460454  0.11635367  1  99.90000000
+  Cl  Cl25  1  0.27480945  0.65280690  0.11327552  1  99.90000000
+  Cl  Cl26  1  0.15578007  0.77196410  0.38376018  1  99.80000000
+  Cl  Cl27  1  0.65360403  0.27563633  0.38704254  1  99.80000000
+  Cl  Cl28  1  0.72668966  0.34871017  0.88699630  1  99.80000000
+  Cl  Cl29  1  0.23111500  0.84635468  0.88381360  1  99.90000000
+  Cl  Cl30  1  0.34870251  0.72742697  0.61339289  1  99.80000000
+  Cl  Cl31  1  0.84788190  0.23075241  0.61655042  1  99.90000000
+  Cl  Cl32  1  0.57529726  0.85559009  0.00235360  1  93.50000000
+  Cl  Cl33  1  0.07082497  0.35399329  0.99906875  1  95.20000000
+  Cl  Cl34  1  0.85618198  0.57445019  0.49754537  1  93.90000000
+  Cl  Cl35  1  0.35515452  0.07195379  0.50093161  1  95.00000000
+  Cl  Cl36  1  0.93059122  0.64744525  0.00092167  1  94.90000000
+  Cl  Cl37  1  0.42793109  0.14600152  0.99682960  1  93.90000000
+  Cl  Cl38  1  0.64814053  0.93111940  0.49884142  1  95.30000000
+  Cl  Cl39  1  0.14660276  0.42758273  0.50224430  1  93.40000000

@@ -1,0 +1,83 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Cs7V3Br13; candidate s1-r1-ionic-00044; generator arm ionic; parent mp-aaablzdf (Cs7Cd3Br13)
+# predicted energy above hull 0.0721 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.8; score 62.4
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Cs7V3Br13
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   13.99176338
+_cell_length_b   13.98930364
+_cell_length_c   13.98935138
+_cell_angle_alpha   99.23072472
+_cell_angle_beta   99.24010181
+_cell_angle_gamma   132.73350020
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Cs7V3Br13
+_chemical_formula_sum   'Cs14 V6 Br26'
+_cell_volume   1843.04714211
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Cs  Cs0  1  0.74974994  0.94887898  0.19730754  1  91.10000000
+  Cs  Cs1  1  0.78988872  0.71486425  0.50014093  1  85.60000000
+  Cs  Cs2  1  0.04950053  0.24814962  0.79926310  1  92.20000000
+  Cs  Cs3  1  0.25180282  0.05374853  0.80162948  1  91.70000000
+  Cs  Cs4  1  0.71271759  0.21265114  0.92575579  1  85.50000000
+  Cs  Cs5  1  0.94922333  0.74976523  0.19965357  1  92.60000000
+  Cs  Cs6  1  0.44787667  0.25118946  0.19936859  1  92.20000000
+  Cs  Cs7  1  0.25110503  0.45058783  0.19909718  1  92.40000000
+  Cs  Cs8  1  0.28461954  0.78377080  0.07346946  1  86.10000000
+  Cs  Cs9  1  0.55108648  0.74989093  0.80139346  1  92.40000000
+  Cs  Cs10  1  0.75153104  0.25101660  0.50107767  1  77.50000000
+  Cs  Cs11  1  0.75163345  0.55229456  0.80233768  1  92.10000000
+  Cs  Cs12  1  0.21472735  0.28898141  0.50089554  1  85.80000000
+  Cs  Cs13  1  0.25026721  0.74957127  0.49935298  1  78.40000000
+  V  V14  1  0.12800244  0.62741845  0.75440385  1  64.90000000
+  V  V15  1  0.37546671  0.12663854  0.50032639  1  65.80000000
+  V  V16  1  0.87097164  0.37157257  0.24718609  1  65.60000000
+  V  V17  1  0.49972519  0.50023645  0.99954599  1  56.50000000
+  V  V18  1  0.62777279  0.87415255  0.49928800  1  65.70000000
+  V  V19  1  0.00013324  0.00056447  0.99963663  1  56.20000000
+  Br  Br20  1  0.66321616  0.00836030  0.66880700  1  68.40000000
+  Br  Br21  1  0.10664182  0.89946089  0.00236068  1  99.50000000
+  Br  Br22  1  0.45830420  0.63021361  0.49970538  1  66.20000000
+  Br  Br23  1  0.04187047  0.54207106  0.17360905  1  66.70000000
+  Br  Br24  1  0.50816175  0.16469451  0.67188956  1  67.10000000
+  Br  Br25  1  0.33704331  0.99228476  0.32950583  1  67.00000000
+  Br  Br26  1  0.37071571  0.87218064  0.82909289  1  64.90000000
+  Br  Br27  1  0.89701162  0.89434453  0.79191519  1  99.30000000
+  Br  Br28  1  0.83609971  0.50740515  0.34362249  1  67.70000000
+  Br  Br29  1  0.60211334  0.39479563  0.99828368  1  99.30000000
+  Br  Br30  1  0.39691801  0.39893883  0.79195878  1  99.50000000
+  Br  Br31  1  0.39500027  0.60318612  0.00044747  1  99.40000000
+  Br  Br32  1  0.54260571  0.37170302  0.50188417  1  66.60000000
+  Br  Br33  1  0.62693162  0.12768168  0.17039187  1  65.60000000
+  Br  Br34  1  0.99312392  0.66130353  0.65459924  1  67.70000000
+  Br  Br35  1  0.49056657  0.83691618  0.33059348  1  68.00000000
+  Br  Br36  1  0.00481449  0.33402207  0.34240007  1  67.70000000
+  Br  Br37  1  0.75066442  0.75058142  0.00058829  1  56.20000000
+  Br  Br38  1  0.24922227  0.25032781  0.99940824  1  56.50000000
+  Br  Br39  1  0.95840229  0.45606328  0.82818935  1  66.70000000
+  Br  Br40  1  0.87203165  0.04366539  0.49982154  1  65.70000000
+  Br  Br41  1  0.89534159  0.10350302  0.99636853  1  99.30000000
+  Br  Br42  1  0.10144363  0.10456238  0.20723516  1  99.40000000
+  Br  Br43  1  0.60378911  0.60323964  0.20718076  1  99.40000000
+  Br  Br44  1  0.16422484  0.49511218  0.65406872  1  68.10000000
+  Br  Br45  1  0.13072367  0.95871092  0.49893154  1  65.80000000

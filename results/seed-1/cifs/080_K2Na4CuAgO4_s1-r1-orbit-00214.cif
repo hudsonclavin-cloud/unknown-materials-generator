@@ -1,0 +1,49 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula K2Na4CuAgO4; candidate s1-r1-orbit-00214; generator arm orbit; parent mp-aaabfatj (KNa2CuO2)
+# predicted energy above hull 0.0014 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.853; score 70.1
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_K2Na4CuAgO4
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   4.44728215
+_cell_length_b   4.44629793
+_cell_length_c   11.18629290
+_cell_angle_alpha   89.96043842
+_cell_angle_beta   90.06057725
+_cell_angle_gamma   89.99555312
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   K2Na4CuAgO4
+_chemical_formula_sum   'K2 Na4 Cu1 Ag1 O4'
+_cell_volume   221.19692323
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  K  K0  1  0.00417338  0.99676018  0.56522193  1  75.00000000
+  K  K1  1  0.50038367  0.49411297  0.07987133  1  74.20000000
+  Na  Na2  1  0.99771207  0.49495729  0.28028392  1  94.90000000
+  Na  Na3  1  0.50326886  0.00887082  0.76418999  1  94.10000000
+  Na  Na4  1  0.49690129  0.99576726  0.27986150  1  95.00000000
+  Na  Na5  1  0.00076104  0.50595778  0.76454427  1  94.10000000
+  Cu  Cu6  1  0.50180043  0.50101572  0.49280225  1  62.50000000
+  Ag  Ag7  1  0.00059599  0.99734418  0.99444185  1  89.40000000
+  O  O8  1  0.99609206  0.99614835  0.17855320  1  89.50000000
+  O  O9  1  0.50560101  0.51039082  0.65451627  1  62.50000000
+  O  O10  1  0.00374516  0.00607280  0.81049432  1  89.40000000
+  O  O11  1  0.49744639  0.49542767  0.33044925  1  65.20000000

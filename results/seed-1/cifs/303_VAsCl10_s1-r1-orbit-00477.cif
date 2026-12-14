@@ -1,0 +1,49 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula VAsCl10; candidate s1-r1-orbit-00477; generator arm orbit; parent mp-aaaabsny (AsCl5)
+# predicted energy above hull -0.0058 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.858; score 48.1
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_VAsCl10
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   6.61993184
+_cell_length_b   7.47456533
+_cell_length_c   7.86194814
+_cell_angle_alpha   89.85155131
+_cell_angle_beta   90.18950444
+_cell_angle_gamma   90.10882141
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   VAsCl10
+_chemical_formula_sum   'V1 As1 Cl10'
+_cell_volume   389.01381587
+_cell_formula_units_Z   1
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  V  V0  1  0.82614860  0.00018038  0.50108297  1  8.20000000
+  As  As1  1  0.17506068  0.49891083  0.00273650  1  99.40000000
+  Cl  Cl2  1  0.81904488  0.99822196  0.21838104  1  20.30000000
+  Cl  Cl3  1  0.82604277  0.00210960  0.78378009  1  20.20000000
+  Cl  Cl4  1  0.33371252  0.24006911  0.00390097  1  99.70000000
+  Cl  Cl5  1  0.33156975  0.75938071  0.00495989  1  99.70000000
+  Cl  Cl6  1  0.66477526  0.74897812  0.50433382  1  8.60000000
+  Cl  Cl7  1  0.66704053  0.25184060  0.49954060  1  8.50000000
+  Cl  Cl8  1  0.84447232  0.49795888  0.00094848  1  99.40000000
+  Cl  Cl9  1  0.15169650  0.99908381  0.49892131  1  8.20000000
+  Cl  Cl10  1  0.18096629  0.49957543  0.71513698  1  99.90000000
+  Cl  Cl11  1  0.17620337  0.49804712  0.29021145  1  99.90000000

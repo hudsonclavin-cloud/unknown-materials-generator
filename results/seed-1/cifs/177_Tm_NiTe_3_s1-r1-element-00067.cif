@@ -1,0 +1,65 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Tm(NiTe)3; candidate s1-r1-element-00067; generator arm element; parent mp-aaabkmbp (Tm(CuTe)3)
+# predicted energy above hull 0.0971 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.778; score 54.7
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Tm(NiTe)3
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   6.66607047
+_cell_length_b   7.45823172
+_cell_length_c   12.17108684
+_cell_angle_alpha   90.00727015
+_cell_angle_beta   90.00430578
+_cell_angle_gamma   90.00329227
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Tm(NiTe)3
+_chemical_formula_sum   'Tm4 Ni12 Te12'
+_cell_volume   605.11111300
+_cell_formula_units_Z   4
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Tm  Tm0  1  0.24357646  0.74734812  0.84589551  1  51.20000000
+  Tm  Tm1  1  0.74330073  0.24756748  0.65209141  1  51.30000000
+  Tm  Tm2  1  0.74336465  0.24764269  0.34581148  1  51.60000000
+  Tm  Tm3  1  0.24322756  0.74764067  0.15181269  1  51.10000000
+  Ni  Ni4  1  0.37129354  0.10513729  0.82644534  1  81.30000000
+  Ni  Ni5  1  0.58652796  0.62450500  0.99903963  1  72.90000000
+  Ni  Ni6  1  0.11442778  0.39002757  0.17144900  1  80.90000000
+  Ni  Ni7  1  0.08650226  0.37158942  0.49905351  1  71.10000000
+  Ni  Ni8  1  0.89841826  0.87073735  0.99891526  1  72.90000000
+  Ni  Ni9  1  0.39882976  0.12384577  0.49896008  1  71.10000000
+  Ni  Ni10  1  0.61407298  0.60501092  0.67154511  1  80.30000000
+  Ni  Ni11  1  0.87148135  0.89018002  0.67158801  1  80.30000000
+  Ni  Ni12  1  0.11465250  0.38977357  0.82662132  1  81.30000000
+  Ni  Ni13  1  0.37145186  0.10520460  0.17167193  1  80.90000000
+  Ni  Ni14  1  0.87140285  0.89037327  0.32637431  1  80.50000000
+  Ni  Ni15  1  0.61444971  0.60504393  0.32670866  1  80.50000000
+  Te  Te16  1  0.98933275  0.07238687  0.83682112  1  84.00000000
+  Te  Te17  1  0.99611034  0.57249668  0.66206533  1  82.00000000
+  Te  Te18  1  0.98959048  0.07224822  0.16142635  1  82.40000000
+  Te  Te19  1  0.02585092  0.03458248  0.49912946  1  96.10000000
+  Te  Te20  1  0.49677292  0.42240299  0.83633588  1  82.50000000
+  Te  Te21  1  0.45973429  0.46034405  0.49892261  1  95.70000000
+  Te  Te22  1  0.95970675  0.53435718  0.99901887  1  95.40000000
+  Te  Te23  1  0.48971954  0.92269635  0.66166325  1  82.80000000
+  Te  Te24  1  0.52551648  0.96108723  0.99899776  1  96.40000000
+  Te  Te25  1  0.99651804  0.57286172  0.33622707  1  83.00000000
+  Te  Te26  1  0.49666570  0.42251490  0.16153614  1  83.20000000
+  Te  Te27  1  0.48941264  0.92261666  0.33652577  1  83.50000000

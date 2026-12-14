@@ -1,0 +1,71 @@
+# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED. Not confirmed by DFT or experiment.
+# formula Rb6TeIrO9; candidate s1-r1-orbit-00482; generator arm orbit; parent mp-aaaabtxv (Rb6Te2O9)
+# predicted energy above hull -0.1324 eV/atom against MP GGA_GGA+U 2026.09.28
+# model mattersim-1m; p_stable 0.922; score 11.0
+# Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Alexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+
+Literature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. "Unknown" therefore means "not found in the sources listed", not "proven to be new".
+# The site column 'confidence' (0-100) rates how typical each site's shortest contacts are of known crystals.
+# generated using pymatgen
+data_Rb6TeIrO9
+_symmetry_space_group_name_H-M   'P 1'
+_cell_length_a   8.84393995
+_cell_length_b   8.84264111
+_cell_length_c   11.14664392
+_cell_angle_alpha   67.89116770
+_cell_angle_beta   112.08072027
+_cell_angle_gamma   87.16498703
+_symmetry_Int_Tables_number   1
+_chemical_formula_structural   Rb6TeIrO9
+_chemical_formula_sum   'Rb12 Te2 Ir2 O18'
+_cell_volume   729.63512605
+_cell_formula_units_Z   2
+loop_
+ _symmetry_equiv_pos_site_id
+ _symmetry_equiv_pos_as_xyz
+  1  'x, y, z'
+loop_
+ _atom_site_type_symbol
+ _atom_site_label
+ _atom_site_symmetry_multiplicity
+ _atom_site_fract_x
+ _atom_site_fract_y
+ _atom_site_fract_z
+ _atom_site_occupancy
+ _atom_site_confidence
+  Rb  Rb0  1  0.47804017  0.22095897  0.97835340  1  75.80000000
+  Rb  Rb1  1  0.22479050  0.47462785  0.52519270  1  78.20000000
+  Rb  Rb2  1  0.52357370  0.77350963  0.02437778  1  77.40000000
+  Rb  Rb3  1  0.77649245  0.52081564  0.47812928  1  73.80000000
+  Rb  Rb4  1  0.97087622  0.23441915  0.97055397  1  92.20000000
+  Rb  Rb5  1  0.23855970  0.96652797  0.53216296  1  92.70000000
+  Rb  Rb6  1  0.03210327  0.76066593  0.03196604  1  92.00000000
+  Rb  Rb7  1  0.76405713  0.02752808  0.47121102  1  92.20000000
+  Rb  Rb8  1  0.64485027  0.08024004  0.74287873  1  89.20000000
+  Rb  Rb9  1  0.08426503  0.64057522  0.76052613  1  89.30000000
+  Rb  Rb10  1  0.35775246  0.91424758  0.26010311  1  88.90000000
+  Rb  Rb11  1  0.91807818  0.35354098  0.24304276  1  89.00000000
+  Te  Te12  1  0.87678700  0.87317474  0.25129938  1  99.10000000
+  Te  Te13  1  0.12506143  0.12125894  0.75113805  1  99.10000000
+  Ir  Ir14  1  0.60501707  0.60140146  0.75032016  1  45.40000000
+  Ir  Ir15  1  0.39714203  0.39326955  0.25053478  1  45.70000000
+  O  O16  1  0.61932873  0.41631383  0.71431941  1  50.30000000
+  O  O17  1  0.42023084  0.61511446  0.78664446  1  49.90000000
+  O  O18  1  0.38445603  0.57739500  0.28782580  1  49.70000000
+  O  O19  1  0.58052641  0.37858145  0.21247995  1  50.00000000
+  O  O20  1  0.20976682  0.42145313  0.09329457  1  46.00000000
+  O  O21  1  0.42456125  0.20559766  0.40727597  1  45.70000000
+  O  O22  1  0.79138157  0.57520796  0.90734558  1  45.40000000
+  O  O23  1  0.57775208  0.78604728  0.59130889  1  46.00000000
+  O  O24  1  0.07423872  0.33789328  0.74330127  1  99.10000000
+  O  O25  1  0.34147365  0.07065318  0.75851927  1  99.20000000
+  O  O26  1  0.92714298  0.65655436  0.25901741  1  99.10000000
+  O  O27  1  0.66035829  0.92346904  0.24392481  1  99.10000000
+  O  O28  1  0.02403240  0.21589950  0.54212597  1  99.10000000
+  O  O29  1  0.22026917  0.02082911  0.96018077  1  99.10000000
+  O  O30  1  0.97756410  0.77863948  0.46039105  1  99.10000000
+  O  O31  1  0.78152761  0.97409259  0.04214018  1  99.10000000
+  O  O32  1  0.02698586  0.02241004  0.25098214  1  99.70000000
+  O  O33  1  0.97570737  0.97119814  0.75162776  1  99.70000000
