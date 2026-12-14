@@ -62,6 +62,33 @@ def _utcnow() -> str:
     return _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def phonon_targets(unknown: Iterable[Candidate], top: int, by: str = "hull") -> list[Candidate]:
+    """The unknown candidates that get the dynamic-stability check, at most ``top`` of them.
+
+    ``by="hull"`` takes the ones closest to the hull. ``by="tc"`` first takes the candidates the coupling
+    estimate expects to be metals, highest estimated Tc first, with those containing a magnetic element
+    (whose estimate is least trustworthy) after all others; it fills any remaining places in hull order.
+    Without coupling estimates ``"tc"`` is the same as ``"hull"``.
+    """
+    if by not in ("hull", "tc"):
+        raise ValueError(f"phonons_by must be 'hull' or 'tc', not {by!r}")
+    unknown = list(unknown)
+    by_hull = sorted(unknown, key=lambda c: (c.stability["e_above_hull"], c.cid))
+    if top <= 0:
+        return []
+    if by == "hull":
+        return by_hull[:top]
+
+    def magnetic(c: Candidate) -> bool:
+        return any(str(f).startswith("eph_magnetic_elements") for f in (c.eph or {}).get("flags") or [])
+
+    metals = [c for c in unknown if (c.eph or {}).get("applicable")]
+    picked = sorted(metals, key=lambda c: (magnetic(c), -float(c.eph.get("tc_k") or 0.0),
+                                           c.stability["e_above_hull"], c.cid))[:top]
+    chosen = {c.cid for c in picked}
+    return picked + [c for c in by_hull if c.cid not in chosen][: top - len(picked)]
+
+
 def relax_hard_failure(relax: dict[str, Any] | None) -> str | None:
     """Return the first flag that makes a relaxation unusable, or None when the result can be used."""
     if not relax:
@@ -114,14 +141,15 @@ class Pipeline:
         self.pool = TemplatePool(
             self.index, self.client, cfg.cache_dir, max_sites=cfg.max_sites, max_ehull=cfg.template_max_ehull,
             experimental_only=cfg.template_experimental_only, exclude_elements=cfg.exclude_elements,
-            max_elements=cfg.max_elements,
+            max_elements=cfg.max_elements, parents=cfg.parents,
         )
         self.pair_library = load_or_build_library(cfg.cache_dir, self.pool)
         common = dict(exclude_elements=cfg.exclude_elements, max_sites=cfg.max_sites, max_elements=cfg.max_elements)
         available = {
             "ionic": IonicSubstitutionGenerator(self.pool, temperature=cfg.temperature, **common),
             "orbit": OrbitSubstitutionGenerator(self.pool, temperature=cfg.temperature, **common),
-            "element": ElementSubstitutionGenerator(self.pool, **common),
+            # With metallic parents only, the element arm takes the ones that have a charge model as well.
+            "element": ElementSubstitutionGenerator(self.pool, charge_model_parents=cfg.parents != "all", **common),
             "denovo": DeNovoGenerator(**common),
         }
         self.generators = {}
@@ -137,11 +165,15 @@ class Pipeline:
                 self.say(f"arm '{arm}' is unavailable (optional dependency missing) and is skipped")
         if not self.generators:
             raise RuntimeError("no generator arm is available")
+        if cfg.parents != "all" and "denovo" in self.generators:
+            self.say("note: the de novo arm draws no parents, so its candidates are not limited to the "
+                     f"{cfg.parents} parent set")
         self.checker = NoveltyChecker(self.index, cfg.cache_dir, sources=cfg.novelty_sources,
                                       composition_tolerance=cfg.composition_tolerance)
         self.timing["setup"] = time.perf_counter() - t0
         self.say(f"Materials Project index {self.index.db_version}: {self.index.n_summary} materials, "
-                 f"{len(self.pool.rows)} usable parent structures; arms: {sorted(self.generators)}")
+                 f"{len(self.pool.rows)} usable parent structures ({cfg.parents} parents, "
+                 f"{self.pool.n_prototypes} structure types); arms: {sorted(self.generators)}")
 
     # --------------------------------------------------------------------------------------- generation
     def generate(self, rng: np.random.Generator, n: int, round_no: int, known: dict[str, list[Structure]]) -> list[Candidate]:
@@ -437,9 +469,12 @@ class Pipeline:
         from .relax import get_calculator
 
         cfg = self.config
-        targets = sorted(unknown, key=lambda c: (c.stability["e_above_hull"], c.cid))[: cfg.phonons_top]
+        targets = phonon_targets(unknown, cfg.phonons_top, cfg.phonons_by)
         if not targets:
             return
+        for cand in targets:
+            picked_by_tc = cfg.phonons_by == "tc" and (cand.eph or {}).get("applicable")
+            cand.meta["phonon_pick"] = "estimated_tc" if picked_by_tc else "hull_distance"
         calc = get_calculator(cfg.model, cfg.cache_dir)
         for i, cand in enumerate(targets, start=1):
             try:
@@ -541,8 +576,9 @@ class Pipeline:
             return None
         with path.open(encoding="utf-8") as fh:
             header = json.loads(fh.readline())
-            same = all(header["config"].get(k) == v for k, v in self.config.to_dict().items()
-                       if k in ("seed", "n_candidates", "arms", "max_sites", "max_elements", "temperature",
+            stored = {"parents": "all", **header["config"]}   # runs from before the parent sets drew from all
+            same = all(stored.get(k) == v for k, v in self.config.to_dict().items()
+                       if k in ("seed", "n_candidates", "arms", "parents", "max_sites", "max_elements", "temperature",
                                 "exclude_elements", "template_max_ehull", "template_experimental_only", "rounds",
                                 "model", "fmax", "max_steps", "rattle", "controls_fraction", "max_controls"))
             if not same:
@@ -615,6 +651,12 @@ class Pipeline:
 
         unknown = [c for c in shortlist if c.novelty.get("verdict") == "unknown"]
         if cfg.phonons_top > 0 and unknown:
+            if cfg.phonons_by == "tc" and cfg.coupling_estimates:
+                # The targets are chosen by estimated Tc, so estimate first; the estimate is repeated below
+                # so that its flags take the phonon results into account.
+                t0 = time.perf_counter()
+                self.coupling = estimate_coupling(candidates, cfg.cache_dir, self.say)
+                self.timing["coupling"] = time.perf_counter() - t0
             t0 = time.perf_counter()
             self.run_phonons(unknown)
             self.timing["phonons"] = time.perf_counter() - t0
@@ -622,7 +664,7 @@ class Pipeline:
         if cfg.coupling_estimates:
             t0 = time.perf_counter()
             self.coupling = estimate_coupling(candidates, cfg.cache_dir, self.say)
-            self.timing["coupling"] = time.perf_counter() - t0
+            self.timing["coupling"] = self.timing.get("coupling", 0.0) + time.perf_counter() - t0
 
         validation, calibration = self.validate(candidates)
         self.score(candidates, calibration)
@@ -646,20 +688,59 @@ class Pipeline:
         return text
 
     def recycle(self, drawn: list[Candidate]) -> None:
-        """Offer the best survivors of a round as parents for the next one (the analogue of recycling)."""
-        added = 0
+        """Offer the best survivors of a round as parents for the next one (the analogue of recycling).
+
+        With a metallic parent set, only survivors that belong to it are offered: those the metal gate of
+        the coupling model expects to be metals, and for ``intermetallic`` also free of anion formers.
+        Without a trained gate, ``intermetallic`` falls back to the composition test alone and ``metal``
+        offers every survivor.
+        """
+        from .generate.templates import intermetallic_elements
+
+        cfg = self.config
+        eligible = []
         for cand in drawn:
             if cand.status == "rejected" or cand.meta.get("control") or not (cand.stability or {}).get("ok"):
                 continue
             if cand.stability["e_above_hull"] > RECYCLE_MAX_EHULL or relax_hard_failure(cand.relax):
                 continue
+            eligible.append(cand)
+        held_back = 0
+        if cfg.parents != "all" and eligible:
+            keep = [True] * len(eligible)
+            if cfg.parents == "intermetallic":
+                keep = [intermetallic_elements(c.elements) for c in eligible]
+            p_metal = None
+            try:
+                from .eph.model import metal_probability
+                p_metal = metal_probability([c.structure.composition for c in eligible], cfg.cache_dir)
+            except Exception as exc:   # the gate is optional; recycling must not stop the run
+                log.debug("metal gate unavailable for recycling: %s", exc)
+            if p_metal is None:
+                self.say(f"recycling: no metal gate trained, so the {cfg.parents} test is "
+                         + ("the composition alone" if cfg.parents == "intermetallic" else "skipped"))
+            else:
+                keep = [k and float(p) >= 0.5 for k, p in zip(keep, p_metal)]
+            held_back = keep.count(False)
+            eligible = [c for c, k in zip(eligible, keep) if k]
+        added = 0
+        for cand in eligible:
             try:
                 self.pool.add_structure(f"umgen:{cand.cid}", cand.structure,
                                         {"formula_pretty": cand.formula, "energy_above_hull": cand.stability["e_above_hull"]})
                 added += 1
             except Exception as exc:
                 log.debug("could not recycle %s: %s", cand.cid, exc)
-        self.say(f"{added} survivors added to the parent pool for the next round")
+        extra = f" ({held_back} held back: not expected to be {cfg.parents} compounds)" if held_back else ""
+        self.say(f"{added} survivors added to the parent pool for the next round{extra}")
+
+    def parent_pool_summary(self) -> dict[str, Any]:
+        """The parent set of the run and the size of its Materials Project part (recycled survivors left out)."""
+        from .generate.templates import row_prototype
+
+        rows = [r for r in self.pool.rows if not r.get("hypothetical")] if self.pool is not None else []
+        return {"set": self.config.parents, "parents": len(rows),
+                "structure_types": len({row_prototype(r) for r in rows})}
 
     def summary(self, candidates: list[Candidate], validation: dict[str, Any], started: str, command: str) -> dict[str, Any]:
         cfg = self.config
@@ -683,6 +764,7 @@ class Pipeline:
             "databases": {"materials_project": {"db_version": self.index.db_version, "n_summary": self.index.n_summary,
                                                "n_thermo": self.index.n_thermo}},
             "hull": f"MP GGA_GGA+U {self.index.db_version}",
+            "parent_pool": self.parent_pool_summary(),
             "model": model_info,
             "funnel": {"totals": totals, "by_arm": {a: dict(s) for a, s in sorted(self.stats.items())},
                        "rejected_by_reason": dict(sorted(rejected.items()))},

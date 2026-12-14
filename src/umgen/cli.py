@@ -2,10 +2,11 @@
 
     umgen index                 download the Materials Project indexes (needed once, and after a database release)
     umgen run --n 400 --seed 0  generate, relax, check and report
+    umgen run --parents metal   ... drawing only metallic parents (or intermetallic), phonon checks by estimated Tc
     umgen check Li3YCl6 ...     run the novelty cascade on given formulas
     umgen report RUN_DIR        rebuild the report files of a finished run
     umgen recheck RUN_DIR       finish the metered literature search for a run's unknown candidates
-    umgen web RUN_DIR           export a run for the explorer page in web/
+    umgen web RUN_DIR ...       export runs for the explorer page in web/ (also a single-file standalone.html)
     umgen eph data|train|apply|moments|lambda|qe
                                 electron-phonon coupling: get Alexandria's DFPT couplings, train the surrogate,
                                 estimate a run's candidates, read a2F or matdyn output, write a QE package
@@ -21,7 +22,7 @@ from pathlib import Path
 from typing import Sequence
 
 from . import __version__
-from .config import NOVELTY_SOURCES, RunConfig, default_cache_dir
+from .config import MAGNETIC_ELEMENTS, NOVELTY_SOURCES, PARENT_SET_ARMS, PARENT_SETS, RunConfig, default_cache_dir
 
 
 def _parse_arms(text: str) -> dict[str, float]:
@@ -60,8 +61,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--n", type=int, default=defaults.n_candidates, help="candidates to draw per round")
     p_run.add_argument("--seed", type=int, default=defaults.seed)
     p_run.add_argument("--out", type=Path, default=None, help="output directory (default results/seed-<seed>)")
+    p_run.add_argument("--parents", choices=PARENT_SETS, default=defaults.parents,
+                       help="which Materials Project parents the substitution arms draw from: all; metal "
+                            "(parents MP calls metallic); intermetallic (those metals with no H, N, O, S, Se, "
+                            "Te or halogen). The two metallic sets bring their own arm weights and pick "
+                            "phonon targets by estimated Tc unless --arms or --phonons-by say otherwise")
     p_run.add_argument("--arms", type=_parse_arms, default=None,
-                       help="generator weights, e.g. ionic=0.45,orbit=0.4,element=0.1,denovo=0.05")
+                       help="generator weights, e.g. ionic=0.45,orbit=0.4,element=0.1,denovo=0.05 "
+                            "(default depends on --parents)")
     p_run.add_argument("--rounds", type=int, default=defaults.rounds,
                        help="more than 1 feeds the best survivors back in as parents")
     p_run.add_argument("--temperature", type=float, default=defaults.temperature,
@@ -71,7 +78,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--allow-hydrogen", action="store_true",
                        help="also use hydrogen-bearing parents and substitutions (left out by default)")
     p_run.add_argument("--exclude", default="", metavar="EL,EL",
-                       help="further elements to leave out, comma separated")
+                       help="further elements to leave out, comma separated; 'magnetic' stands for "
+                            + ",".join(sorted(MAGNETIC_ELEMENTS)))
     p_run.add_argument("--model", default=defaults.model, choices=["mattersim-1m", "sevenn-0", "chgnet"])
     p_run.add_argument("--workers", type=int, default=defaults.workers, help="relaxation processes")
     p_run.add_argument("--ehull", type=float, default=defaults.ehull_keep,
@@ -84,6 +92,9 @@ def build_parser() -> argparse.ArgumentParser:
                        help="literature searches are metered; search at most this many candidates")
     p_run.add_argument("--phonons-top", type=int, default=defaults.phonons_top,
                        help="run the dynamic-stability check on this many of the best unknown candidates")
+    p_run.add_argument("--phonons-by", choices=("hull", "tc"), default=None,
+                       help="best by distance to the hull, or by estimated Tc among expected metals "
+                            "(default: tc with --parents metal or intermetallic, hull otherwise)")
     p_run.add_argument("--no-consistency", action="store_true", help="skip the second relaxation of the shortlist")
     p_run.add_argument("--resume", action="store_true", help="reuse relaxations from an interrupted run in --out")
     p_run.add_argument("--no-coupling", action="store_true",
@@ -101,8 +112,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_re.add_argument("run_dir", type=Path)
     p_re.add_argument("--max", type=int, default=None, help="search at most this many (default: all)")
 
-    p_web = sub.add_parser("web", help="export a finished run as data.json for the explorer page in web/")
-    p_web.add_argument("run_dir", type=Path)
+    p_web = sub.add_parser("web", help="export finished runs as data.json for the explorer page in web/")
+    p_web.add_argument("run_dir", type=Path, nargs="+",
+                       help="one or more finished runs; with several the page gets a run picker, first run shown first")
     p_web.add_argument("--out", type=Path, default=Path("web"), help="directory of the page (default: web)")
 
     p_eph = sub.add_parser("eph", help="electron-phonon coupling: data, surrogate, estimates and DFPT hand-off")
@@ -185,15 +197,16 @@ def cmd_run(args: argparse.Namespace, cache_dir: Path, argv: Sequence[str]) -> i
         ehull_keep=args.ehull, controls_fraction=args.controls,
         novelty_sources=tuple(s.strip() for s in args.sources.split(",") if s.strip()),
         openalex_max=args.openalex_max, phonons_top=args.phonons_top, consistency_check=not args.no_consistency,
-        coupling_estimates=not args.no_coupling,
+        coupling_estimates=not args.no_coupling, parents=args.parents,
+        phonons_by=args.phonons_by or ("hull" if args.parents == "all" else "tc"),
         cache_dir=cache_dir, out_dir=args.out or Path("results") / f"seed-{args.seed}",
     )
-    if args.arms:
-        config.arms = args.arms
+    config.arms = dict(args.arms) if args.arms else dict(PARENT_SET_ARMS[args.parents])
     excluded = set(config.exclude_elements)
     if args.allow_hydrogen:
         excluded.discard("H")
-    excluded |= {e.strip() for e in args.exclude.split(",") if e.strip()}
+    for item in (e.strip() for e in args.exclude.split(",") if e.strip()):
+        excluded |= set(MAGNETIC_ELEMENTS) if item.lower() == "magnetic" else {item}
     config.exclude_elements = tuple(sorted(excluded))
     unknown_sources = set(config.novelty_sources) - set(NOVELTY_SOURCES)
     if unknown_sources:
@@ -259,13 +272,23 @@ def cmd_report(args: argparse.Namespace) -> int:
 def cmd_web(args: argparse.Namespace) -> int:
     from .web import export
 
+    from .web import STANDALONE_NAME
+
     try:
         path = export(args.run_dir, args.out)
     except FileNotFoundError as exc:
-        print(f"{args.run_dir} is not a finished run: {exc.filename} is missing", file=sys.stderr)
+        print(f"not a finished run: {exc.filename} is missing", file=sys.stderr)
         return 2
-    print(f"wrote {path} ({path.stat().st_size / 1e3:.0f} kB); open {Path(args.out) / 'index.html'} "
-          "through a local web server, e.g. python -m http.server")
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    print(f"wrote {path} ({path.stat().st_size / 1e3:.0f} kB) for {len(args.run_dir)} run(s)")
+    standalone = Path(args.out) / STANDALONE_NAME
+    if standalone.is_file():
+        print(f"wrote {standalone} ({standalone.stat().st_size / 1e3:.0f} kB): the page with the data inside, "
+              "opens with a double-click")
+    print(f"{Path(args.out) / 'index.html'} reads data.json, so open it through a web server "
+          "(python -m http.server) or publish both files")
     return 0
 
 

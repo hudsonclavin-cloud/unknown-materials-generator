@@ -23,6 +23,7 @@ import numpy as np
 from pymatgen.core import Composition, Lattice, Structure
 
 from ..chem import canonical_cell, clean, decorate, spacegroup_number
+from ..config import NON_INTERMETALLIC_ELEMENTS, PARENT_SETS
 from ..types import MAX_SITES
 
 logger = logging.getLogger(__name__)
@@ -48,11 +49,35 @@ def row_prototype(row: Mapping[str, Any]) -> str:
     return f"{anonymous}_{int(number) if number is not None else 0}"
 
 
+def intermetallic_elements(symbols: Iterable[str]) -> bool:
+    """True when none of the elements is an anion former of :data:`NON_INTERMETALLIC_ELEMENTS`."""
+    return NON_INTERMETALLIC_ELEMENTS.isdisjoint(str(getattr(s, "symbol", s)) for s in symbols)
+
+
+def parent_set_accepts(row: Mapping[str, Any], parents: str) -> bool:
+    """Whether an index row belongs to a parent set of :data:`PARENT_SETS`.
+
+    ``"all"`` takes every row. ``"metal"`` takes rows with ``is_metal`` exactly True (the Materials Project's
+    GGA/GGA+U call; a row without it is left out). ``"intermetallic"`` takes those metals whose ``chemsys``
+    has no anion-forming element.
+    """
+    if parents not in PARENT_SETS:
+        raise ValueError(f"unknown parent set {parents!r}; choose from {list(PARENT_SETS)}")
+    if parents == "all":
+        return True
+    if row.get("is_metal") is not True:
+        return False
+    if parents == "intermetallic":
+        return intermetallic_elements((row.get("chemsys") or "").split("-"))
+    return True
+
+
 class TemplatePool:
     """Draws parent structures and serves them from a disk cache.
 
     ``index`` needs ``template_rows(max_sites=, max_ehull=, experimental_only=, exclude_elements=,
-    max_elements=, min_elements=)`` and may have ``db_version``; ``client`` needs
+    max_elements=, min_elements=)`` and may have ``db_version``; ``parents`` restricts the rows to one of the
+    parent sets of :func:`parent_set_accepts` (rows need ``is_metal`` and ``chemsys`` for that); ``client`` needs
     ``structures(material_ids) -> {id: pymatgen structure dict}`` and may be None for offline use with a
     warm cache. ``lazy_batch`` is how many not-yet-cached parents are fetched together when one is missing:
     the requested one plus the uncached ones that follow it in id order, so a cold cache warms up with one
@@ -66,8 +91,11 @@ class TemplatePool:
 
     def __init__(self, index: Any, client: Any, cache_dir: str | os.PathLike, *, max_sites: int = MAX_SITES,
                  max_ehull: float = 0.05, experimental_only: bool = True, exclude_elements: Iterable[str] = (),
-                 max_elements: int = 5, min_elements: int = 2, lazy_batch: int = 50) -> None:
+                 max_elements: int = 5, min_elements: int = 2, lazy_batch: int = 50, parents: str = "all") -> None:
+        if parents not in PARENT_SETS:
+            raise ValueError(f"unknown parent set {parents!r}; choose from {list(PARENT_SETS)}")
         self.index = index
+        self.parents = parents
         self.client = client
         self.cache_dir = Path(cache_dir)
         self.max_sites = int(max_sites)
@@ -79,6 +107,8 @@ class TemplatePool:
             max_sites=max_sites, max_ehull=max_ehull, experimental_only=experimental_only,
             exclude_elements=tuple(sorted(set(exclude_elements))), max_elements=max_elements,
             min_elements=min_elements), key=lambda row: row["material_id"])
+        if parents != "all":
+            self.rows = [row for row in self.rows if parent_set_accepts(row, parents)]
         self._row_position = {row["material_id"]: i for i, row in enumerate(self.rows)}
         self._prototypes: dict[str, list[dict]] = {}
         for row in self.rows:

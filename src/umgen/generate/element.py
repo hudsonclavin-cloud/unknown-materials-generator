@@ -122,10 +122,16 @@ class ElementSubstitutionGenerator:
     ``max_elements``); ``no_similar_element`` (no element of the parent has a partner that is allowed, not
     excluded and not already in the parent); ``too_many_sites``; ``parent_unavailable``; ``error``.
 
+    ``charge_model_parents=True`` lets the arm take parents that do have a charge model as well. Runs that
+    draw only metallic parents (``umgen run --parents metal``) use it: a metal's electrons are not counted
+    per ion, so an element-for-element swap is the natural move there even when bond-valence analysis
+    manages to assign oxidation states to it.
+
     Candidate fields: ``substitution`` has one ``{"from", "to", "sites": "all"}`` entry per replaced
     element; ``log_prob`` is the sum of ``ln`` of the normalised pair probabilities; ``oxidation_states`` is
     None; ``flags`` is ``["no_charge_model"]``; ``meta`` has ``reason`` (why no charge model applies:
-    ``"intermetallic"``, ``"failed"`` or ``"species_outside_model"``), ``swaps`` (per replaced element the
+    ``"intermetallic"``, ``"failed"`` or ``"species_outside_model"``; ``"charge_model_not_used"`` for a parent
+    that has one, taken because ``charge_model_parents`` is on), ``swaps`` (per replaced element the
     Mendeleev distance, radius misfit, whether the block is the same, and the probability of the pair),
     ``volume_method`` and ``volume_ratio``.
     """
@@ -136,7 +142,8 @@ class ElementSubstitutionGenerator:
     def __init__(self, pool: Any, exclude_elements: Iterable[str] = DEFAULT_EXCLUDED_ELEMENTS,
                  max_sites: int = MAX_SITES, max_elements: int = 5, *, two_element_probability: float = 0.35,
                  mendeleev_scale: float = MENDELEEV_SCALE, radius_scale: float = RADIUS_SCALE,
-                 other_block_factor: float = OTHER_BLOCK_FACTOR, min_weight: float = MIN_WEIGHT) -> None:
+                 other_block_factor: float = OTHER_BLOCK_FACTOR, min_weight: float = MIN_WEIGHT,
+                 charge_model_parents: bool = False) -> None:
         if mendeleev_scale <= 0 or radius_scale <= 0:
             raise ValueError("the decay lengths must be positive")
         if not 0.0 <= two_element_probability <= 1.0:
@@ -150,6 +157,7 @@ class ElementSubstitutionGenerator:
         self.radius_scale = float(radius_scale)
         self.other_block_factor = float(other_block_factor)
         self.min_weight = float(min_weight)
+        self.charge_model_parents = bool(charge_model_parents)
         self.stats: Counter[str] = Counter()
         self._weights: dict[str, dict[str, float]] = {}
 
@@ -208,9 +216,13 @@ class ElementSubstitutionGenerator:
         row = self.pool.sample_row(rng)
         template_id = row["material_id"]
         decorated, decoration = self.pool.get_decorated(template_id)
-        if decorated is not None and all(in_table(specie) for specie in decorated.composition.elements):
+        has_model = decorated is not None and all(in_table(specie) for specie in decorated.composition.elements)
+        if has_model and not self.charge_model_parents:
             return None, "parent_has_charge_model"
-        reason = decoration if decorated is None else "species_outside_model"
+        if has_model:
+            reason = "charge_model_not_used"
+        else:
+            reason = decoration if decorated is None else "species_outside_model"
         parent = self.pool.get_structure(template_id)
         symbols = sorted(element.symbol for element in parent.composition.elements)
         if self.exclude.intersection(symbols):

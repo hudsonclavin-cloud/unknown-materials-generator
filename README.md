@@ -9,7 +9,9 @@ be stable or nearly so.
 **Every entry it produces is a proposed hypothetical compound, unverified.** Nothing here has been
 confirmed by DFT or by experiment. Read [What the words mean](#what-the-words-mean) before using a result.
 
-An interactive explorer of a run lives in [`web/`](web/) (`umgen web RUN_DIR`, then serve the folder).
+An interactive explorer lives in [`web/`](web/). `umgen web RUN_DIR [RUN_DIR ...]` writes its data for one
+or more runs (several get a run picker). Open `web/standalone.html` directly: it carries the data inside it,
+so a double-click or a file viewer is enough. `web/index.html` reads `data.json` and needs a web server.
 
 ## Quick start
 
@@ -21,9 +23,10 @@ python -m venv .venv
 
 umgen index                      # once: Materials Project index (~4 min, ~315 requests) + 3,000 parent structures
 umgen run --n 400 --seed 0       # draw, gate, relax, place on hull, check novelty, report
+umgen run --n 400 --seed 2 --parents metal --exclude magnetic   # only metallic parents; phonon checks by estimated Tc
 umgen recheck results/seed-0     # finish the metered literature search the run's allowance did not reach
 umgen check Li3YCl6 Tb2O2SO4     # novelty cascade for given formulas
-umgen web results/seed-0         # export a run for the explorer page in web/
+umgen web results/seed-0 results/seed-2   # explorer data for one or more runs, plus web/standalone.html
 
 umgen eph data                   # once: Alexandria's electron-phonon release (93 files, ~5 GB streamed, ~15 min)
 umgen eph train                  # once: coupling surrogate + metal gate (~30 min on 4 cores); prints held-out scores
@@ -57,7 +60,8 @@ draw ──► geometry gates ──► composition already in MP? ──► rel
    model; *de novo* builds random symmetric structures with PyXtal. Parents are the 26,674
    experimentally observed Materials Project structures on or within 0.05 eV/atom of the hull, with at
    most 50 sites and 5 elements, without radioactive elements, noble gases, Yb (no MP reference energy)
-   or hydrogen (`--allow-hydrogen` to include it).
+   or hydrogen (`--allow-hydrogen` to include it). `--parents metal` or `intermetallic` draws only from
+   the metallic ones ([Metallic parents](#metallic-parents---parents-metal-or-intermetallic)).
 2. **Gate.** Shortest contact at least 0.70 of the covalent-radius sum, every atom with a neighbour
    within 1.5 of it, 5 to 80 Å³ per atom. Charge neutrality, SMACT validity and the global instability
    index are recorded, not enforced.
@@ -280,6 +284,60 @@ These checks were run against Alexandria's own numbers and RT-SuperConductor's c
   94 % off: near-zero frequencies make 1/ω blow up. A 1 meV cut with the trapezoid rule brings the worst
   case to 7 %. umgen uses the 1 meV cut and reports the share of λ that the cut leaves out.
 
+## Metallic parents (`--parents metal` or `intermetallic`)
+
+```bash
+umgen run --n 400 --seed 2 --parents metal --exclude magnetic --phonons-top 8 --out results/seed-2-metal
+```
+
+A default run draws parents from all 26,674 usable Materials Project structures, and 85 % of its draws go
+to the ionic and orbit arms, which need oxidation states. Intermetallics have none, so in `results/seed-1`
+only 42 of the 310 unknown candidates (14 %) are expected to be metals, the only ones a superconductivity
+estimate applies to. `--parents` changes where the parents come from:
+
+| `--parents` | parents (structure types) | which |
+|---|---|---|
+| `all` (default) | 26,674 (4,028) | every experimentally observed structure within 0.05 eV/atom of the hull, up to 50 sites |
+| `metal` | 14,211 (1,914) | those the Materials Project's GGA/GGA+U calculation calls metallic |
+| `intermetallic` | 10,875 (1,061) | those metals without H, N, O, S, Se, Te or a halogen; borides, carbides, silicides and metal pnictides stay in |
+
+With either metallic set the run also changes four things:
+
+* **Element arm on every metallic parent.** It replaces whole elements by similar ones and normally leaves
+  parents with a charge model to the ionic and orbit arms; here it takes those too, since a metal's
+  electrons are not counted per ion.
+* **Its own arm weights** unless `--arms` is given: `metal` uses element 0.70, ionic 0.15, orbit 0.15;
+  `intermetallic` uses the element arm alone. No de novo arm: it draws no parents.
+* **Phonon checks by estimated Tc** unless `--phonons-by hull`: the `--phonons-top` places go to the unknown
+  expected metals with the highest estimated Tc, those with a magnetic element last, and the rest in hull order.
+* **Recycling** (`--rounds` above 1) feeds back only survivors the metal gate expects to be metals (and, for
+  `intermetallic`, free of anion formers).
+
+`--exclude magnetic` leaves out Cr, Mn, Fe, Co, Ni and the open-4f lanthanides Ce to Tm. The coupling
+surrogate does not model magnetism, which usually suppresses conventional superconductivity. It also halves
+the pool: 5,629 metallic parents (1,337 types) remain; 60 % of the Materials Project's metallic parents
+contain one of these elements.
+
+**How the weights were set.** Each arm made 400 seeded draws on each parent set offline. The composition-only
+metal gate of the coupling model then scored the unrelaxed candidates:
+
+| parent set | arm | draws that give a candidate | candidates expected to be metals |
+|---|---|---|---|
+| all | ionic / orbit / element / de novo | 58 % / 51 % / 39 % / 95 % | 17 % / 14 % / 72 % / 55 % |
+| metal | ionic / orbit / element | 30 % / 31 % / 100 % | 30 % / 50 % / 74 % |
+| intermetallic | ionic / orbit / element | 0 % / 0 % / 100 % | n/a / n/a / 96 % |
+
+The ionic and orbit arms work only on metallic oxides and chalcogenides, and give fewer metals there. They
+keep a 30 % share of the draws in `metal` mode, about 12 % of its candidates, for variety. With these
+weights, about 70 % of `metal` candidates and 96 % of `intermetallic` ones are expected metals at the
+draw, against about 23 % with all parents.
+
+**What it does not do.** A metallic parent does not make a metallic candidate: one in four element swaps on
+a metallic parent is expected to open a gap. The metallic call is the Materials Project's GGA, which calls
+some magnetic or strongly correlated salts metals that are insulators in reality, so the `metal` set contains
+a few of them. And a metal is not a superconductor: most metals have a Tc below 1 K, and the estimate's
+typical error is 2.4 K.
+
 ## Coverage
 
 Materials Project (local index of the current release), MC3D (offline list of experimentally known
@@ -295,7 +353,8 @@ composition; the formula is also tried in oxyanion spelling, e.g. Tb2SO6 as Tb2O
 `cifs/` (one per unknown candidate, with provenance comments and a per-site confidence column),
 `run.json` (configuration, versions, funnel, validation, the coupling model's held-out scores). The CSVs
 carry `p_metal`, `eph_lambda`, `eph_omega_log_k`, `eph_tc_k`, `eph_tc_80pct_k` and `eph_flags`; the
-coupling values are filled only for candidates expected to be metals.
+coupling values are filled only for candidates expected to be metals. `run.json` also records the parent set
+and its size (`parent_pool`), and each phonon-checked candidate why it was picked (`meta.phonon_pick`).
 
 ## Data and licences
 

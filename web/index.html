@@ -38,6 +38,9 @@ header .lead{font-size:clamp(18px,2vw,21px);margin-top:14px}
 .fig b{display:block;font:600 clamp(28px,3.6vw,42px)/1 "Space Grotesk",sans-serif}
 .fig span{font-size:14px;opacity:.9}
 .fig.hot b{color:#ffd2c6}
+.runpick{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:16px;font-size:14px}
+.runpick select{width:auto;max-width:100%;min-height:40px;background:rgba(255,255,255,.12);color:var(--band-ink);border-color:rgba(255,255,255,.45)}
+.runpick select option{color:var(--ink);background:var(--bg)}
 .roll{margin-left:auto;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 22px;min-height:48px;font-weight:600}
 .roll:hover{filter:brightness(1.07)}
 .note{font-size:14px;color:var(--muted)}
@@ -122,6 +125,7 @@ code{font-size:14px;overflow-wrap:anywhere;background:var(--chip);padding:2px 5p
 <header class="band">
  <div class="wrap">
   <h1>Unknown materials generator</h1>
+  <div class="runpick" id="runpick" hidden><label for="run">Run</label><select id="run"></select><span class="note" id="runnote"></span></div>
   <p class="lead" id="finding">Loading the run…</p>
   <div class="figs" id="figs"></div>
   <p class="note">Every compound here is a proposed hypothetical compound, unverified. Stability comes from a machine-learned potential, not from DFT or experiment, and &ldquo;unknown&rdquo; means not found in the sources listed at the bottom of the page.</p>
@@ -262,6 +266,7 @@ const FLAG = {
  eph_dynamic_stability_unchecked:"The phonon check was not run, so the structure may not be stable enough for the Tc estimate to matter.",
  no_reference:"An element has no reference energy in the Materials Project."
 };
+const PARENTS = {metal: "from metallic parents", intermetallic: "from intermetallic parents"};
 const FILTERS = [["A","Unknown, tier A"],["B","Tier B"],["computed","Predicted elsewhere"],["known","Known"],["above","Above limit"],["all","All"]];
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -271,7 +276,7 @@ const vkey = c => c.v === "unknown" ? c.tier : c.v;
 const tagOf = c => { const k = vkey(c); const cls = k === "A" ? "t-A" : k === "B" ? "t-B" : k === "computed" ? "t-computed" : k === "above" ? "t-above" : "t-known"; return `<span class="tag ${cls}">${esc(k === "A" ? "Tier A" : k === "B" ? "Tier B" : VERD[k] || k)}</span>`; };
 const store = { get(k, d) { try { return localStorage.getItem("umx-" + k) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("umx-" + k, v); } catch (e) {} } };
 
-let D = null, view = [], shown = 60, cur = null;
+let D = null, RUNS = [], RUN = 0, view = [], shown = 60, cur = null;
 const isMetal = c => !!(c.eph && c.eph.ap);
 const flagText = f => f.startsWith("eph_elements_rare_in_training:") ? `Elements seldom seen by the superconductivity estimate: ${f.split(":")[1].replace(/,/g, ", ")}.`
  : f.startsWith("eph_magnetic_elements:") ? `Contains ${f.split(":")[1].replace(/,/g, ", ")}, which often carry magnetic moments. The estimate does not model magnetism, and magnetism usually suppresses this kind of superconductivity.`
@@ -455,7 +460,7 @@ const ro = new ResizeObserver(resize); ro.observe(cv);
 /* ------------------------------------------------------------ lower sections */
 function renderHeader() {
  const m = D.meta, t = D.totals, vA = D.verdicts.unknown_A || 0, vB = D.verdicts.unknown_B || 0, el = D.verdicts.computed || 0;
- $("finding").textContent = `${vA} compounds that none of the sources checked has seen, predicted within ${fx(m.ehull_keep, 2)} eV/atom of the known hull, from ${t.generated ?? "?"} random draws of up to ${m.max_sites} atoms. ${vB} more are unknown but have a known close relative.`;
+ $("finding").textContent = `${vA} compounds that none of the sources checked has seen, predicted within ${fx(m.ehull_keep, 2)} eV/atom of the known hull, from ${t.generated ?? "?"} random draws of up to ${m.max_sites} atoms${PARENTS[m.parents] ? " " + PARENTS[m.parents] : ""}. ${vB} more are unknown but have a known close relative.`;
  const fig = (v, l, hot) => `<div class="fig${hot ? " hot" : ""}"><b>${v}</b><span>${l}</span></div>`;
  $("figs").innerHTML = fig(t.generated ?? "?", "drawn") + fig(t.relaxed ?? "?", "relaxed with the potential") + fig(vA, "unknown, tier A", true) + fig(vB, "unknown, tier B") + fig(el, "already predicted elsewhere")
   + `<button class="roll" id="roll">Roll a random unknown</button>`;
@@ -504,9 +509,9 @@ function renderTrust() {
  const ro2 = new ResizeObserver(drawSc); ro2.observe(svg);
 }
 function renderCoupling() {
- const K = D.coupling;
- if (!K) { $("metals").closest("label").hidden = true; const o = $("sort").querySelector('option[value="tc"]'); if (o) o.remove(); return; }
- $("sc-sec").hidden = false;
+ const K = D.coupling, tcOpt = $("sort").querySelector('option[value="tc"]');
+ $("metals").closest("label").hidden = !K; tcOpt.hidden = tcOpt.disabled = !K; $("sc-sec").hidden = !K;
+ if (!K) { $("metals").checked = S.metals = false; if (S.sort === "tc") { S.sort = "score"; $("sort").value = "score"; } return; }
  const t = K.test || {}, r = K.ref || {}, big = (val, l) => `<div><b>${val}</b><span>${l}</span></div>`;
  $("sc-what").textContent = `Every compound that survived the energy checks was given a superconductivity estimate: first the chance that it conducts like a metal, then, for likely metals, the electron-phonon coupling λ, the typical phonon energy ω_log and the critical temperature Tc from the full Allen-Dynes equation. ${D.cands.filter(isMetal).length} of the ${D.cands.filter(c => c.eph).length} compounds on this page are expected to be metals, ${D.cands.filter(c => c.v === "unknown" && isMetal(c)).length} of them unknown. Insulators have no phonon-mediated superconductivity unless doped, so most compounds here get no Tc.`;
  $("sc-big").innerHTML = big(fx(t.tc_mae_k, 1) + " K", `typical Tc error on ${t.rows == null ? "?" : t.rows.toLocaleString("en")} held-out calculations (guessing the average: ${fx(t.tc_mae_k_fit_median_baseline, 1)} K)`)
@@ -517,10 +522,11 @@ function renderCoupling() {
  $("sc-cite").textContent = `Trained on ${K.citation || "the Alexandria PBEsol phonon release (Gao et al., Nat. Commun. 2025, CC BY 4.0)"}.`;
 }
 function renderNotes() {
+ const m2 = D.meta;
  $("coverage").textContent = D.meta.coverage.split("\n\n")[0];
  $("notchecked").innerHTML = D.meta.not_checked.map(x => `<li>${esc(x)}</li>`).join("");
  const secs = D.meta.timing.total;
- $("repro").innerHTML = `Run: seed ${esc(D.meta.seed)}, Materials Project ${esc(D.meta.db_version)} (${esc(D.meta.n_mp)} materials), potential ${esc(D.meta.model)}, hull ${esc(D.meta.hull)}, finished ${esc(D.meta.finished)}${secs ? `, ${Math.round(secs / 60)} minutes with ${esc(D.meta.workers ?? "?")} CPU worker processes` : ""}. Elements left out: ${esc((D.meta.excluded || []).join(", "))}. Reproduce with <code>${esc(D.meta.command)}</code>.`;
+ $("repro").innerHTML = `Run: seed ${esc(D.meta.seed)}, Materials Project ${esc(D.meta.db_version)} (${esc(D.meta.n_mp)} materials), potential ${esc(D.meta.model)}, hull ${esc(D.meta.hull)}, finished ${esc(D.meta.finished)}${secs ? `, ${Math.round(secs / 60)} minutes with ${esc(D.meta.workers ?? "?")} CPU worker processes` : ""}. Parents: ${esc(m2.parents || "all")}${m2.parent_pool && m2.parent_pool.parents ? ` (${m2.parent_pool.parents.toLocaleString("en")} Materials Project structures in ${(m2.parent_pool.structure_types || 0).toLocaleString("en")} types)` : ""}; generator weights ${esc(Object.entries(m2.arms || {}).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).map(e => e[0] + " " + e[1]).join(", ") || "n/a")}${m2.phonons_top ? `; phonon checks on ${esc(m2.phonons_top)} unknowns chosen by ${m2.phonons_by === "tc" ? "estimated Tc" : "distance to the hull"}` : ""}. Elements left out: ${esc((D.meta.excluded || []).join(", "))}. Reproduce with <code>${esc(D.meta.command)}</code>.`;
 }
 
 /* ------------------------------------------------------------ wiring */
@@ -534,22 +540,40 @@ $("emax").addEventListener("input", e => { S.emax = +e.target.value; $("emaxv").
 $("colour").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.colour = b.dataset.v; store.set("colour", S.colour); for (const x of $("colour").children) x.setAttribute("aria-pressed", x === b); if (cur) buildScene(cur); });
 $("cells").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.cells = +b.dataset.v; for (const x of $("cells").children) x.setAttribute("aria-pressed", x === b); if (cur) buildScene(cur); });
 $("spin").addEventListener("click", () => setSpin(!S.spin));
-window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (D && id && (!cur || cur.id !== id)) select(id, true); });
+window.addEventListener("hashchange", () => {
+ const id = location.hash.slice(1); if (!D || !id || (cur && cur.id === id)) return;
+ if (!D.cands.some(c => c.id === id)) { const k = RUNS.findIndex(r => r.data.cands.some(c => c.id === id)); if (k >= 0 && k !== RUN) { showRun(k, id); return; } }
+ select(id, true);
+});
+$("run").addEventListener("change", e => { showRun(+e.target.value); });
 
 async function load() {
+ const inline = document.getElementById("umgen-data");   // standalone.html carries the data inside the page
+ if (inline) return JSON.parse(inline.textContent);
  const res = await fetch("data.json"); if (!res.ok) throw new Error("data.json: HTTP " + res.status);
  const reader = res.body.getReader(), parts = []; let got = 0;
  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; $("finding").textContent = `Loading the run… ${Math.round(got / 1024)} kB`; }
  const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
  return JSON.parse(new TextDecoder().decode(buf));
 }
-load().then(d => {
- D = d;
- for (const x of $("colour").children) x.setAttribute("aria-pressed", x.dataset.v === S.colour);
+function showRun(k, wanted) {
+ RUN = k; D = RUNS[k].data; cur = null; shown = 60; store.set("run", RUNS[k].key);
+ $("run").value = String(k); $("runnote").textContent = RUNS.length > 1 ? `${k + 1} of ${RUNS.length} runs` : "";
  if (!D.cands.some(c => vkey(c) === S.filter) && S.filter !== "all") S.filter = D.cands.some(c => vkey(c) === "A") ? "A" : "all";
  renderCoupling(); renderHeader(); renderFilters(); applyFilters(); renderFunnel(); renderTrust(); renderNotes();
- const fromHash = location.hash.slice(1), first = D.cands.find(c => c.id === fromHash) || view[0] || D.cands[0];
+ const first = D.cands.find(c => c.id === wanted) || view[0] || D.cands[0];
  if (first) { if (!view.includes(first)) { S.filter = "all"; renderFilters(); applyFilters(); } select(first.id, true); }
+}
+load().then(d => {
+ RUNS = d && d.bundle ? d.runs : [{ key: "run", label: "", data: d }];
+ if (!RUNS.length) throw new Error("the data holds no run");
+ $("run").innerHTML = RUNS.map((r, i) => `<option value="${i}">${esc(r.label || r.key)}</option>`).join("");
+ $("runpick").hidden = RUNS.length < 2;
+ for (const x of $("colour").children) x.setAttribute("aria-pressed", x.dataset.v === S.colour);
+ const fromHash = location.hash.slice(1), saved = store.get("run", "");
+ let k = RUNS.findIndex(r => r.data.cands.some(c => c.id === fromHash));
+ if (k < 0) k = Math.max(0, RUNS.findIndex(r => r.key === saved));
+ showRun(k, fromHash);
  setSpin(S.spin);
 }).catch(err => { $("finding").textContent = "Could not load the results: " + err.message; });
 }

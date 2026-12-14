@@ -357,6 +357,36 @@ def coupling_section(summary: dict[str, Any], headline_rows: Sequence[dict[str, 
         add("")
 
 
+PARENT_SET_TEXT = {
+    "all": "every experimentally observed Materials Project structure that passes the parent filters",
+    "metal": "only the parents the Materials Project's GGA/GGA+U calculation calls metallic",
+    "intermetallic": "only metallic parents without H, N, O, S, Se, Te or a halogen (intermetallics, "
+                     "borides, carbides, silicides and metal pnictides)",
+}
+
+
+def _parent_text(summary: dict[str, Any]) -> str:
+    """One paragraph on where the parents came from, the arm weights, and how phonon targets were picked."""
+    cfg = summary.get("config") or {}
+    pool = summary.get("parent_pool") or {}
+    parents = cfg.get("parents", "all")
+    size = ""
+    if pool.get("parents"):
+        size = f" ({pool['parents']:,} parents in {pool.get('structure_types', 0):,} structure types)"
+    arms = ", ".join(f"{a} {w:g}" for a, w in sorted((cfg.get("arms") or {}).items(), key=lambda kv: -kv[1]) if w > 0)
+    text = f"Parent set: {parents}, {PARENT_SET_TEXT.get(parents, parents)}{size}. Generator weights: {arms}."
+    if parents != "all":
+        text += (" A metallic parent does not guarantee a metallic candidate: a substitution can open a gap, "
+                 "so the coupling section counts the candidates the metal gate expects to be metals.")
+    if int(cfg.get("phonons_top") or 0) > 0:
+        if cfg.get("phonons_by", "hull") == "tc":
+            text += (f" Phonon checks: up to {cfg['phonons_top']} unknown candidates, highest estimated Tc first "
+                     "among expected metals (those with a magnetic element last), then the closest to the hull.")
+        else:
+            text += f" Phonon checks: the {cfg['phonons_top']} unknown candidates closest to the hull."
+    return text
+
+
 def render_report(summary: dict[str, Any], groups: dict[str, list[Candidate]],
                   headline_rows: Sequence[dict[str, Any]], elsewhere: Sequence[dict[str, Any]]) -> str:
     cfg = summary["config"]
@@ -385,6 +415,8 @@ def render_report(summary: dict[str, Any], groups: dict[str, list[Candidate]],
     add(f"- Of those, by novelty verdict: unknown {len(groups['unknown'])}, already computed elsewhere "
         f"{len(groups['computed'])}, in the literature {len(groups['literature'])}, experimentally known "
         f"{len(groups['experimental'])}, inconclusive {len(groups['inconclusive'])}")
+    add("")
+    add(_parent_text(summary))
     add("")
     add(f"Materials Project database version {db.get('db_version', 'n/a')}; hull type "
         f"{summary.get('hull', 'MP GGA_GGA+U')}; potential {summary.get('model', {}).get('name', cfg['model'])}; "

@@ -34,6 +34,7 @@ from typing import Any, Callable, Iterable, Sequence
 import numpy as np
 from pymatgen.core import Composition, Lattice, Structure
 
+from ..config import MAGNETIC_ELEMENTS  # noqa: F401  (re-exported: older code imports it from here)
 from . import alexandria, features, physics
 
 log = logging.getLogger(__name__)
@@ -46,10 +47,6 @@ MEMBERS = 5
 INTERVAL = 0.80
 LAMBDA_MAX, WLOG_MIN_K = 5.0, 100.0
 RARE_ELEMENT_ROWS = 20
-# Elements that often carry local magnetic moments: RT-SuperConductor's 3d set plus the open-4f lanthanides.
-# The surrogate does not model magnetism, which usually suppresses conventional superconductivity.
-MAGNETIC_ELEMENTS = frozenset({"Cr", "Mn", "Fe", "Co", "Ni", "Ce", "Pr", "Nd", "Pm", "Sm", "Eu", "Gd", "Tb", "Dy",
-                               "Ho", "Er", "Tm"})
 #: Fixed before training. Chosen as ordinary settings for some 20,000 rows, not tuned on any score.
 TREE_SETTINGS = dict(max_iter=800, learning_rate=0.05, max_leaf_nodes=63, min_samples_leaf=15,
                      l2_regularization=1e-3, early_stopping=True, validation_fraction=0.1, n_iter_no_change=40)
@@ -378,6 +375,20 @@ def available(cache_dir: Path) -> bool:
     except (ImportError, AttributeError, ModuleNotFoundError, pickle.UnpicklingError, EOFError) as exc:
         log.warning("coupling model in the cache does not load (%s); retrain with `umgen eph train`", exc)
         return False
+
+
+def metal_probability(compositions: Iterable[Composition | str], cache_dir: Path) -> np.ndarray | None:
+    """The metal gate's probability that each composition is a metal, or None without a trained model.
+
+    The gate uses composition descriptors only, so this also works for structures that are not relaxed yet.
+    """
+    if not available(cache_dir):
+        return None
+    _, gate = _load(str(Path(cache_dir).resolve()))
+    rows = [features.composition_features(Composition(c) if isinstance(c, str) else c) for c in compositions]
+    if not rows:
+        return np.zeros(0)
+    return gate.p_metal(np.array(rows))
 
 
 def estimate(structures: Iterable[Structure], cache_dir: Path,

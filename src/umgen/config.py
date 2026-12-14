@@ -33,6 +33,31 @@ EHULL_KEEP = 0.100
 
 NOVELTY_SOURCES = ("mp", "mc3d", "uci", "alexandria", "cod", "nemad", "pubchem", "openalex")
 
+# Elements that often carry local magnetic moments: RT-SuperConductor's 3d set plus the open-4f lanthanides.
+# The coupling surrogate (umgen.eph) does not model magnetism, which usually suppresses conventional
+# superconductivity. ``umgen run --exclude magnetic`` leaves them out.
+MAGNETIC_ELEMENTS = frozenset({"Cr", "Mn", "Fe", "Co", "Ni", "Ce", "Pr", "Nd", "Pm", "Sm", "Eu", "Gd", "Tb", "Dy",
+                               "Ho", "Er", "Tm"})
+
+# Parent sets a run can draw from (``umgen run --parents``). "metal": parents the Materials Project calls
+# metallic (GGA/GGA+U band gap of zero; GGA over-calls metals for some open-shell salts, so a few of these
+# are insulators in reality). "intermetallic": those metals with none of the anion-forming elements below,
+# so metal borides, carbides, silicides, phosphides, arsenides and antimonides stay in, while oxides,
+# nitrides, chalcogenides, halides and hydrides are left out.
+PARENT_SETS = ("all", "metal", "intermetallic")
+NON_INTERMETALLIC_ELEMENTS = frozenset({"H", "N", "O", "F", "S", "Cl", "Se", "Br", "Te", "I"})
+# Generator weights when no --arms are given, set from draws on each parent set (numbers in the README,
+# "Metallic parents"). With metallic parents the element arm succeeds on every draw and three in four of
+# its candidates are expected metals; the ionic and orbit arms need oxidation states, so they work only on
+# the metallic oxides and chalcogenides (three in ten draws) and on no intermetallic at all. The de novo arm
+# draws charge-balanced compositions and no parents, so the metallic sets leave it out.
+DEFAULT_ARMS = {"ionic": 0.45, "orbit": 0.40, "element": 0.10, "denovo": 0.05}
+PARENT_SET_ARMS = {
+    "all": DEFAULT_ARMS,
+    "metal": {"element": 0.70, "ionic": 0.15, "orbit": 0.15},
+    "intermetallic": {"element": 1.0},
+}
+
 
 def default_cache_dir() -> Path:
     """Cache location: $UMGEN_CACHE if set, otherwise ./.umgen_cache in the working directory."""
@@ -45,7 +70,8 @@ class RunConfig:
 
     seed: int = 0
     n_candidates: int = 400                      # candidates drawn from the generators before any filter
-    arms: dict[str, float] = field(default_factory=lambda: {"ionic": 0.45, "orbit": 0.40, "element": 0.10, "denovo": 0.05})
+    arms: dict[str, float] = field(default_factory=lambda: dict(DEFAULT_ARMS))
+    parents: str = "all"                         # parent set: "all" | "metal" | "intermetallic" (PARENT_SETS)
     max_sites: int = MAX_SITES
     max_elements: int = 5
     temperature: float = 1.5                     # substitution sampling temperature; above 1 explores less likely swaps
@@ -69,6 +95,7 @@ class RunConfig:
     composition_tolerance: float = 0.02          # max atomic-fraction difference to call two compositions the same compound
     consistency_check: bool = True               # second relaxation from a different rattle seed for the shortlist
     phonons_top: int = 0                         # run the dynamic-stability check on this many of the best unknown candidates
+    phonons_by: str = "hull"                     # pick phonon targets by "hull" distance or by estimated "tc"
     coupling_estimates: bool = True              # estimate electron-phonon coupling (umgen.eph) when its model is trained
 
     cache_dir: Path = field(default_factory=default_cache_dir)

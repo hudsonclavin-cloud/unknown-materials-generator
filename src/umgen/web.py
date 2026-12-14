@@ -1,9 +1,14 @@
-"""Export a finished run as ``data.json`` for the interactive explorer page in ``web/index.html``.
+"""Export finished runs as ``data.json`` for the interactive explorer page in ``web/index.html``.
 
-    umgen web results/seed-1 --out web
+    umgen web results/seed-1 results/seed-2-metal --out web
 
-The page reads only this file. Everything in it comes from the run's ``run.json`` and
-``candidates.jsonl``; nothing is recomputed except space-group symbols and the novelty tier.
+One run gives the plain run record; several give a bundle ``{"bundle": 1, "runs": [{"key", "label",
+"data"}, ...]}`` and the page shows a run picker. Everything in a run record comes from the run's
+``run.json`` and ``candidates.jsonl``; nothing is recomputed except space-group symbols and the novelty tier.
+
+The page fetches ``data.json``, which works only through a web server or a published page. When the page
+itself (``index.html``) is in the output directory, the export also writes ``standalone.html``: the same page
+with the data inside it, which opens with a double-click or in a file viewer.
 """
 from __future__ import annotations
 
@@ -142,6 +147,9 @@ def build_data(summary: dict[str, Any], candidates: list[Candidate]) -> dict[str
             "not_checked": summary.get("not_checked") or [], "excluded": cfg.get("exclude_elements") or [],
             "timing": summary.get("timing_seconds") or {},
             "workers": cfg.get("workers"),
+            "parents": cfg.get("parents", "all"), "parent_pool": summary.get("parent_pool") or {},
+            "arms": cfg.get("arms") or {}, "phonons_top": cfg.get("phonons_top"),
+            "phonons_by": cfg.get("phonons_by", "hull"),
         },
         "totals": totals,
         "by_arm": (summary.get("funnel") or {}).get("by_arm") or {},
@@ -167,13 +175,72 @@ def _coupling_summary(coupling: dict[str, Any] | None) -> dict[str, Any] | None:
             "gate_auc": gate.get("auc"), "citation": (coupling.get("data") or {}).get("citation")}
 
 
-def export(run_dir: Path, out_dir: Path) -> Path:
-    run_dir, out_dir = Path(run_dir), Path(out_dir)
+PARENT_LABEL = {"all": "all parents", "metal": "metallic parents", "intermetallic": "intermetallic parents"}
+STANDALONE_NAME = "standalone.html"
+_DATA_TAG = '<script id="umgen-data" type="application/json">'
+
+
+def run_label(summary: dict[str, Any]) -> str:
+    """Short name of a run for the page's run picker, e.g. ``"Seed 2 · metallic parents, no magnetic elements · 400 draws"``."""
+    from .config import MAGNETIC_ELEMENTS
+
+    cfg = summary.get("config") or {}
+    parts = [f"Seed {cfg.get('seed', '?')}", PARENT_LABEL.get(cfg.get("parents", "all"), str(cfg.get("parents")))]
+    if MAGNETIC_ELEMENTS <= set(cfg.get("exclude_elements") or ()):
+        parts[-1] += ", no magnetic elements"
+    drawn = ((summary.get("funnel") or {}).get("totals") or {}).get("generated")
+    if drawn is not None:
+        parts.append(f"{drawn:,} draws")
+    return " · ".join(parts)
+
+
+def load_run(run_dir: Path) -> tuple[dict[str, Any], list[Candidate]]:
+    run_dir = Path(run_dir)
     summary = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     with (run_dir / "candidates.jsonl").open(encoding="utf-8") as fh:
         candidates = [Candidate.from_dict(json.loads(line)) for line in fh if line.strip()]
-    data = build_data(summary, candidates)
+    return summary, candidates
+
+
+def build_bundle(run_dirs: Iterable[Path]) -> dict[str, Any]:
+    """The page data of one run, or a bundle of several in the order given (the first is shown first)."""
+    runs = []
+    for run_dir in run_dirs:
+        summary, candidates = load_run(run_dir)
+        runs.append({"key": Path(run_dir).name, "label": run_label(summary), "data": build_data(summary, candidates)})
+    if not runs:
+        raise ValueError("no run given")
+    keys = [r["key"] for r in runs]
+    if len(set(keys)) != len(keys):
+        raise ValueError(f"two runs share a directory name: {keys}")
+    return runs[0]["data"] if len(runs) == 1 else {"bundle": 1, "runs": runs}
+
+
+def embed(page: str, data: dict[str, Any]) -> str:
+    """The page with the data inside it, in a JSON script element the page reads before trying ``data.json``.
+
+    Every ``<`` is written as ``\\u003c``, so no text in the data can end the script element.
+    """
+    if _DATA_TAG in page:
+        raise ValueError("the page already holds embedded data")
+    marker = "\n<script>"
+    at = page.find(marker)
+    if at < 0:
+        raise ValueError("no <script> element to put the data in front of")
+    text = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
+    return page[:at] + "\n" + _DATA_TAG + text + "</script>" + page[at:]
+
+
+def export(run_dirs: Path | Iterable[Path], out_dir: Path) -> Path:
+    """Write ``data.json`` (and ``standalone.html`` when ``index.html`` is in ``out_dir``); returns ``data.json``."""
+    if isinstance(run_dirs, (str, Path)):
+        run_dirs = [run_dirs]
+    out_dir = Path(out_dir)
+    data = build_bundle([Path(d) for d in run_dirs])
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "data.json"
     path.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+    page = out_dir / "index.html"
+    if page.is_file():
+        (out_dir / STANDALONE_NAME).write_text(embed(page.read_text(encoding="utf-8"), data), encoding="utf-8")
     return path
