@@ -136,6 +136,49 @@ def test_recheck_searches_only_unsearched_unknowns_and_rewrites_the_run(tmp_path
     assert json.loads((tmp_path / "run.json").read_text()) == summary
 
 
+def test_recheck_failed_retries_candidates_a_source_outage_left_inconclusive(tmp_path, monkeypatch):
+    from umgen import pipeline
+    from umgen.mp import index as mp_index
+    from umgen.novelty import cascade
+
+    outage = {"pubchem": {"status": "error", "count": 0, "detail": "HTTP 503", "ids": [], "extra": {"transient": True}}}
+    ok = _candidate("a", "Na", "Cl", 0.01)
+    down = _candidate("b", "K", "Br", 0.02, verdict="inconclusive")
+    down.novelty["sources"].update(outage)
+    still_down = _candidate("c", "Rb", "I", 0.03, verdict="inconclusive")
+    still_down.novelty["sources"].update(outage)
+    too_high = _candidate("d", "Cs", "F", 0.30, verdict="inconclusive")       # above the run's hull limit
+    too_high.novelty["sources"].update(outage)
+    report.write_outputs(tmp_path, [ok, down, still_down, too_high], _summary(tmp_path, unknown=1))
+    calls = []
+
+    class FakeChecker:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def check(self, formula, structure, use_openalex=False):
+            calls.append(formula)
+            if formula == "RbI":
+                return {"verdict": "inconclusive", "in_mp": False, "flags": [], "analogs": [], "sources": outage}
+            return {"verdict": "unknown", "in_mp": False, "flags": [], "analogs": [], "sources": {}}
+
+        def coverage_statement(self):
+            return "fake sources"
+
+    monkeypatch.setattr(mp_index.MPIndex, "load", classmethod(lambda cls, cache_dir: None))
+    monkeypatch.setattr(cascade, "NoveltyChecker", FakeChecker)
+    # without --failed nothing qualifies: every unknown already has its literature search
+    assert pipeline.complete_literature_search(tmp_path, tmp_path / "cache")["searched"] == 0 and calls == []
+    assert pipeline.failed_sources(down) == ["pubchem"] and pipeline.failed_sources(ok) == []
+    result = pipeline.complete_literature_search(tmp_path, tmp_path / "cache", retry_failed=True)
+    assert calls == ["KBr", "RbI"] and result["retried_failed"] == 2 and result["changed"] == {"KBr": "unknown"}
+    summary = json.loads((tmp_path / "run.json").read_text())
+    assert summary["funnel"]["totals"]["unknown"] == 2 and summary["funnel"]["by_arm"]["ionic"]["unknown"] == 2
+    assert "2 left inconclusive by a failed source" in summary["coverage_statement"]
+    rows = list(csv.DictReader((tmp_path / "unknown_candidates.csv").open()))
+    assert [r["formula"] for r in rows] == ["NaCl", "KBr"]
+
+
 def test_run_config_leaves_out_hydrogen_by_default():
     assert "H" in RunConfig().exclude_elements
     assert "H" in RUN_EXCLUDED_ELEMENTS

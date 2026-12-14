@@ -1,0 +1,1 @@
+rank,cid,formula,score,p_stable,e_above_hull_ev_per_atom,stability_band,nsites,spacegroup,prototype,arm,parent_id,parent_formula,substitution,decomposes_to,novelty_verdict,tier,tier_reason,sources_hit,sources_missed,sources_failed,novelty_flags,flags,phonons,p_metal,eph_lambda,eph_omega_log_k,eph_tc_k,eph_tc_80pct_k,eph_flags,cif

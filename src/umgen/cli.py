@@ -6,6 +6,8 @@
     umgen check Li3YCl6 ...     run the novelty cascade on given formulas
     umgen report RUN_DIR        rebuild the report files of a finished run
     umgen recheck RUN_DIR       finish the metered literature search for a run's unknown candidates
+                                (--failed: also redo candidates a failed source left inconclusive)
+    umgen phonons RUN_DIR       dynamic-stability checks for a finished run (--top 8 --by tc)
     umgen web RUN_DIR ...       export runs for the explorer page in web/ (also a single-file standalone.html)
     umgen eph data|train|apply|moments|lambda|qe
                                 electron-phonon coupling: get Alexandria's DFPT couplings, train the surrogate,
@@ -111,11 +113,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_re = sub.add_parser("recheck", help="finish the literature search for unknown candidates of a finished run")
     p_re.add_argument("run_dir", type=Path)
     p_re.add_argument("--max", type=int, default=None, help="search at most this many (default: all)")
+    p_re.add_argument("--failed", action="store_true",
+                      help="also check again the candidates left inconclusive because a source failed "
+                           "(e.g. a database that was down during the run)")
 
     p_web = sub.add_parser("web", help="export finished runs as data.json for the explorer page in web/")
     p_web.add_argument("run_dir", type=Path, nargs="+",
                        help="one or more finished runs; with several the page gets a run picker, first run shown first")
     p_web.add_argument("--out", type=Path, default=Path("web"), help="directory of the page (default: web)")
+
+    p_ph = sub.add_parser("phonons", help="dynamic-stability checks for candidates of a finished run")
+    p_ph.add_argument("run_dir", type=Path)
+    p_ph.add_argument("--top", type=int, default=8, help="check at most this many (default 8)")
+    p_ph.add_argument("--by", choices=("tc", "hull"), default="tc",
+                      help="highest estimated Tc among expected metals first (default), or closest to the hull")
 
     p_eph = sub.add_parser("eph", help="electron-phonon coupling: data, surrogate, estimates and DFPT hand-off")
     eph = p_eph.add_subparsers(dest="eph_command", required=True)
@@ -392,12 +403,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             return cmd_report(args)
         if args.command == "recheck":
             from .pipeline import complete_literature_search
-            result = complete_literature_search(args.run_dir, cache_dir, args.max)
-            print(f"searched {result['searched']}; verdict changed for {len(result['changed'])}: "
+            result = complete_literature_search(args.run_dir, cache_dir, args.max, retry_failed=args.failed)
+            retried = f" ({result['retried_failed']} inconclusive after a failed source)" if result["retried_failed"] else ""
+            print(f"searched {result['searched']}{retried}; verdict changed for {len(result['changed'])}: "
                   + ", ".join(f"{f} -> {v}" for f, v in sorted(result["changed"].items())))
             return 0
         if args.command == "web":
             return cmd_web(args)
+        if args.command == "phonons":
+            from .pipeline import add_phonon_checks
+            result = add_phonon_checks(args.run_dir, cache_dir, args.top, args.by, progress=print)
+            print(f"checked {result['checked']}: " + ", ".join(
+                f"{f} {'stable' if v else 'unstable' if v is False else 'failed'}" for f, v in result["results"].items()))
+            return 0
         if args.command == "eph":
             return cmd_eph(args, cache_dir)
     except KeyboardInterrupt:

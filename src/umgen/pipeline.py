@@ -776,13 +776,26 @@ class Pipeline:
         }
 
 
+def failed_sources(cand: Candidate) -> list[str]:
+    """The sources whose failure left a candidate's novelty verdict inconclusive (empty for any other verdict)."""
+    novelty = cand.novelty or {}
+    if novelty.get("verdict") != "inconclusive":
+        return []
+    return sorted(name for name, record in (novelty.get("sources") or {}).items()
+                  if (record or {}).get("status") == "error")
+
+
 def complete_literature_search(run_dir: Path, cache_dir: Path, limit: int | None = None,
-                               progress: Callable[[str], None] | None = None) -> dict[str, Any]:
+                               progress: Callable[[str], None] | None = None,
+                               retry_failed: bool = False) -> dict[str, Any]:
     """Run the metered literature search for unknown candidates of a finished run that did not get one.
 
     A run searches only its best ``openalex_max`` unknown candidates; the rest keep the verdict
     "unknown" with the flag ``no_literature_search``. This finishes the job and rewrites every output
-    file of the run. Returns ``{"searched": n, "changed": {formula: new verdict}}``.
+    file of the run. With ``retry_failed`` it also runs the whole cascade again for the candidates within
+    the run's hull limit that came out inconclusive because a source failed (a server outage during the
+    run: failed answers are never stored, so the sources are asked again). Returns ``{"searched": n,
+    "retried_failed": m, "changed": {formula: new verdict}}``.
     """
     from .mp.index import MPIndex
     from .novelty.cascade import NoveltyChecker
@@ -795,38 +808,103 @@ def complete_literature_search(run_dir: Path, cache_dir: Path, limit: int | None
     cfg = summary["config"]
     checker = NoveltyChecker(MPIndex.load(cache_dir), cache_dir, sources=tuple(cfg["novelty_sources"]),
                              composition_tolerance=cfg["composition_tolerance"])
-    todo = [c for c in candidates if c.status != "rejected" and not c.meta.get("control")
-            and (c.novelty or {}).get("verdict") == "unknown" and "no_literature_search" in (c.novelty.get("flags") or [])]
-    todo.sort(key=lambda c: (c.stability["e_above_hull"], c.cid))
+    eligible = [c for c in candidates if c.status != "rejected" and not c.meta.get("control")
+                and (c.stability or {}).get("ok")]
+    todo = [c for c in eligible
+            if (c.novelty or {}).get("verdict") == "unknown" and "no_literature_search" in (c.novelty.get("flags") or [])]
+    failed = []
+    if retry_failed:
+        keep = float(cfg.get("ehull_keep", 0.1))
+        failed = [c for c in eligible if failed_sources(c) and c.stability["e_above_hull"] <= keep]
+    todo = sorted(todo + failed, key=lambda c: (c.stability["e_above_hull"], c.cid))
     if limit is not None:
         todo = todo[:limit]
+    n_failed = sum(1 for c in todo if failed_sources(c))
     if not todo:
-        say("every unknown candidate of this run already has a literature search; nothing to do")
-        return {"searched": 0, "changed": {}, "written": None}
+        say("every unknown candidate of this run already has a literature search"
+            + (" and no candidate was left inconclusive by a failed source" if retry_failed else "") + "; nothing to do")
+        return {"searched": 0, "retried_failed": 0, "changed": {}, "written": None}
     changed: dict[str, str] = {}
+    funnel = summary.get("funnel") or {}
     for i, cand in enumerate(todo, start=1):
         old_flags = set(cand.novelty.get("flags") or [])
+        old_verdict = cand.novelty.get("verdict")
         cand.novelty = checker.check(cand.formula, cand.structure, use_openalex=True)
         cand.flags = [f for f in cand.flags if f not in old_flags]
         for flag in cand.novelty.get("flags") or []:
             cand.add_flag(flag)
-        if cand.novelty.get("verdict") != "unknown":
-            changed[cand.formula] = cand.novelty.get("verdict")
-            funnel = summary.get("funnel") or {}
+        new_verdict = cand.novelty.get("verdict")
+        if new_verdict != old_verdict:
+            changed[cand.formula] = new_verdict
+            step = (new_verdict == "unknown") - (old_verdict == "unknown")
             for counts in ((funnel.get("by_arm") or {}).get(cand.arm), funnel.get("totals")):
-                if counts and counts.get("unknown"):
-                    counts["unknown"] -= 1
+                if counts is not None and step:
+                    counts["unknown"] = max(0, int(counts.get("unknown", 0)) + step)
         if i % 20 == 0 or i == len(todo):
             say(f"literature search {i}/{len(todo)}; {len(changed)} verdicts changed so far")
+    what = f"{len(todo) - n_failed} further unknown candidates"
+    if n_failed:
+        what += f" and {n_failed} left inconclusive by a failed source"
     summary["coverage_statement"] = (summary.get("coverage_statement", "") + "\n\nLiterature searches completed after the "
-                                     f"run with `umgen recheck` for {len(todo)} further unknown candidates: "
-                                     + checker.coverage_statement()).strip()
+                                     f"run with `umgen recheck` for {what}: " + checker.coverage_statement()).strip()
     earlier = summary.get("literature_recheck")
-    summary["literature_recheck"] = {"searched": len(todo), "changed": changed, "at_utc": _utcnow(),
-                                     **({"earlier": earlier} if earlier else {})}
+    summary["literature_recheck"] = {"searched": len(todo), "retried_failed": n_failed, "changed": changed,
+                                     "at_utc": _utcnow(), **({"earlier": earlier} if earlier else {})}
     written = report.write_outputs(run_dir, candidates, summary)
     say(f"rewrote {run_dir}: {written}")
-    return {"searched": len(todo), "changed": changed, "written": written}
+    return {"searched": len(todo), "retried_failed": n_failed, "changed": changed, "written": written}
+
+
+def add_phonon_checks(run_dir: Path, cache_dir: Path, top: int, by: str = "tc",
+                      progress: Callable[[str], None] | None = None) -> dict[str, Any]:
+    """Run the dynamic-stability check on candidates of a finished run and rewrite its output files.
+
+    Takes the candidates within the run's hull limit that no source has seen: verdict ``unknown``, or
+    ``inconclusive`` because a source failed (dynamic stability does not depend on that source, and a
+    later ``umgen recheck --failed`` settles the verdict). Candidates already checked are left out;
+    ``top`` and ``by`` choose among the rest as :func:`phonon_targets` does. The coupling estimate is
+    repeated afterwards, so its stability flags follow the new results.
+    """
+    from .phonons import phonon_check
+    from .relax import get_calculator
+
+    say = progress or (lambda m: log.info(m))
+    run_dir = Path(run_dir)
+    summary = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    with (run_dir / "candidates.jsonl").open(encoding="utf-8") as fh:
+        candidates = [Candidate.from_dict(json.loads(line)) for line in fh if line.strip()]
+    cfg = summary.get("config") or {}
+    keep = float(cfg.get("ehull_keep", 0.1))
+    pool = [c for c in candidates
+            if c.status != "rejected" and not c.meta.get("control") and (c.stability or {}).get("ok")
+            and c.stability["e_above_hull"] <= keep and not c.phonons
+            and ((c.novelty or {}).get("verdict") == "unknown" or failed_sources(c))]
+    targets = phonon_targets(pool, top, by)
+    if not targets:
+        say("no candidate of this run is waiting for a phonon check")
+        return {"checked": 0, "results": {}, "written": None}
+    calc = get_calculator(cfg.get("model", "mattersim-1m"), cache_dir)
+    results: dict[str, Any] = {}
+    for i, cand in enumerate(targets, start=1):
+        picked_by_tc = by == "tc" and (cand.eph or {}).get("applicable")
+        cand.meta["phonon_pick"] = "estimated_tc" if picked_by_tc else "hull_distance"
+        try:
+            cand.phonons = phonon_check(cand.structure, calc)
+        except Exception as exc:
+            cand.phonons = {"ok": False, "dynamically_stable": None, "note": f"{type(exc).__name__}: {exc}"}
+        if cand.phonons.get("ok") and cand.phonons.get("dynamically_stable") is False:
+            cand.add_flag("dynamically_unstable")
+        results[cand.formula] = cand.phonons.get("dynamically_stable")
+        say(f"phonons {i}/{len(targets)}: {cand.formula} -> {cand.phonons.get('dynamically_stable')}")
+    if (summary.get("coupling") or {}).get("estimated"):
+        summary["coupling"] = {**estimate_coupling(candidates, cache_dir, say),
+                               **{k: v for k, v in summary["coupling"].items() if k == "added_after_run_utc"}}
+    earlier = summary.get("phonons_after_run")
+    summary["phonons_after_run"] = {"checked": len(targets), "by": by, "results": results, "at_utc": _utcnow(),
+                                    **({"earlier": earlier} if earlier else {})}
+    written = report.write_outputs(run_dir, candidates, summary)
+    say(f"rewrote {run_dir}: {written}")
+    return {"checked": len(targets), "results": results, "written": written}
 
 
 def estimate_coupling(candidates: Iterable[Candidate], cache_dir: Path,

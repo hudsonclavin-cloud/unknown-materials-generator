@@ -267,7 +267,9 @@ const FLAG = {
  no_reference:"An element has no reference energy in the Materials Project."
 };
 const PARENTS = {metal: "from metallic parents", intermetallic: "from intermetallic parents"};
-const FILTERS = [["A","Unknown, tier A"],["B","Tier B"],["computed","Predicted elsewhere"],["known","Known"],["above","Above limit"],["all","All"]];
+const FILTERS = [["A","Unknown, tier A"],["B","Tier B"],["inconclusive","Check incomplete"],["computed","Predicted elsewhere"],["known","Known"],["above","Above limit"],["all","All"]];
+const KNOWN = ["literature", "experimental"];
+const inFilter = (c, f) => f === "all" || (f === "known" ? KNOWN.includes(vkey(c)) : vkey(c) === f);
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fml = f => esc(f).replace(/(\d+(\.\d+)?)/g, "<sub>$1</sub>");
@@ -289,7 +291,7 @@ function applyFilters() {
  const terms = S.q.trim().split(/[\s,]+/).filter(Boolean);
  view = D.cands.filter(c => {
   const k = vkey(c);
-  if (S.filter === "known" ? !["literature","experimental","inconclusive"].includes(k) : S.filter !== "all" && k !== S.filter) return false;
+  if (!inFilter(c, S.filter)) return false;
   if (S.filter !== "above" && S.filter !== "all" && c.e != null && c.e > S.emax + 1e-9) return false;
   if ((S.metals || S.sort === "tc") && !isMetal(c)) return false;
   if (terms.length) {
@@ -312,8 +314,8 @@ function renderList() {
 }
 function renderFilters() {
  const counts = {}; for (const c of D.cands) { const k = vkey(c); counts[k] = (counts[k] || 0) + 1; }
- counts.known = (counts.literature || 0) + (counts.experimental || 0) + (counts.inconclusive || 0); counts.all = D.cands.length;
- $("verdicts").innerHTML = FILTERS.map(([k, l]) => `<button data-v="${k}" aria-pressed="${S.filter === k}">${esc(l)} <span class="note">${counts[k] || 0}</span></button>`).join("");
+ counts.known = (counts.literature || 0) + (counts.experimental || 0); counts.all = D.cands.length;
+ $("verdicts").innerHTML = FILTERS.filter(([k]) => k !== "inconclusive" || counts.inconclusive || S.filter === k).map(([k, l]) => `<button data-v="${k}" aria-pressed="${S.filter === k}">${esc(l)} <span class="note">${counts[k] || 0}</span></button>`).join("");
 }
 
 /* ------------------------------------------------------------ detail */
@@ -459,15 +461,17 @@ const ro = new ResizeObserver(resize); ro.observe(cv);
 
 /* ------------------------------------------------------------ lower sections */
 function renderHeader() {
- const m = D.meta, t = D.totals, vA = D.verdicts.unknown_A || 0, vB = D.verdicts.unknown_B || 0, el = D.verdicts.computed || 0;
- $("finding").textContent = `${vA} compounds that none of the sources checked has seen, predicted within ${fx(m.ehull_keep, 2)} eV/atom of the known hull, from ${t.generated ?? "?"} random draws of up to ${m.max_sites} atoms${PARENTS[m.parents] ? " " + PARENTS[m.parents] : ""}. ${vB} more are unknown but have a known close relative.`;
+ const m = D.meta, t = D.totals, vA = D.verdicts.unknown_A || 0, vB = D.verdicts.unknown_B || 0, el = D.verdicts.computed || 0, vI = D.verdicts.inconclusive || 0;
+ $("finding").textContent = `${vA} compounds that none of the sources checked has seen, predicted within ${fx(m.ehull_keep, 2)} eV/atom of the known hull, from ${t.generated ?? "?"} random draws of up to ${m.max_sites} atoms${PARENTS[m.parents] ? " " + PARENTS[m.parents] : ""}. ${vB} more are unknown but have a known close relative.${vI ? ` ${vI} more were missed by every source that answered, but one source could not be asked (check incomplete).` : ""}`;
  const fig = (v, l, hot) => `<div class="fig${hot ? " hot" : ""}"><b>${v}</b><span>${l}</span></div>`;
- $("figs").innerHTML = fig(t.generated ?? "?", "drawn") + fig(t.relaxed ?? "?", "relaxed with the potential") + fig(vA, "unknown, tier A", true) + fig(vB, "unknown, tier B") + fig(el, "already predicted elsewhere")
+ $("figs").innerHTML = fig(t.generated ?? "?", "drawn") + fig(t.relaxed ?? "?", "relaxed with the potential") + fig(vA, "unknown, tier A", true) + fig(vB, "unknown, tier B") + (vI ? fig(vI, "check incomplete") : "") + fig(el, "already predicted elsewhere")
   + `<button class="roll" id="roll">Roll a random unknown</button>`;
  $("roll").addEventListener("click", () => {
-  const pool = D.cands.filter(c => c.v === "unknown"); if (!pool.length) return;
+  let pool = D.cands.filter(c => c.v === "unknown" && (c.e == null || c.e <= D.meta.ehull_keep));
+  if (!pool.length) pool = D.cands.filter(c => c.v === "inconclusive");
+  if (!pool.length) return;
   const c = pool[Math.floor(Math.random() * pool.length)];
-  S.filter = c.tier; renderFilters(); S.q = ""; $("q").value = ""; applyFilters(); select(c.id); setSpin(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+  S.filter = c.v === "unknown" ? c.tier : c.v; renderFilters(); S.q = ""; $("q").value = ""; applyFilters(); select(c.id); setSpin(!matchMedia("(prefers-reduced-motion: reduce)").matches);
   $("viewer").scrollIntoView({ behavior: "smooth", block: "nearest" });
  });
 }
@@ -545,7 +549,7 @@ window.addEventListener("hashchange", () => {
  if (!D.cands.some(c => c.id === id)) { const k = RUNS.findIndex(r => r.data.cands.some(c => c.id === id)); if (k >= 0 && k !== RUN) { showRun(k, id); return; } }
  select(id, true);
 });
-$("run").addEventListener("change", e => { showRun(+e.target.value); });
+$("run").addEventListener("change", e => { S.filter = ""; showRun(+e.target.value); });   // each run opens on its own default view
 
 async function load() {
  const inline = document.getElementById("umgen-data");   // standalone.html carries the data inside the page
@@ -559,7 +563,7 @@ async function load() {
 function showRun(k, wanted) {
  RUN = k; D = RUNS[k].data; cur = null; shown = 60; store.set("run", RUNS[k].key);
  $("run").value = String(k); $("runnote").textContent = RUNS.length > 1 ? `${k + 1} of ${RUNS.length} runs` : "";
- if (!D.cands.some(c => vkey(c) === S.filter) && S.filter !== "all") S.filter = D.cands.some(c => vkey(c) === "A") ? "A" : "all";
+ if (!D.cands.some(c => inFilter(c, S.filter))) S.filter = ["A", "inconclusive", "B"].find(f => D.cands.some(c => inFilter(c, f))) || "all";
  renderCoupling(); renderHeader(); renderFilters(); applyFilters(); renderFunnel(); renderTrust(); renderNotes();
  const first = D.cands.find(c => c.id === wanted) || view[0] || D.cands[0];
  if (first) { if (!view.includes(first)) { S.filter = "all"; renderFilters(); applyFilters(); } select(first.id, true); }

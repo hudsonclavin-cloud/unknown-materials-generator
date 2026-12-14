@@ -25,6 +25,8 @@ umgen index                      # once: Materials Project index (~4 min, ~315 r
 umgen run --n 400 --seed 0       # draw, gate, relax, place on hull, check novelty, report
 umgen run --n 400 --seed 2 --parents metal --exclude magnetic   # only metallic parents; phonon checks by estimated Tc
 umgen recheck results/seed-0     # finish the metered literature search the run's allowance did not reach
+                                 #   --failed: also redo candidates a source outage left inconclusive
+umgen phonons results/seed-0     # dynamic-stability checks after the run (--top 8, --by tc or hull)
 umgen check Li3YCl6 Tb2O2SO4     # novelty cascade for given formulas
 umgen web results/seed-0 results/seed-2   # explorer data for one or more runs, plus web/standalone.html
 
@@ -337,6 +339,61 @@ a metallic parent is expected to open a gap. The metallic call is the Materials 
 some magnetic or strongly correlated salts metals that are insulators in reality, so the `metal` set contains
 a few of them. And a metal is not a superconductor: most metals have a Tc below 1 K, and the estimate's
 typical error is 2.4 K.
+
+### The first metallic run: `results/seed-2-metal`
+
+`umgen run --n 400 --seed 2 --parents metal --exclude magnetic --phonons-top 8 --out results/seed-2-metal`
+(30 minutes on 4 CPU cores), compared per 100 draws with `results/seed-1`:
+
+| per 100 draws | seed-1, all parents | seed-2, metallic parents |
+|---|---|---|
+| within 0.1 eV/atom of the hull | 38 | 43 |
+| of those, already computed in Alexandria | 4.6 | 21 |
+| of those, found in no source | 31 | 18.5 (PubChem pending, see below) |
+| of those, expected metals | 4.2 | 12 |
+| of those, estimated Tc of 2 K or more | 0.3 | 2 |
+
+The trade is the expected one. Metallic chemistry near known structure types is well mapped: Alexandria had
+already computed 48 % of the near-hull candidates (12 % in seed-1), because its authors decorated metallic
+prototypes systematically, with the same kind of element swap this mode makes. What remains is three
+times richer in metals per draw and holds about seven times as many estimates of 2 K or more, and none of
+them contains a magnetic element; seed-1's three all did. (Seed-2 counts are after the literature recheck
+described below.)
+
+**PubChem was down for the whole novelty stage** (HTTP 503 on every request). A failed source makes a
+verdict inconclusive, never unknown, so the run reports 0 unknown and 78 inconclusive candidates, all of
+them missed by the other sources that were asked (the literature search goes only to candidates that are
+otherwise unknown). `umgen recheck results/seed-2-metal --failed` asks again and settles them; until then
+they are listed under "Check incomplete" on the explorer page.
+
+The run made no phonon checks, since those go to unknown candidates and there were none. `umgen phonons
+results/seed-2-metal --top 8` ran them afterwards on the eight pending expected metals with the highest
+estimated Tc:
+
+| formula | parent (swap) | Tc estimate, K (80 % range) | Tc at μ* 0.13 | λ | E above hull, eV/atom | atoms | novelty |
+|---|---|---|---|---|---|---|---|
+| Li12Ti12SO23 | LiTiO2 (one O→S orbit) | 7.5 (3.5–14.8) | 10.5 | 0.82 | 0.047 | 48 | missed by 7 sources, PubChem pending |
+| Nb4WS8 | Nb4VS8 (V→W) | 3.7 (1.5–7.7) | 2.7 | 0.57 | 0.062 | 26 | missed by 7 sources, PubChem pending |
+| Ta8N | V8N (V→Ta) | 3.5 (1.4–7.5) | 2.5 | 0.58 | −0.015 | 18 | in the literature (1975) |
+| Nb4GaC3 | Nb4AlC3 (Al→Ga) | 3.3 (1.3–7.0) | 2.2 | 0.49 | 0.006 | 16 | in the literature (3 works) |
+| Hf9Se2 | Zr9S2 (Zr→Hf, S→Se) | 2.9 (1.1–6.3) | 1.4 | 0.53 | 0.088 | 44 | missed by 7 sources, PubChem pending |
+| Ta3GaS6 | Ta3SnS6 (Sn→Ga) | 2.9 (1.1–6.3) | 2.4 | 0.59 | −0.027 | 20 | missed by 7 sources, PubChem pending |
+| Ta4Ga3W | Zr4NbGa3 (Zr→Ta, Nb→W) | 2.3 (0.8–5.2) | 0.9 | 0.47 | 0.007 | 16 | missed by 7 sources, PubChem pending |
+| Ta8C5 | Ti8C5 (Ti→Ta) | 2.1 (0.7–4.8) | 2.5 | 0.52 | 0.033 | 13 | missed by 7 sources, PubChem pending; a nearby Ta–C composition is known |
+
+All eight are dynamically stable with the potential. Six meet the bar RT-SuperConductor sets for a real
+DFPT calculation (stable, expected metal, Tc of 2 K or more at μ* = 0.13); seed-1 had none. The literature
+search then found two of those six already published, which is what it is for. That leaves four, Li12Ti12SO23,
+Nb4WS8, Ta3GaS6 and Ta8C5, as the run's best case for `umgen eph qe`. Li12Ti12SO23 carries the
+`eph_members_disagree` flag and has 48 atoms, where the training set's median is 6; its estimate is the
+least certain of the four. Its parent chemistry is Li–Ti–O, home of the spinel superconductor LiTi2O4
+(about 11 K), which is consistent with the estimate but proves nothing about it.
+
+`umgen recheck results/seed-2-metal --failed` (run once, PubChem still down) gave all 78 inconclusive
+candidates their literature search and moved four to "in the literature": Ta8N, Nb4GaC3, Rb2(CuTe)5 and
+Bi2Br9. The last is probably a false match, since Bi2Br9 is also the anion of salts like Cs3Bi2Br9; a false
+literature match costs a candidate, never invents one. The other 74 wait for PubChem, after which the same
+command settles them.
 
 ## Coverage
 

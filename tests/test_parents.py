@@ -296,3 +296,40 @@ def test_standalone_page_embeds_the_data_safely(tmp_path):
     assert 'document.getElementById("umgen-data")' in html
     with pytest.raises(ValueError):
         web.embed(html, data)                                  # never embedded twice
+
+
+# ------------------------------------------------------------------------------- phonons after the run
+def test_phonon_checks_after_the_run(tmp_path, monkeypatch):
+    import umgen.phonons
+    import umgen.relax
+    from umgen import pipeline
+    from test_report_cli import _candidate, _summary
+
+    outage = {"status": "error", "count": 0, "detail": "HTTP 503", "ids": [], "extra": {"transient": True}}
+    low_tc = _candidate("a", "Na", "Cl", 0.01)
+    pending = _candidate("b", "K", "Br", 0.02, verdict="inconclusive")
+    pending.novelty["sources"]["pubchem"] = outage
+    known = _candidate("c", "Rb", "I", 0.0, verdict="computed")
+    high = _candidate("d", "Cs", "F", 0.30)                                    # above the hull limit
+    for c, tc in ((low_tc, 1.0), (pending, 5.0), (known, 9.0), (high, 9.0)):
+        c.eph = {"applicable": True, "tc_k": tc, "flags": []}
+    report.write_outputs(tmp_path, [low_tc, pending, known, high], _summary(tmp_path, unknown=1))
+    checked = []
+
+    def fake_check(structure, calc):
+        formula = structure.composition.reduced_formula
+        checked.append(formula)
+        return {"ok": True, "dynamically_stable": formula != "KBr"}
+
+    monkeypatch.setattr(umgen.phonons, "phonon_check", fake_check)
+    monkeypatch.setattr(umgen.relax, "get_calculator", lambda model, cache_dir: None)
+    result = pipeline.add_phonon_checks(tmp_path, tmp_path / "cache", top=5, by="tc", progress=lambda m: None)
+    assert checked == ["KBr", "NaCl"]                     # highest Tc first; known and above-limit ones left out
+    assert result["results"] == {"KBr": False, "NaCl": True}
+    rows = {json.loads(line)["formula"]: json.loads(line) for line in (tmp_path / "candidates.jsonl").open()}
+    assert rows["KBr"]["phonons"]["dynamically_stable"] is False and "dynamically_unstable" in rows["KBr"]["flags"]
+    assert rows["KBr"]["meta"]["phonon_pick"] == "estimated_tc"
+    summary = json.loads((tmp_path / "run.json").read_text())
+    assert summary["phonons_after_run"]["checked"] == 2 and summary["phonons_after_run"]["by"] == "tc"
+    # everything eligible is checked now
+    assert pipeline.add_phonon_checks(tmp_path, tmp_path / "cache", top=5, progress=lambda m: None)["checked"] == 0
