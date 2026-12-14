@@ -91,3 +91,19 @@ def test_cli_parses_run_options():
 def test_cli_rejects_bad_arm_weights():
     with pytest.raises(SystemExit):
         cli.build_parser().parse_args(["run", "--arms", "ionic=x"])
+
+
+def test_web_export_is_strict_json_with_structures(tmp_path):
+    from umgen import web
+
+    good = _candidate("a", "Na", "Cl", 0.01)
+    failed = _candidate("b", "K", "Br", 0.0)
+    failed.stability = {"ok": False, "e_above_hull": float("nan"), "flags": []}
+    summary = {"config": RunConfig(out_dir=tmp_path).to_dict(), "funnel": {"totals": {"generated": 2}},
+               "validation": {}, "databases": {"materials_project": {"db_version": "t"}}}
+    data = web.build_data(summary, [good, failed])
+    assert [c["id"] for c in data["cands"]] == ["a"]          # failed evaluations are not shown
+    entry = data["cands"][0]
+    assert entry["tier"] == "A" and entry["pid"] == "mp-22862"
+    assert len(entry["el"]) == good.nsites and len(entry["x"]) == 3 * good.nsites and len(entry["lat"]) == 9
+    json.dumps(data, allow_nan=False)                         # NaN would break the page's JSON.parse

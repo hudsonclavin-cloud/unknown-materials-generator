@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unknown materials explorer</title>
+<meta name="claude:search" content="An interactive explorer of computer-generated hypothetical crystal compounds that were not found in the materials databases checked. Pick a compound from a filterable list, rotate its crystal structure in 3D, colour atoms by element or by per-site confidence, and see its predicted stability, what it was made from and which databases were searched. Also shows the filtering funnel and how well the predictions matched known answers. Similar to a materials database browser or a crystal structure viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1016);--ink:light-dark(#13151a,#e9ebf0);--muted:light-dark(#596070,#a1a8b8);
+--rule:light-dark(#dfe3ec,#272d3b);--panel:light-dark(#f1f4fb,#151a25);--band:light-dark(#1d3fc4,#16308f);
+--band-ink:#ffffff;--accent:#ff5a36;--tierb:light-dark(#a86400,#e0a040);--blue:light-dark(#1d3fc4,#7d9bff);
+--chip:light-dark(#e6ebf8,#1d2433);--good:light-dark(#0b7a4b,#4fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:600}
+h3{font-size:19px;font-weight:600;line-height:1.2}
+p{margin:0 0 12px}
+a{color:var(--blue)}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sub{font-size:.72em;line-height:0}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+header.band{padding-block:clamp(22px,3vw,40px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:var(--band-ink)}
+header p{max-width:62ch;font-size:17px;opacity:.95}
+header .lead{font-size:clamp(18px,2vw,21px);margin-top:14px}
+.figs{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:22px;align-items:flex-end}
+.fig b{display:block;font:600 clamp(28px,3.6vw,42px)/1 "Space Grotesk",sans-serif}
+.fig span{font-size:14px;opacity:.9}
+.fig.hot b{color:#ffd2c6}
+.roll{margin-left:auto;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 22px;min-height:48px;font-weight:600}
+.roll:hover{filter:brightness(1.07)}
+.note{font-size:14px;color:var(--muted)}
+header .note{color:inherit;opacity:.85;margin-top:16px}
+/* app */
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:960px){.app{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.detail{position:sticky;top:12px;align-self:start}}
+.controls{display:grid;gap:10px;margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--rule);background:var(--bg);border-radius:999px;padding:8px 13px;min-height:44px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+input[type=search],input[type=text],select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
+.list{border-top:1px solid var(--rule);max-height:min(72vh,900px);overflow-y:auto}
+@media(max-width:959px){.list{max-height:420px}}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:10px 8px;min-height:56px}
+.item:hover{background:var(--panel)}
+.item[aria-current=true]{background:var(--chip);box-shadow:inset 4px 0 0 var(--accent)}
+.item .fm{font:600 17px/1.2 "Space Grotesk",sans-serif}
+.item .sub{grid-column:1/-1;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.item .e{font-size:14px;text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:4px;padding:1px 7px;white-space:nowrap}
+.t-A{background:var(--accent);color:#fff}.t-B{background:var(--tierb);color:#fff}
+.t-computed{background:var(--blue);color:#fff}.t-known{background:var(--muted);color:var(--bg)}
+.t-above{background:var(--chip);color:var(--muted)}
+.more{width:100%;min-height:44px;border:1px dashed var(--rule);background:none;border-radius:8px;margin-top:10px}
+.detail{background:var(--panel);border-radius:14px;padding:clamp(14px,2vw,22px)}
+.viewer{position:relative;background:light-dark(#fbfcff,#0a0d13);border-radius:10px;overflow:hidden;height:clamp(300px,44vh,440px);touch-action:none;cursor:grab}
+.viewer:active{cursor:grabbing}
+canvas{display:block;width:100%;height:100%}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
+.vbar .seg button{min-height:40px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--muted);margin:6px 0 14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.hint{position:absolute;left:10px;bottom:8px;font-size:12.5px;color:var(--muted);pointer-events:none}
+.dh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin:6px 0 8px}
+.dh h2{font-size:clamp(28px,3.4vw,40px)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 18px;margin:14px 0 18px}
+.stat b{display:block;font:600 24px/1.1 "Space Grotesk",sans-serif}
+.stat span{font-size:13px;color:var(--muted)}
+.sect{margin-top:16px}
+.sect h3{margin-bottom:8px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(70px,9em) minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px}
+.bar .tr{background:var(--chip);border-radius:4px;height:14px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--blue)}
+.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 16px;font-size:14px}
+.src div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--rule);padding:4px 0}
+.st-hit{color:var(--accent);font-weight:600}.st-miss{color:var(--good)}.st-error{color:var(--tierb);font-weight:600}.st-skipped{color:var(--muted)}
+ul.flags{margin:0;padding-left:18px;font-size:14.5px}
+ul.flags li{margin-bottom:4px}
+.copy{border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:44px}
+.why{border-left:4px solid var(--tierb);padding:6px 12px;background:var(--bg);border-radius:0 8px 8px 0;font-size:14.5px;margin:4px 0 10px}
+/* lower sections */
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.funnel .bar{grid-template-columns:minmax(120px,16em) minmax(0,1fr) 4.5em;font-size:15px}
+.funnel .tr{height:22px}
+.funnel .tr i{background:var(--band)}
+.funnel .bar.hot .tr i{background:var(--accent)}
+.big{display:flex;flex-wrap:wrap;gap:12px 32px;margin:14px 0}
+.big div b{display:block;font:600 clamp(30px,3.6vw,44px)/1 "Space Grotesk",sans-serif}
+.big div span{font-size:14px;color:var(--muted)}
+svg text{font:12.5px Inter,sans-serif;fill:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--muted)}
+ul.plain{padding-left:18px}ul.plain li{margin-bottom:6px}
+footer{border-top:1px solid var(--rule)}
+code{font-size:14px;overflow-wrap:anywhere;background:var(--chip);padding:2px 5px;border-radius:4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Unknown materials generator</h1>
+  <p class="lead" id="finding">Loading the run…</p>
+  <div class="figs" id="figs"></div>
+  <p class="note">Every compound here is a proposed hypothetical compound, unverified. Stability comes from a machine-learned potential, not from DFT or experiment, and &ldquo;unknown&rdquo; means not found in the sources listed at the bottom of the page.</p>
+ </div>
+</header>
+
+<main>
+ <section class="band">
+  <div class="wrap app">
+   <div>
+    <div class="controls">
+     <div class="seg" id="verdicts" role="group" aria-label="Show"></div>
+     <div class="row2">
+      <label class="f" for="q">Formula or elements
+       <input type="search" id="q" placeholder="e.g. Li O, or BaTi" autocomplete="off"></label>
+      <label class="f" for="sort">Sort by
+       <select id="sort"><option value="score">Score</option><option value="e">Energy above hull</option><option value="n">Atoms in cell</option><option value="f">Formula</option></select></label>
+     </div>
+     <label class="f" for="emax"><span>Energy above hull at most <output id="emaxv">0.10</output> eV/atom</span>
+      <input type="range" id="emax" min="0" max="0.5" step="0.01" value="0.1"></label>
+    </div>
+    <div class="note" id="count"></div>
+    <div class="list" id="list" aria-label="Candidates"></div>
+    <button class="more" id="more" hidden>Show more</button>
+   </div>
+
+   <div class="detail" id="detail" aria-live="polite">
+    <div class="viewer" id="viewer"><canvas id="cv" aria-label="Rotatable crystal structure"></canvas><span class="hint">Drag to rotate · scroll or pinch to zoom</span></div>
+    <div class="vbar">
+     <div class="seg" id="colour" role="group" aria-label="Colour atoms by">
+      <button data-v="el" aria-pressed="true">Colour by element</button>
+      <button data-v="conf" aria-pressed="false">By site confidence</button>
+     </div>
+     <div class="seg" id="cells" role="group" aria-label="Unit cells">
+      <button data-v="1" aria-pressed="true">1 cell</button>
+      <button data-v="2" aria-pressed="false">2×2×2</button>
+     </div>
+     <div class="seg"><button id="spin" aria-pressed="true">Spin</button></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div id="info"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="band alt" id="funnel-sec">
+  <div class="wrap two">
+   <div>
+    <h2 id="funnel-title">How the draws were filtered</h2>
+    <p class="note" style="margin-top:10px">Each stage removes candidates; the red bars are what reaches the list above.</p>
+    <div class="bars funnel" id="funnel"></div>
+    <h3 style="margin-top:24px">By generator</h3>
+    <div class="scroll"><table id="arms"></table></div>
+    <p class="note" style="margin-top:8px">Ionic: swap whole ions using statistics mined from known crystals. Orbit: swap only one set of symmetry-equivalent sites. Element: swap chemically similar elements without a charge model. De novo: random symmetric structure, no parent.</p>
+   </div>
+   <div>
+    <h2>How far to trust the energies</h2>
+    <p class="note" style="margin-top:10px" id="trust-note"></p>
+    <div class="big" id="trust"></div>
+    <svg id="scatter" width="100%" height="340" role="img" aria-label="Predicted against DFT energy above hull"></svg>
+    <p class="note" id="scatter-note"></p>
+   </div>
+  </div>
+ </section>
+
+ <section class="band">
+  <div class="wrap two">
+   <div>
+    <h2>What &ldquo;unknown&rdquo; means here</h2>
+    <p style="margin-top:12px" id="coverage"></p>
+    <p>Tier A has no flagged relative. Tier B was not found either, but a lanthanide twin, a near composition, or a similar-ion parent is known, so it is the more likely of the two to exist already under another name or as a disordered phase.</p>
+   </div>
+   <div>
+    <h2>Not checked</h2>
+    <ul class="plain" id="notchecked" style="margin-top:12px"></ul>
+   </div>
+  </div>
+ </section>
+
+ <footer class="band">
+  <div class="wrap">
+   <p class="note" id="repro"></p>
+   <p class="note">Code: <a href="https://github.com/hudsonclavin-cloud/unknown-materials-generator">github.com/hudsonclavin-cloud/unknown-materials-generator</a>. Data: Materials Project (CC BY 4.0), Alexandria (CC BY 4.0), Crystallography Open Database (CC0), MC3D (CC BY 4.0), UCI SuperCon (CC BY 4.0), OpenAlex (CC0), PubChem; NEMAD contributes hit or miss only. Potential: MatterSim v1 (MIT).</p>
+  </div>
+ </footer>
+</main>
+
+<script>
+{
+const EL = {H:["#ffffff",.31],He:["#d9ffff",.28],Li:["#cc80ff",1.28],Be:["#c2ff00",.96],B:["#ffb5b5",.84],C:["#909090",.76],N:["#3050f8",.71],O:["#ff0d0d",.66],F:["#90e050",.57],Ne:["#b3e3f5",.58],
+Na:["#ab5cf2",1.66],Mg:["#8aff00",1.41],Al:["#bfa6a6",1.21],Si:["#f0c8a0",1.11],P:["#ff8000",1.07],S:["#e6d000",1.05],Cl:["#1ff01f",1.02],Ar:["#80d1e3",1.06],K:["#8f40d4",2.03],Ca:["#3dff00",1.76],
+Sc:["#c8c8c8",1.7],Ti:["#bfc2c7",1.6],V:["#a6a6ab",1.53],Cr:["#8a99c7",1.39],Mn:["#9c7ac7",1.5],Fe:["#e06633",1.42],Co:["#f090a0",1.38],Ni:["#50d050",1.24],Cu:["#c88033",1.32],Zn:["#7d80b0",1.22],
+Ga:["#c28f8f",1.22],Ge:["#668f8f",1.2],As:["#bd80e3",1.19],Se:["#ffa100",1.2],Br:["#a62929",1.2],Kr:["#5cb8d1",1.16],Rb:["#702eb0",2.2],Sr:["#00ff00",1.95],Y:["#94ffff",1.9],Zr:["#94e0e0",1.75],
+Nb:["#73c2c9",1.64],Mo:["#54b5b5",1.54],Tc:["#3b9e9e",1.47],Ru:["#248f8f",1.46],Rh:["#0a7d8c",1.42],Pd:["#006985",1.39],Ag:["#c0c0c0",1.45],Cd:["#ffd98f",1.44],In:["#a67573",1.42],Sn:["#668080",1.39],
+Sb:["#9e63b5",1.39],Te:["#d47a00",1.38],I:["#940094",1.39],Xe:["#429eb0",1.4],Cs:["#57178f",2.44],Ba:["#00c900",2.15],La:["#70d4ff",2.07],Ce:["#e8e8a0",2.04],Pr:["#c0e8a8",2.03],Nd:["#a8e8a8",2.01],
+Pm:["#a3ffc7",1.99],Sm:["#8fffc7",1.98],Eu:["#61ffc7",1.98],Gd:["#45ffc7",1.96],Tb:["#30ffc7",1.94],Dy:["#1fffc7",1.92],Ho:["#00ff9c",1.92],Er:["#00e675",1.89],Tm:["#00d452",1.9],Yb:["#00bf38",1.87],
+Lu:["#00ab24",1.87],Hf:["#4dc2ff",1.75],Ta:["#4da6ff",1.7],W:["#2194d6",1.62],Re:["#267dab",1.51],Os:["#266696",1.44],Ir:["#175487",1.41],Pt:["#d0d0e0",1.36],Au:["#ffd123",1.36],Hg:["#b8b8d0",1.32],
+Tl:["#a6544d",1.45],Pb:["#575961",1.46],Bi:["#9e4fb5",1.48],Po:["#ab5c00",1.4],At:["#754f45",1.5],Th:["#00baff",2.06],U:["#008fff",1.96]};
+const elc = s => (EL[s] || ["#ff1493", 1.5]);
+const SRC = {mp:"Materials Project",mc3d:"MC3D experimental list",uci:"UCI SuperCon list",alexandria:"Alexandria (computed)",cod:"Crystallography Open Database",nemad:"NEMAD literature tables",pubchem:"PubChem",openalex:"OpenAlex literature search"};
+const ST = {hit:"found",miss:"not found",error:"check failed",skipped:"not asked"};
+const VERD = {A:"Unknown, no close relative",B:"Unknown, close relative known",computed:"Already predicted (Alexandria)",literature:"In the literature",experimental:"Experimentally known",inconclusive:"Check incomplete",above:"Above the hull limit",not_checked:"Not checked",failed:"Evaluation failed"};
+const FLAG = {
+ not_converged:"The relaxation stopped before the forces were fully settled.",
+ relaxation_seed_sensitive:"A second relaxation from a different starting shake gave a different energy or structure.",
+ large_volume_change:"The cell changed volume a lot while relaxing; the starting guess was far off.",
+ energy_increased:"The energy went up during relaxation, which should not happen.",
+ plus_u_chemistry:"A transition metal with oxygen or fluorine: these energies need a correction and carry larger errors.",
+ peroxide_or_superoxide_possible:"Oxygen atoms close enough to be a peroxide; the energy correction may be wrong.",
+ below_hull_suspicious:"Predicted far below the known hull: more likely a model error than a discovery.",
+ no_charge_model:"Made by swapping elements without checking charges.",
+ partial_substitution_of_similar_ions:"Part of a site was swapped for a similar ion: may be an ordered model of a known solid solution.",
+ near_known_composition:"A composition within 0.05 atomic fraction is known.",
+ lanthanide_or_zr_hf_analogue_known:"The same compound with another lanthanide, or with Zr and Hf swapped, is known.",
+ novelty_check_incomplete:"At least one database could not be reached; treat 'not found' with care.",
+ no_literature_search:"The literature search was not run for this compound.",
+ dynamically_unstable:"The phonon check found an unstable vibration: the structure would distort.",
+ no_reference:"An element has no reference energy in the Materials Project."
+};
+const FILTERS = [["A","Unknown, tier A"],["B","Tier B"],["computed","Predicted elsewhere"],["known","Known"],["above","Above limit"],["all","All"]];
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fml = f => esc(f).replace(/(\d+(\.\d+)?)/g, "<sub>$1</sub>");
+const fx = (v, d = 3) => v == null ? "n/a" : Number(v).toFixed(d);
+const vkey = c => c.v === "unknown" ? c.tier : c.v;
+const tagOf = c => { const k = vkey(c); const cls = k === "A" ? "t-A" : k === "B" ? "t-B" : k === "computed" ? "t-computed" : k === "above" ? "t-above" : "t-known"; return `<span class="tag ${cls}">${esc(k === "A" ? "Tier A" : k === "B" ? "Tier B" : VERD[k] || k)}</span>`; };
+const store = { get(k, d) { try { return localStorage.getItem("umx-" + k) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("umx-" + k, v); } catch (e) {} } };
+
+let D = null, view = [], shown = 60, cur = null;
+const S = { filter: store.get("filter", "A"), q: "", sort: "score", emax: 0.1, colour: store.get("colour", "el"), cells: 1, spin: !matchMedia("(prefers-reduced-motion: reduce)").matches };
+
+/* ------------------------------------------------------------ list */
+function elementsOf(f) { return new Set((f.match(/[A-Z][a-z]?/g) || [])); }
+function applyFilters() {
+ const terms = S.q.trim().split(/[\s,]+/).filter(Boolean);
+ view = D.cands.filter(c => {
+  const k = vkey(c);
+  if (S.filter === "known" ? !["literature","experimental","inconclusive"].includes(k) : S.filter !== "all" && k !== S.filter) return false;
+  if (S.filter !== "above" && S.filter !== "all" && c.e != null && c.e > S.emax + 1e-9) return false;
+  if (terms.length) {
+   const els = elementsOf(c.f);
+   for (const t of terms) { if (!(els.has(t) || c.f.toLowerCase().includes(t.toLowerCase()))) return false; }
+  }
+  return true;
+ });
+ const by = { score: (a, b) => (b.sc ?? -1) - (a.sc ?? -1), e: (a, b) => (a.e ?? 9) - (b.e ?? 9), n: (a, b) => a.n - b.n, f: (a, b) => a.f.localeCompare(b.f) }[S.sort];
+ view.sort((a, b) => by(a, b) || a.id.localeCompare(b.id));
+ shown = 60; renderList();
+}
+function renderList() {
+ const slice = view.slice(0, shown);
+ $("count").textContent = `${view.length} compound${view.length === 1 ? "" : "s"} match`;
+ $("list").innerHTML = slice.map(c => `<button class="item" data-id="${esc(c.id)}" aria-current="${cur && cur.id === c.id}">
+  <span class="fm">${fml(c.f)}</span><span class="e">${c.e == null ? "" : fx(c.e) + " eV"}</span>
+  <span class="sub">${tagOf(c)}<span>score ${c.sc ?? "n/a"}</span><span>${c.n} atoms</span><span>${esc(c.sg || "")}</span><span>${esc(c.arm)}</span></span></button>`).join("") || `<p class="note" style="padding:12px">Nothing matches these filters.</p>`;
+ $("more").hidden = view.length <= shown;
+}
+function renderFilters() {
+ const counts = {}; for (const c of D.cands) { const k = vkey(c); counts[k] = (counts[k] || 0) + 1; }
+ counts.known = (counts.literature || 0) + (counts.experimental || 0) + (counts.inconclusive || 0); counts.all = D.cands.length;
+ $("verdicts").innerHTML = FILTERS.map(([k, l]) => `<button data-v="${k}" aria-pressed="${S.filter === k}">${esc(l)} <span class="note">${counts[k] || 0}</span></button>`).join("");
+}
+
+/* ------------------------------------------------------------ detail */
+function select(id, fromHash) {
+ const c = D.cands.find(x => x.id === id); if (!c) return;
+ cur = c;
+ for (const b of document.querySelectorAll(".item")) b.setAttribute("aria-current", b.dataset.id === id);
+ if (!fromHash && location.hash.slice(1) !== id) { try { location.hash = id; } catch (e) {} }
+ buildScene(c); renderInfo(c);
+}
+function renderInfo(c) {
+ const k = vkey(c);
+ const why = c.tr && c.tr.length ? `<div class="why">${c.tr.map(f => esc(FLAG[f] || f)).join(" ")}</div>` : "";
+ const stat = (v, l) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`;
+ const sub = (c.sub || []).map(s => `${esc(s.from)} → ${esc(s.to)}${s.sites && s.sites !== "all" ? ` <span class="note">(${esc(s.sites)})</span>` : ""}`).join("<br>");
+ const pid = c.pid ? `<a href="https://next-gen.materialsproject.org/materials/${encodeURIComponent(c.pid)}">${esc(c.pid)}</a>` : "";
+ const dec = (c.dec || []).map(([f, x]) => `<div class="bar"><span>${fml(f)}</span><span class="tr"><i style="width:${Math.max(2, Math.round((x || 0) * 100))}%"></i></span><span>${Math.round((x || 0) * 100)}%</span></div>`).join("");
+ const src = Object.entries(c.src || {}).map(([n, s]) => `<div><span>${esc(SRC[n] || n)}</span><span class="st-${esc(s)}">${esc(ST[s] || s)}</span></div>`).join("");
+ const flags = (c.flags || []).filter(f => !(c.tr || []).includes(f)).map(f => `<li>${esc(FLAG[f] || f.replace(/_/g, " "))}</li>`).join("");
+ const ph = c.ph ? (c.ph.ok ? (c.ph.stable ? `Dynamically stable: lowest vibration ${fx(c.ph.fmin, 2)} THz (no unstable mode).` : `Dynamically unstable: lowest vibration ${fx(c.ph.fmin, 2)} THz, so the structure would distort.`) : "Phonon check did not complete.") : "";
+ $("info").innerHTML = `
+  <div class="dh"><h2>${fml(c.f)}</h2>${tagOf(c)}<span class="note">${esc(VERD[k] || k)}</span></div>${why}
+  <div class="stats">
+   ${stat(fx(c.e), "eV/atom above the hull")}
+   ${stat(c.p == null ? "n/a" : Math.round(c.p * 100) + "%", "chance within " + fx(D.meta.ehull_keep, 2) + " eV/atom")}
+   ${stat(c.sc ?? "n/a", "score (0 to 100)")}
+   ${stat(esc(c.sg || "?"), "space group")}
+   ${stat(c.n, "atoms in the cell")}
+   ${stat(fx(c.ef), "eV/atom formation energy")}
+  </div>
+  ${c.alex != null ? `<p>Alexandria's own DFT puts it <b>${fx(c.alex)}</b> eV/atom above its hull; this run says ${fx(c.e)}.</p>` : ""}
+  <div class="sect"><h3>Made from</h3><p>${c.par ? `${fml(c.par)} ${pid} by the ${esc(c.arm)} generator` : `No parent: a random ${esc(c.arm)} structure`}${sub ? `:<br>${sub}` : "."}</p></div>
+  ${dec ? `<div class="sect"><h3>If it is unstable, it would break into</h3><div class="bars">${dec}</div></div>` : ""}
+  <div class="sect"><h3>Searched for this composition in</h3><div class="src">${src || '<span class="note">Only the Materials Project was checked for compounds above the limit.</span>'}</div>
+   ${(c.lit || []).length ? `<p class="note" style="margin-top:8px">Literature matches: ${c.lit.map(esc).join("; ")}</p>` : ""}</div>
+  ${flags || ph || c.cons != null ? `<div class="sect"><h3>Caveats for this one</h3><ul class="flags">${flags}${ph ? `<li>${esc(ph)}</li>` : ""}${c.cons != null ? `<li>A second relaxation from a larger shake moved the energy by ${fx(c.cons, 4)} eV/atom.</li>` : ""}</ul></div>` : ""}
+  <div class="sect"><button class="copy" id="cif">Copy structure as CIF</button> <span class="note" id="cifmsg"></span></div>`;
+ $("cif").addEventListener("click", () => {
+  const txt = toCif(c);
+  navigator.clipboard.writeText(txt).then(() => { $("cifmsg").textContent = "Copied. Paste into VESTA or any CIF viewer."; }, () => { $("cifmsg").textContent = "Copying was blocked by the browser."; });
+ });
+}
+function toCif(c) {
+ const L = c.lat, v = i => [L[3 * i], L[3 * i + 1], L[3 * i + 2]];
+ const len = a => Math.hypot(...a), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+ const a = v(0), b = v(1), cc = v(2), ang = (x, y) => Math.acos(dot(x, y) / len(x) / len(y)) * 180 / Math.PI;
+ const lines = [`# PROPOSED HYPOTHETICAL COMPOUND, UNVERIFIED (${c.id})`, `data_${c.f.replace(/[^A-Za-z0-9]/g, "_")}`, "_symmetry_space_group_name_H-M   'P 1'",
+  `_cell_length_a ${len(a).toFixed(5)}`, `_cell_length_b ${len(b).toFixed(5)}`, `_cell_length_c ${len(cc).toFixed(5)}`,
+  `_cell_angle_alpha ${ang(b, cc).toFixed(4)}`, `_cell_angle_beta ${ang(a, cc).toFixed(4)}`, `_cell_angle_gamma ${ang(a, b).toFixed(4)}`,
+  "loop_", "_symmetry_equiv_pos_as_xyz", "  'x, y, z'", "loop_", "_atom_site_label", "_atom_site_type_symbol", "_atom_site_fract_x", "_atom_site_fract_y", "_atom_site_fract_z", "_atom_site_occupancy"];
+ c.el.forEach((e, i) => lines.push(`  ${e}${i + 1} ${e} ${c.x[3 * i].toFixed(4)} ${c.x[3 * i + 1].toFixed(4)} ${c.x[3 * i + 2].toFixed(4)} 1`));
+ return lines.join("\n") + "\n";
+}
+
+/* ------------------------------------------------------------ 3D viewer */
+const cv = $("cv"), ctx = cv.getContext("2d");
+let atoms = [], bonds = [], edges = [], R = rot(0.5, -0.4), zoom = 1, raf = 0, last = 0, W = 0, H = 0;
+function rot(ax, ay) { const cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay); return mul([1,0,0,0,cx,-sx,0,sx,cx], [cy,0,sy,0,1,0,-sy,0,cy]); }
+function mul(A, B) { const C = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[3*i+j] = A[3*i]*B[j] + A[3*i+1]*B[3+j] + A[3*i+2]*B[6+j]; return C; }
+function cart(f, L) { return [f[0]*L[0]+f[1]*L[3]+f[2]*L[6], f[0]*L[1]+f[1]*L[4]+f[2]*L[7], f[0]*L[2]+f[1]*L[5]+f[2]*L[8]]; }
+function confColour(v) { return v == null ? "#9aa0ad" : v >= 90 ? "#0053d6" : v >= 70 ? "#65cbf3" : v >= 50 ? "#ffdb13" : "#ff7d45"; }
+function buildScene(c) {
+ const L = c.lat, r = S.cells, eps = 0.03; atoms = []; bonds = []; edges = [];
+ c.el.forEach((e, i) => {
+  const f0 = [c.x[3*i], c.x[3*i+1], c.x[3*i+2]];
+  const reps = f0.map(v => { const out = []; for (let k = 0; k < r; k++) out.push(v + k); if (v < eps) out.push(v + r); return out; });
+  for (const a of reps[0]) for (const b of reps[1]) for (const d of reps[2]) atoms.push({ e, i, p: cart([a, b, d], L), rc: elc(e)[1], conf: (c.conf || [])[i] });
+ });
+ const ctr = cart([r / 2, r / 2, r / 2], L);
+ for (const a of atoms) a.p = [a.p[0] - ctr[0], a.p[1] - ctr[1], a.p[2] - ctr[2]];
+ for (let i = 0; i < atoms.length; i++) for (let j = i + 1; j < atoms.length; j++) {
+  const A = atoms[i], B = atoms[j], d = Math.hypot(A.p[0] - B.p[0], A.p[1] - B.p[1], A.p[2] - B.p[2]);
+  if (d > 0.5 && d < 1.18 * (A.rc + B.rc) && d < 3.4) bonds.push([i, j]);
+ }
+ const corners = []; for (const a of [0, r]) for (const b of [0, r]) for (const d of [0, r]) { const p = cart([a, b, d], L); corners.push([p[0] - ctr[0], p[1] - ctr[1], p[2] - ctr[2]]); }
+ for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) { const x = i ^ j; if (x === 1 || x === 2 || x === 4) edges.push([corners[i], corners[j]]); }
+ let ext = 1; for (const q of corners) ext = Math.max(ext, Math.hypot(...q)); for (const a of atoms) ext = Math.max(ext, Math.hypot(...a.p) + 0.5);
+ buildScene.ext = ext; zoom = 1;
+ const present = [...new Set(c.el)];
+ $("legend").innerHTML = S.colour === "el"
+  ? present.map(e => `<span><i style="background:${elc(e)[0]}"></i>${esc(e)}</span>`).join("")
+  : [["#0053d6","90 or more: typical contacts"],["#65cbf3","70 to 90"],["#ffdb13","50 to 70"],["#ff7d45","below 50: unusual contacts"]].map(([col, l]) => `<span><i style="background:${col}"></i>${l}</span>`).join("") + `<span>Site confidence compares each atom's shortest contacts with 28,000 known crystals, the way AlphaFold colours residues by pLDDT.</span>`;
+ draw();
+}
+function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw(); }
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; if (f > 0) { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; } else { r *= 1 + f; g *= 1 + f; b *= 1 + f; } return `rgb(${r | 0},${g | 0},${b | 0})`; }
+function draw() {
+ if (!W || !atoms.length) return;
+ ctx.clearRect(0, 0, W, H);
+ const s = zoom * 0.46 * Math.min(W, H) / buildScene.ext, ox = W / 2, oy = H / 2;
+ const P = p => { const x = R[0]*p[0]+R[1]*p[1]+R[2]*p[2], y = R[3]*p[0]+R[4]*p[1]+R[5]*p[2], z = R[6]*p[0]+R[7]*p[1]+R[8]*p[2]; return [ox + x * s, oy - y * s, z]; };
+ const ink = getComputedStyle(document.body).color;
+ ctx.globalAlpha = 0.35; ctx.strokeStyle = ink; ctx.lineWidth = 1;
+ ctx.beginPath(); for (const [a, b] of edges) { const A = P(a), B = P(b); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); } ctx.stroke(); ctx.globalAlpha = 1;
+ const pr = atoms.map(a => P(a.p));
+ const col = a => S.colour === "el" ? elc(a.e)[0] : confColour(a.conf);
+ const items = [];
+ for (const [i, j] of bonds) items.push({ z: (pr[i][2] + pr[j][2]) / 2 - 0.01, bond: [i, j] });
+ atoms.forEach((a, i) => items.push({ z: pr[i][2], atom: i }));
+ items.sort((a, b) => a.z - b.z);
+ ctx.lineCap = "round";
+ for (const it of items) {
+  if (it.bond) {
+   const [i, j] = it.bond, A = pr[i], B = pr[j], mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+   ctx.lineWidth = Math.max(1.5, 0.16 * s);
+   ctx.strokeStyle = shade(col(atoms[i]), -0.25); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(mx, my); ctx.stroke();
+   ctx.strokeStyle = shade(col(atoms[j]), -0.25); ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  } else {
+   const a = atoms[it.atom], p = pr[it.atom], rad = Math.max(3, (0.22 + 0.2 * a.rc) * s), c = col(a);
+   const g = ctx.createRadialGradient(p[0] - rad * 0.35, p[1] - rad * 0.35, rad * 0.1, p[0], p[1], rad);
+   g.addColorStop(0, shade(c, 0.6)); g.addColorStop(0.55, c); g.addColorStop(1, shade(c, -0.45));
+   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], rad, 0, 7); ctx.fill();
+   ctx.lineWidth = 0.8; ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.stroke();
+  }
+ }
+}
+function tick(t) { if (!S.spin) { raf = 0; return; } const dt = Math.min(50, t - (last || t)); last = t; R = mul(rot(0, dt * 0.00035), R); draw(); raf = requestAnimationFrame(tick); }
+function setSpin(on) { S.spin = on; $("spin").setAttribute("aria-pressed", on); if (on && !raf) { last = 0; raf = requestAnimationFrame(tick); } }
+{
+ let drag = null; const pts = new Map();
+ const v = $("viewer");
+ v.addEventListener("pointerdown", e => { v.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; setSpin(false); });
+ v.addEventListener("pointermove", e => {
+  if (!pts.has(e.pointerId)) return;
+  if (pts.size === 2) { const [a, b] = [...pts.values()], d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); pts.set(e.pointerId, [e.clientX, e.clientY]); const [c, d] = [...pts.values()], d1 = Math.hypot(c[0] - d[0], c[1] - d[1]); if (d0 > 0) zoom = Math.min(4, Math.max(0.4, zoom * d1 / d0)); draw(); return; }
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY];
+  R = mul(rot(dy * 0.01, dx * 0.01), R); draw();
+ });
+ const up = e => { pts.delete(e.pointerId); };
+ v.addEventListener("pointerup", up); v.addEventListener("pointercancel", up);
+ v.addEventListener("wheel", e => { e.preventDefault(); zoom = Math.min(4, Math.max(0.4, zoom * Math.exp(-e.deltaY * 0.0015))); draw(); }, { passive: false });
+}
+const ro = new ResizeObserver(resize); ro.observe(cv);
+
+/* ------------------------------------------------------------ lower sections */
+function renderHeader() {
+ const m = D.meta, t = D.totals, vA = D.verdicts.unknown_A || 0, vB = D.verdicts.unknown_B || 0, el = D.verdicts.computed || 0;
+ $("finding").textContent = `${vA} compounds that none of the sources checked has seen, predicted within ${fx(m.ehull_keep, 2)} eV/atom of the known hull, from ${t.generated ?? "?"} random draws of up to ${m.max_sites} atoms. ${vB} more are unknown but have a known close relative.`;
+ const fig = (v, l, hot) => `<div class="fig${hot ? " hot" : ""}"><b>${v}</b><span>${l}</span></div>`;
+ $("figs").innerHTML = fig(t.generated ?? "?", "drawn") + fig(t.relaxed ?? "?", "relaxed with the potential") + fig(vA, "unknown, tier A", true) + fig(vB, "unknown, tier B") + fig(el, "already predicted elsewhere")
+  + `<button class="roll" id="roll">Roll a random unknown</button>`;
+ $("roll").addEventListener("click", () => {
+  const pool = D.cands.filter(c => c.v === "unknown"); if (!pool.length) return;
+  const c = pool[Math.floor(Math.random() * pool.length)];
+  S.filter = c.tier; renderFilters(); S.q = ""; $("q").value = ""; applyFilters(); select(c.id); setSpin(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+  $("viewer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+ });
+}
+function renderFunnel() {
+ const t = D.totals, vA = D.verdicts.unknown_A || 0, vB = D.verdicts.unknown_B || 0;
+ const within = Object.entries(D.verdicts).filter(([k]) => !["above", "failed"].includes(k)).reduce((s, [, n]) => s + n, 0);
+ const steps = [["Drawn (distinct)", t.generated], ["Passed the geometry checks", t.plausible], ["Composition new to the Materials Project", (t.plausible || 0) - (t.known_in_mp || 0) - (t.known_offline || 0)],
+  ["Relaxed without failure (new ones)", (t.relaxed || 0) - (t.controls || 0)], [`Within ${fx(D.meta.ehull_keep, 2)} eV/atom of the hull`, within], ["Not found anywhere (tier A + B)", vA + vB, true], ["Tier A", vA, true]];
+ const max = Math.max(1, t.generated || 1);
+ $("funnel").innerHTML = steps.map(([l, n, hot]) => `<div class="bar${hot ? " hot" : ""}"><span>${esc(l)}</span><span class="tr"><i style="width:${Math.max(0.5, 100 * (n || 0) / max)}%"></i></span><span>${n ?? 0}</span></div>`).join("");
+ $("funnel-title").textContent = `How ${t.generated ?? "the"} draws became ${vA} tier A compounds`;
+ const arms = Object.entries(D.by_arm);
+ $("arms").innerHTML = `<thead><tr><th>Generator</th><th>Drawn</th><th>Plausible</th><th>Relaxed</th><th>Within limit</th><th>Unknown</th></tr></thead><tbody>`
+  + arms.map(([a, s]) => `<tr><td>${esc(a)}</td><td>${s.generated}</td><td>${s.plausible}</td><td>${s.relaxed}</td><td>${s.within_keep}</td><td>${s.unknown}</td></tr>`).join("") + "</tbody>";
+}
+function renderTrust() {
+ const v = D.validation, k = D.meta.ehull_keep, pick = set => (set && set.by_threshold || []).find(r => Math.abs(r.threshold - k) < 1e-6) || null;
+ const ctl = pick(v.controls), alx = pick(v.alexandria), cal = v.calibration || {};
+ const big = (val, l) => `<div><b>${val}</b><span>${l}</span></div>`;
+ const pct = x => x == null ? "n/a" : Math.round(100 * x) + "%";
+ $("trust").innerHTML = (alx ? big(pct(alx.precision), `of ${alx.predicted_positive} predicted-stable Alexandria compounds were stable in Alexandria's DFT`) + big(fx(alx.mae, 3), "eV/atom mean error against Alexandria") : "")
+  + (ctl ? big(pct(ctl.precision), `precision on ${ctl.n} Materials Project controls`) + big(fx(ctl.mae, 3), "eV/atom mean error on controls") : "");
+ $("trust-note").textContent = `Two known-answer sets measure the energies. Controls are drawn compositions that the Materials Project already holds, relaxed anyway and compared with the hull rebuilt without them. The Alexandria set is compositions absent from the Materials Project that Alexandria has computed with DFT. Both are easier than the real task, so read these as upper bounds. Stability chance comes from: ${cal.kind === "prior" ? "an uncalibrated prior (too few known answers)" : `a fit to ${cal.n} ${cal.kind} cases`}.`;
+ const pts = [...D.points.controls.map(p => ({ x: p[0], y: p[1], f: p[2], s: "c" })), ...D.points.alexandria.map(p => ({ x: p[0], y: p[1], f: p[2], s: "a" }))].filter(p => p.x != null && p.y != null);
+ const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+ $("scatter-note").textContent = `${pl(D.points.alexandria.length, "Alexandria point")} (red) and ${pl(D.points.controls.length, "control point")} (blue). Points on the diagonal are predicted exactly; the dashed lines mark the ${fx(k, 2)} eV/atom limit. Values beyond the frame are drawn on its edge.`;
+ const svg = $("scatter");
+ const drawSc = () => {
+  const w = svg.clientWidth || 400, h = 340, m = { l: 48, r: 12, t: 10, b: 40 }, lo = -0.1, hi = 0.5;
+  const X = x => m.l + (Math.min(hi, Math.max(lo, x)) - lo) / (hi - lo) * (w - m.l - m.r), Y = y => h - m.b - (Math.min(hi, Math.max(lo, y)) - lo) / (hi - lo) * (h - m.t - m.b);
+  const ticks = [-0.1, 0, 0.1, 0.2, 0.3, 0.4, 0.5];
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.innerHTML = ticks.map(t => `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${h - m.b}" stroke="var(--rule)"/><line x1="${m.l}" x2="${w - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--rule)"/><text x="${X(t)}" y="${h - m.b + 16}" text-anchor="middle">${t.toFixed(1)}</text><text x="${m.l - 6}" y="${Y(t) + 4}" text-anchor="end">${t.toFixed(1)}</text>`).join("")
+   + `<line x1="${X(lo)}" y1="${Y(lo)}" x2="${X(hi)}" y2="${Y(hi)}" stroke="var(--muted)"/>`
+   + `<line x1="${X(k)}" x2="${X(k)}" y1="${m.t}" y2="${h - m.b}" stroke="var(--muted)" stroke-dasharray="4 4"/><line x1="${m.l}" x2="${w - m.r}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--muted)" stroke-dasharray="4 4"/>`
+   + pts.map(p => `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="4.5" fill="${p.s === "a" ? "#ff5a36" : "var(--blue)"}" fill-opacity=".75"><title>${esc(p.f)}: predicted ${fx(p.x)}, DFT ${fx(p.y)} eV/atom</title></circle>`).join("")
+   + `<text x="${(m.l + w - m.r) / 2}" y="${h - 6}" text-anchor="middle">predicted by this run, eV/atom above hull</text><text transform="translate(12 ${(m.t + h - m.b) / 2}) rotate(-90)" text-anchor="middle">DFT value, eV/atom</text>`;
+ };
+ const ro2 = new ResizeObserver(drawSc); ro2.observe(svg);
+}
+function renderNotes() {
+ $("coverage").textContent = D.meta.coverage.split("\n\n")[0];
+ $("notchecked").innerHTML = D.meta.not_checked.map(x => `<li>${esc(x)}</li>`).join("");
+ const secs = D.meta.timing.total;
+ $("repro").innerHTML = `Run: seed ${esc(D.meta.seed)}, Materials Project ${esc(D.meta.db_version)} (${esc(D.meta.n_mp)} materials), potential ${esc(D.meta.model)}, hull ${esc(D.meta.hull)}, finished ${esc(D.meta.finished)}${secs ? `, ${Math.round(secs / 60)} minutes with ${esc(D.meta.workers ?? "?")} CPU worker processes` : ""}. Elements left out: ${esc((D.meta.excluded || []).join(", "))}. Reproduce with <code>${esc(D.meta.command)}</code>.`;
+}
+
+/* ------------------------------------------------------------ wiring */
+$("verdicts").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.filter = b.dataset.v; store.set("filter", S.filter); renderFilters(); applyFilters(); if (view[0]) select(view[0].id); });
+$("list").addEventListener("click", e => { const b = e.target.closest(".item"); if (b) select(b.dataset.id); });
+$("more").addEventListener("click", () => { shown += 100; renderList(); });
+$("q").addEventListener("input", e => { S.q = e.target.value; applyFilters(); });
+$("sort").addEventListener("change", e => { S.sort = e.target.value; applyFilters(); });
+$("emax").addEventListener("input", e => { S.emax = +e.target.value; $("emaxv").textContent = S.emax.toFixed(2); applyFilters(); });
+$("colour").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.colour = b.dataset.v; store.set("colour", S.colour); for (const x of $("colour").children) x.setAttribute("aria-pressed", x === b); if (cur) buildScene(cur); });
+$("cells").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.cells = +b.dataset.v; for (const x of $("cells").children) x.setAttribute("aria-pressed", x === b); if (cur) buildScene(cur); });
+$("spin").addEventListener("click", () => setSpin(!S.spin));
+window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (D && id && (!cur || cur.id !== id)) select(id, true); });
+
+async function load() {
+ const res = await fetch("data.json"); if (!res.ok) throw new Error("data.json: HTTP " + res.status);
+ const reader = res.body.getReader(), parts = []; let got = 0;
+ for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; $("finding").textContent = `Loading the run… ${Math.round(got / 1024)} kB`; }
+ const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+ return JSON.parse(new TextDecoder().decode(buf));
+}
+load().then(d => {
+ D = d;
+ for (const x of $("colour").children) x.setAttribute("aria-pressed", x.dataset.v === S.colour);
+ if (!D.cands.some(c => vkey(c) === S.filter) && S.filter !== "all") S.filter = D.cands.some(c => vkey(c) === "A") ? "A" : "all";
+ renderHeader(); renderFilters(); applyFilters(); renderFunnel(); renderTrust(); renderNotes();
+ const fromHash = location.hash.slice(1), first = D.cands.find(c => c.id === fromHash) || view[0] || D.cands[0];
+ if (first) { if (!view.includes(first)) { S.filter = "all"; renderFilters(); applyFilters(); } select(first.id, true); }
+ setSpin(S.spin);
+}).catch(err => { $("finding").textContent = "Could not load the results: " + err.message; });
+}
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@
     umgen run --n 400 --seed 0  generate, relax, check and report
     umgen check Li3YCl6 ...     run the novelty cascade on given formulas
     umgen report RUN_DIR        rebuild the report files of a finished run
+    umgen web RUN_DIR           export a run for the explorer page in web/
 """
 from __future__ import annotations
 
@@ -89,6 +90,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_report = sub.add_parser("report", help="rebuild the report files of a finished run")
     p_report.add_argument("run_dir", type=Path)
+
+    p_web = sub.add_parser("web", help="export a finished run as data.json for the explorer page in web/")
+    p_web.add_argument("run_dir", type=Path)
+    p_web.add_argument("--out", type=Path, default=Path("web"), help="directory of the page (default: web)")
     return parser
 
 
@@ -212,6 +217,19 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_web(args: argparse.Namespace) -> int:
+    from .web import export
+
+    try:
+        path = export(args.run_dir, args.out)
+    except FileNotFoundError as exc:
+        print(f"{args.run_dir} is not a finished run: {exc.filename} is missing", file=sys.stderr)
+        return 2
+    print(f"wrote {path} ({path.stat().st_size / 1e3:.0f} kB); open {Path(args.out) / 'index.html'} "
+          "through a local web server, e.g. python -m http.server")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     args = build_parser().parse_args(argv)
@@ -226,6 +244,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return cmd_check(args, cache_dir)
         if args.command == "report":
             return cmd_report(args)
+        if args.command == "web":
+            return cmd_web(args)
     except KeyboardInterrupt:
         print("interrupted", file=sys.stderr)
         return 130
