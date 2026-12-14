@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "umgen"
+version = "0.1.0"
+description = "Seeded random generator of hypothetical inorganic compounds (<=50 atoms per cell) that pass physical-plausibility checks and are absent from the Materials Project and other databases"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pymatgen>=2026.10",
+    "spglib>=2.5",
+    "ase>=3.23",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+# Install CPU torch first:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+mattersim = ["mattersim==1.2.5"]
+sevenn = ["sevenn==0.13.0"]
+chgnet = ["chgnet==0.4.2"]
+denovo = ["pyxtal>=1.1.5"]
+screen = ["smact>=4.0"]
+phonons = ["phonopy>=2.30"]
+dev = ["pytest>=8"]
+all = ["mattersim==1.2.5", "pyxtal>=1.1.5", "smact>=4.0", "phonopy>=2.30", "pytest>=8"]
+
+[project.scripts]
+umgen = "umgen.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+umgen = ["novelty/data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "live: needs network access to the external databases",
+    "slow: loads the machine-learned potential or runs relaxations",
+]
+addopts = "-m 'not live and not slow'"
