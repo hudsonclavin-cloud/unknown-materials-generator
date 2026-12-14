@@ -7,3 +7,6 @@ build/
 dist/
 *.egg-info/
 .ruff_cache/
+
+# resume file of a run in progress (the finished run writes candidates.jsonl)
+results/*/checkpoint.jsonl
