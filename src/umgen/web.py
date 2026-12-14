@@ -85,8 +85,19 @@ def candidate_entry(c: Candidate, ehull_keep: float) -> dict[str, Any]:
                                      "fmin": _num(phon.get("min_frequency_thz"), 2)},
         "cons": _num(consistency.get("delta_e_per_atom")) if consistency.get("ok") else None,
         "conf": [_num(v, 0) for v in confidence.get("per_site") or []],
+        "eph": _eph(c.eph),
         **_structure(c),
     }
+
+
+def _eph(eph: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The coupling estimate, short keys: p(metal), whether it applies, lambda, omega_log, Tc and its range."""
+    if not eph:
+        return None
+    lo, hi = (eph.get("tc_interval_k") or [None, None])[:2]
+    return {"pm": _num(eph.get("p_metal"), 3), "ap": bool(eph.get("applicable")), "l": _num(eph.get("lambda"), 3),
+            "wl": _num(eph.get("omega_log_k"), 1), "tc": _num(eph.get("tc_k"), 2), "lo": _num(lo, 2),
+            "hi": _num(hi, 2), "t13": _num(eph.get("tc_from_parts_mu013_k"), 2), "fl": list(eph.get("flags") or [])}
 
 
 def _points(candidates: Iterable[Candidate]) -> dict[str, list[list[Any]]]:
@@ -137,9 +148,23 @@ def build_data(summary: dict[str, Any], candidates: list[Candidate]) -> dict[str
         "rejected": (summary.get("funnel") or {}).get("rejected_by_reason") or {},
         "verdicts": verdicts,
         "validation": summary.get("validation") or {},
+        "coupling": _coupling_summary(summary.get("coupling")),
         "points": _points(candidates),
         "cands": entries,
     }
+
+
+def _coupling_summary(coupling: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not coupling or not coupling.get("estimated"):
+        return None
+    test, ref, gate = coupling.get("test") or {}, coupling.get("reference_network_same_split") or {}, \
+        coupling.get("gate_test") or {}
+    keys = ("rows", "tc_mae_k", "tc_mae_k_fit_median_baseline", "tc_spearman", "auc_tc_at_least_10k",
+            "tc_interval_coverage", "lambda_mae")
+    return {"estimated": coupling.get("estimated"), "metals": coupling.get("expected_metals"),
+            "model": coupling.get("model"), "test": {k: test.get(k) for k in keys},
+            "ref": {k: ref.get(k) for k in ("tc_mae_k", "tc_spearman", "auc_tc_at_least_10k", "lambda_mae")},
+            "gate_auc": gate.get("auc"), "citation": (coupling.get("data") or {}).get("citation")}
 
 
 def export(run_dir: Path, out_dir: Path) -> Path:

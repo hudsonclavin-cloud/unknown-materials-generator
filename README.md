@@ -24,6 +24,13 @@ umgen run --n 400 --seed 0       # draw, gate, relax, place on hull, check novel
 umgen recheck results/seed-0     # finish the metered literature search the run's allowance did not reach
 umgen check Li3YCl6 Tb2O2SO4     # novelty cascade for given formulas
 umgen web results/seed-0         # export a run for the explorer page in web/
+
+umgen eph data                   # once: Alexandria's electron-phonon release (93 files, ~5 GB streamed, ~15 min)
+umgen eph train                  # once: coupling surrogate + metal gate (~30 min on 4 cores); prints held-out scores
+umgen eph apply results/seed-0   # add superconductivity estimates to a finished run (new runs get them automatically)
+umgen eph qe results/seed-0 <cid> --out <dir>   # Quantum ESPRESSO electron-phonon inputs for one candidate
+umgen eph moments run.a2f        # lambda, omega_log, omega_2, Tc from an EPW a2F file
+umgen eph lambda lambda          # Tc from matdyn.x's lambda table
 ```
 
 The Materials Project API key is read from `MP_API_KEY`. The MatterSim checkpoint is fetched with git
@@ -131,7 +138,8 @@ Each run measures itself again on its own controls and Alexandria cases; see its
 
 `umgen run --n 1000 --seed 1 --out results/seed-1 --workers 4 --phonons-top 6` (1 h 52 min on 4 CPU
 cores), then `umgen recheck results/seed-1` to finish the literature search for the 120 unknown
-candidates the run's 200-search OpenAlex allowance had not reached. Browse it in the explorer page.
+candidates the run's 200-search OpenAlex allowance had not reached, then `umgen eph apply results/seed-1`
+to add superconductivity estimates (see below). Browse it in the explorer page.
 
 | step | count |
 |---|---|
@@ -168,6 +176,110 @@ How far to trust it, measured in this run:
 - The recheck turned 3 of 120 verdicts inconclusive (CaAlVO5, Mn3SiO5, Na2HgSeS): OpenAlex returned
   papers that could not be confirmed to name the formula.
 
+## Superconductivity estimate (electron-phonon coupling)
+
+Every candidate that reaches the hull also gets an estimate of whether it could be a conventional
+(phonon-mediated) superconductor. The method follows the companion repository RT-SuperConductor; the
+coupling data are Alexandria's PBEsol phonon and electron-phonon release (Gao et al., Nat. Commun. 2025,
+CC BY 4.0).
+
+What a candidate gets, in `unknown_candidates.csv`, `REPORT.md` and the explorer page:
+
+1. **p(metal)**, the chance it conducts like a metal, from a classifier trained on the Materials
+   Project's GGA metal flag (104,693 compositions; held-out AUC 0.946). Insulators have no
+   phonon-mediated superconductivity unless they are doped, so they get no Tc.
+2. **lambda, omega_log, Tc** for likely metals, with an 80 % range. These come from an ensemble of 5
+   gradient-boosted tree models on 106 composition and structure descriptors, fitted on 18,119 of
+   23,786 dynamically stable Alexandria calculations (the rest are held out). Tc is the full Allen-Dynes equation at mu* = 0.10, the
+   same target RT-SuperConductor's network learned.
+3. **Flags**: larger than any training cell, elements seldom seen in training, possibly magnetic
+   elements, members disagree, the direct Tc and the Tc rebuilt from lambda and omega_log disagree, and `eph_estimate_meets_rung4_bar`
+   (estimated Tc of at least 2 K at mu* = 0.13 with no imaginary mode in umgen's phonon check, the bar
+   RT-SuperConductor sets before a DFPT calculation).
+
+Held-out scores. The split is RT-SuperConductor's: a hash of each compound's element set, so whole
+chemical systems are unseen. The test split was scored once, after all choices were made on the validation split.
+
+| | this surrogate (4 CPU cores, about 30 min from scratch, 5 of them fitting) | RT-SuperConductor CGCNN ensemble (GPU, 5.75 h) |
+|---|---|---|
+| test rows | 3,303 | 3,303 |
+| Tc mean absolute error, K (always guessing the median: 5.38) | 2.44 | 2.095 (5.376) |
+| Spearman rank correlation of Tc | 0.876 | 0.895 |
+| AUC, Tc of 10 K or more | 0.949 | 0.951 |
+| AUC, Tc of 20 K or more | 0.953 | 0.961 |
+| lambda mean absolute error | 0.124 | 0.112 |
+| ln omega_log mean absolute error | 0.134 | 0.122 |
+| 80 % range covers the true Tc | 83 % | n/a |
+
+RT-SuperConductor's GPU graph network is better: its Tc error is 2.10 K against 2.44 K here, 16 %
+lower, and it ranks slightly better. Its weights are not in its repository, so umgen cannot load it. The
+tree ensemble trains on a CPU in about half an hour, and anyone can rebuild it with `umgen eph train`. If
+the network's weights are published, swapping them in is the obvious upgrade.
+
+On umgen's own relaxed structures, the only known answers are few. The gate called 34 of the 36
+Materials Project controls right (all 7 metals; 2 insulators called metals). Only two seed-1 compositions
+have an Alexandria coupling, both controls: AlC (estimated 6.4 K, range 3.0 to 12.8; DFPT 4.7 K) and
+PdO (0.17 K; DFPT 0). Both are inside their ranges, but two points cannot measure the Tc error on
+generated structures.
+
+Known blind spots:
+- The gate copies GGA, which calls some magnetic or strongly correlated salts (open-shell 3d halides,
+  for example) metals when they are insulators in reality.
+- Magnetism is not modelled. `eph_magnetic_elements` marks likely metals containing Cr, Mn, Fe, Co, Ni or
+  an open-4f lanthanide; local moments usually suppress conventional superconductivity.
+- The estimate assumes the structure is dynamically stable, and most candidates have no phonon check.
+
+How far to trust it on these candidates. The scores above come from small, dynamically stable cells that
+someone already chose to calculate. The training cells have a median of 6 sites, and 2 % have 20 or more.
+umgen's metals have a median of 30 sites and are mostly unchecked for dynamic stability. Read a high
+estimate as a reason to run the real calculation, not as a result.
+
+Results on `results/seed-1`:
+- 42 of the 310 unknown candidates are expected to be metals.
+- 3 of them have an estimated Tc of 2 K or more: Be13Ni (4.3 K, 80 % range 1.9 to 9.0, 14 sites),
+  La5Co2Si3 (2.7 K, 1.0 to 5.9, 20 sites) and Nd7Al7Os6 (2.0 K, 0.6 to 4.6, 40 sites). All three contain a
+  possibly magnetic element (Ni, Co, Nd), and none has a phonon check.
+- None meets the rung-4 bar with a completed phonon check.
+
+This run was not aimed at superconductors: 254 of its 310 unknowns contain anions and come from
+insulating parents. An estimate of a few kelvin, with that range, is not a reason to expect a
+superconductor.
+
+### The real calculation: `umgen eph qe`
+
+`umgen eph qe RUN_DIR CID --out DIR` writes the inputs of RT-SuperConductor's DFPT chain for one
+candidate: `relax.in`, then `run/scf_fit.in`, `scf.in`, `ph.in` (`electron_phonon = 'interpolated'`),
+`q2r.in` and `matdyn.in` (`la2F`), with `smoke-edits.tsv`, `chain.conf`, a CIF and `package.json`
+(provenance, meshes, pseudopotential checksums, notes). The settings are the repository's: 90 Ry,
+Marzari-Vanderbilt smearing of 0.02 Ry, k spacing 0.15 per angstrom, q a divisor of k, matdyn's mesh
+twice k. Put `--out` at RT-SuperConductor's `data/benchmarks/candidates` so `chain.conf` finds `../pp`.
+The package writes `PRECHECK_FAILED.txt` when umgen's phonon check found imaginary modes or the gate
+expects an insulator. Relax with `relax.in` first, then write the package again with
+`--relaxed relax.out`. DFPT cost grows roughly as the cube of the atom count: the packages
+RT-SuperConductor has run have 3 to 9 atoms, and seed-1's metals have 7 to 50 (median 30).
+
+Then `umgen eph lambda lambda` reads matdyn's output and `umgen eph moments prefix.a2f` reads EPW's.
+
+### What checking the formulas found
+
+These checks were run against Alexandria's own numbers and RT-SuperConductor's code, and are covered by
+`tests/test_eph.py`.
+
+- **Two different "Allen-Dynes" values.** Alexandria's `TcMcMillan` is the modified McMillan equation,
+  omega_log/1.2 · exp(−1.04(1+λ)/(λ−μ*(1+0.62λ))). This is what EPW prints as "Allen-Dynes Tc" and what
+  RT-SuperConductor's chain report and `allen_dynes` compute (largest difference 0.0005 K). Alexandria's
+  `TcAllenDynes` is the full equation, with the strong-coupling and shape factors f1·f2 (largest
+  difference 0.003 K over 2,331 values). RT-SuperConductor's network learned the full equation, but its
+  DFPT report uses the short one. The two differ by about 6 % at λ = 0.84 and by 30 to 80 % above
+  λ = 2. umgen reports both, labelled.
+- **Broadening.** Alexandria's headline λ is the 0.030 Ry electronic broadening (column `dos6`; median
+  difference 0.04 %). RT-SuperConductor's chain report takes 0.020 Ry, so a DFPT value read that way
+  sits higher than the surrogate's scale. `umgen eph lambda` defaults to 0.030 and prints every row.
+- **Low-frequency cut.** Integrating λ = 2∫α²F/ω with a 0.2 meV cut (RT-SuperConductor's
+  `epw_diagnostics moments`) agrees with Alexandria to a median 0.04 %, but on its worst spectrum it is
+  94 % off: near-zero frequencies make 1/ω blow up. A 1 meV cut with the trapezoid rule brings the worst
+  case to 7 %. umgen uses the 1 meV cut and reports the share of λ that the cut leaves out.
+
 ## Coverage
 
 Materials Project (local index of the current release), MC3D (offline list of experimentally known
@@ -181,11 +293,15 @@ composition; the formula is also tried in oxyanion spelling, e.g. Tb2SO6 as Tb2O
 `results/<run>/`: `REPORT.md`, `unknown_candidates.csv` (tier A first), `predicted_elsewhere.csv`,
 `known_or_inconclusive.csv`, `controls.csv`, `candidates.jsonl` (every draw with its fate),
 `cifs/` (one per unknown candidate, with provenance comments and a per-site confidence column),
-`run.json` (configuration, versions, funnel, validation).
+`run.json` (configuration, versions, funnel, validation, the coupling model's held-out scores). The CSVs
+carry `p_metal`, `eph_lambda`, `eph_omega_log_k`, `eph_tc_k`, `eph_tc_80pct_k` and `eph_flags`; the
+coupling values are filled only for candidates expected to be metals.
 
 ## Data and licences
 
-Materials Project (CC BY 4.0), Alexandria (CC BY 4.0), Crystallography Open Database (CC0), MC3D (CC BY 4.0,
+Materials Project (CC BY 4.0), Alexandria (CC BY 4.0), Alexandria's PBEsol phonon and electron-phonon release
+(CC BY 4.0, Gao et al., Nat. Commun. 2025, doi:10.1038/s41467-025-63702-w; downloaded to the local cache, not
+redistributed here; `tests/data/eph` holds three of its spectra), Crystallography Open Database (CC0), MC3D (CC BY 4.0,
 doi:10.24435/materialscloud:jn-ac), UCI SuperCon (CC BY 4.0, doi:10.24432/C53P47), OpenAlex (CC0),
 PubChem, NEMAD (counts only), MatterSim (MIT). This repository has no licence file yet.
 
@@ -198,6 +314,9 @@ PubChem, NEMAD (counts only), MatterSim (MIT). This repository has no licence fi
 - Leeman et al., PRX Energy 2024, doi:10.1103/PRXEnergy.3.011002
 - Sun et al., Sci. Adv. 2016, doi:10.1126/sciadv.1600225 (metastability scale)
 - Riebesell et al., Nat. Mach. Intell. 2025, doi:10.1038/s42256-025-01055-1 (Matbench Discovery)
+- McMillan, Phys. Rev. 1968, doi:10.1103/PhysRev.167.331; Allen and Dynes, Phys. Rev. B 1975, doi:10.1103/PhysRevB.12.905 (Tc equations)
+- Gao et al., Nat. Commun. 2025, doi:10.1038/s41467-025-63702-w (Alexandria electron-phonon data)
+- Poncé et al., Comput. Phys. Commun. 2016, doi:10.1016/j.cpc.2016.07.028 (EPW); Giannozzi et al., J. Phys.: Condens. Matter 2017, doi:10.1088/1361-648X/aa8f79 (Quantum ESPRESSO)
 - Wang, Botti and Marques, npj Comput. Mater. 2021, doi:10.1038/s41524-020-00481-6
 - Szymanski and Bartel, arXiv:2501.02144 (2025, preprint)
 - Davies et al., Chem 2016, doi:10.1016/j.chempr.2016.09.010 (SMACT)

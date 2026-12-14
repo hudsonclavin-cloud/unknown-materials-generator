@@ -72,6 +72,53 @@
     "template_max_ehull": 0.05,
     "workers": 4
   },
+  "coupling": {
+    "added_after_run_utc": "2026-12-14T18:21:29Z",
+    "data": {
+      "citation": "Gao et al., Nat. Commun. 2025, doi:10.1038/s41467-025-63702-w; Alexandria PBEsol phonon release 2025.08.11 (alexandria.icams.rub.de), CC BY 4.0",
+      "licence": "CC BY 4.0",
+      "release": "2025.08.11"
+    },
+    "estimated": 843,
+    "expected_metals": 164,
+    "gate_label": "Materials Project GGA is_metal",
+    "gate_test": {
+      "accuracy_at_0.5": 0.8772,
+      "auc": 0.9459,
+      "insulators_called_metals": 0.0811,
+      "metals_called_insulators": 0.1672
+    },
+    "model": "umgen-eph-hgb-1",
+    "reference_network_same_split": {
+      "auc_tc_at_least_10k": 0.9507,
+      "auc_tc_at_least_20k": 0.9607,
+      "lambda_mae": 0.1116,
+      "ln_wlog_mae": 0.122,
+      "rows": {
+        "fit": 18119,
+        "test": 3303,
+        "valid": 2364
+      },
+      "source": "RT-SuperConductor eph_gpu.py, run eph-20261128 (CGCNN ensemble of 5, 5.75 GPU hours)",
+      "tc_mae_k": 2.095,
+      "tc_mae_k_fit_median_baseline": 5.376,
+      "tc_spearman": 0.8953
+    },
+    "test": {
+      "auc_tc_at_least_10k": 0.9488,
+      "auc_tc_at_least_20k": 0.9531,
+      "lambda_mae": 0.1244,
+      "lambda_spearman": 0.8614,
+      "ln_wlog_mae": 0.1339,
+      "rows": 3303,
+      "tc_interval_coverage": 0.8338,
+      "tc_mae_k": 2.435,
+      "tc_mae_k_fit_median_baseline": 5.376,
+      "tc_mae_k_from_parts": 2.346,
+      "tc_spearman": 0.8759
+    },
+    "test_scorings_so_far": 1
+  },
   "coverage_statement": "Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 2 of 380 compositions; the OpenAlex search was run or reused for 200 of 380 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. \"Unknown\" therefore means \"not found in the sources listed\", not \"proven to be new\".\n\nAlexandria lookups for candidates outside the shortlist: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: Alexandria PBE (computed structures). Switched off for this run: mp, mc3d, uci, cod, nemad, pubchem, openalex. Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. \"Unknown\" therefore means \"not found in the sources listed\", not \"proven to be new\".\n\nLiterature searches completed after the run with `umgen recheck` for 120 further unknown candidates: Novelty was checked for the chemical composition only, as of 2026-12-14 (UTC), against: the Materials Project (release 2026.09.28, local index); MC3D (offline list of experimentally known stoichiometric inorganics derived from ICSD 2017.2, MPDS and COD); the UCI SuperCon list (offline); Alexandria PBE (computed structures); the Crystallography Open Database; NEMAD (literature-mined magnetic, thermoelectric and superconductor tables); PubChem; an OpenAlex title/abstract search. In this run openalex gave no usable answer for 3 of 120 compositions; the OpenAlex search was run or reused for 120 of 120 compositions (it is metered and is skipped when stronger evidence exists). Not checked, because they cannot be reached from this program: ICSD, Pauling File, OQMD, AFLOW, JARVIS, GNoME, NOMAD, patents. \"Unknown\" therefore means \"not found in the sources listed\", not \"proven to be new\".",
   "databases": {
     "materials_project": {

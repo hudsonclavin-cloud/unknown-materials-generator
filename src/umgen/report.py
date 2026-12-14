@@ -24,7 +24,7 @@ HEADLINE_COLUMNS = [
     "rank", "cid", "formula", "score", "p_stable", "e_above_hull_ev_per_atom", "stability_band", "nsites",
     "spacegroup", "prototype", "arm", "parent_id", "parent_formula", "substitution", "decomposes_to",
     "novelty_verdict", "tier", "tier_reason", "sources_hit", "sources_missed", "sources_failed", "novelty_flags",
-    "flags", "phonons", "cif",
+    "flags", "phonons", "p_metal", "eph_lambda", "eph_omega_log_k", "eph_tc_k", "eph_tc_80pct_k", "eph_flags", "cif",
 ]
 
 # Flags that say a candidate's composition is unknown but a close relative is known. Such a candidate is
@@ -138,8 +138,22 @@ def candidate_row(candidate: Candidate, rank: int | None = None, cif_name: str =
         "novelty_flags": ";".join(novelty_flags),
         "flags": ";".join(all_flags),
         "phonons": _phonon_text(candidate),
+        **_eph_columns(candidate),
         "cif": cif_name,
     }
+
+
+def _eph_columns(candidate: Candidate) -> dict[str, Any]:
+    """The coupling estimate (umgen.eph); empty where none was made. Coupling values only for likely metals."""
+    eph = candidate.eph or {}
+    if not eph:
+        return {k: "" for k in ("p_metal", "eph_lambda", "eph_omega_log_k", "eph_tc_k", "eph_tc_80pct_k", "eph_flags")}
+    metal = bool(eph.get("applicable"))
+    lo, hi = (eph.get("tc_interval_k") or ["", ""])[:2]
+    return {"p_metal": eph.get("p_metal", ""), "eph_lambda": eph.get("lambda", "") if metal else "",
+            "eph_omega_log_k": eph.get("omega_log_k", "") if metal else "",
+            "eph_tc_k": eph.get("tc_k", "") if metal else "", "eph_tc_80pct_k": f"{lo}-{hi}" if metal else "",
+            "eph_flags": ";".join(eph.get("flags") or [])}
 
 
 def write_cif(candidate: Candidate, path: Path, header_lines: Sequence[str] = ()) -> None:
@@ -300,6 +314,49 @@ def _metrics_rows(name: str, metrics: dict[str, Any] | None) -> list[list[Any]]:
     return rows
 
 
+def coupling_section(summary: dict[str, Any], headline_rows: Sequence[dict[str, Any]], add) -> None:
+    """Estimated phonon-mediated superconductivity of the unknown candidates expected to be metals."""
+    coupling = summary.get("coupling") or {}
+    add("## Estimated electron-phonon coupling (unknown candidates expected to be metals)")
+    add("")
+    if not coupling.get("estimated"):
+        add(coupling.get("note") or "Not estimated in this run.")
+        add("")
+        return
+    test, ref = coupling.get("test") or {}, coupling.get("reference_network_same_split") or {}
+    gate = coupling.get("gate_test") or {}
+    add("A surrogate of density-functional perturbation theory: what a DFPT electron-phonon calculation "
+        "(Alexandria's PBEsol release) would probably give, not a calculation and not a measurement. Tc is the "
+        "full Allen-Dynes equation at mu* = 0.10; the range is an 80 % interval calibrated on held-out "
+        "calculations. It applies only to metals: insulators have no phonon-mediated superconductivity "
+        "unless doped, so they are left out of this table.")
+    add("")
+    if test:
+        add(f"On {test.get('rows', 'n/a')} held-out calculations (whole element systems unseen in training): "
+            f"Tc mean absolute error {_fmt(test.get('tc_mae_k'), 2)} K (always guessing the training median: "
+            f"{_fmt(test.get('tc_mae_k_fit_median_baseline'), 2)} K), rank correlation "
+            f"{_fmt(test.get('tc_spearman'), 2)}, AUC for Tc of 10 K or more {_fmt(test.get('auc_tc_at_least_10k'), 2)}, "
+            f"interval coverage {_fmt(test.get('tc_interval_coverage'), 2)}. RT-SuperConductor's GPU network on "
+            f"the same split: {_fmt(ref.get('tc_mae_k'), 2)} K, {_fmt(ref.get('tc_spearman'), 2)}, "
+            f"{_fmt(ref.get('auc_tc_at_least_10k'), 2)}. The metal gate classifies the Materials Project's GGA "
+            f"metal flag with AUC {_fmt(gate.get('auc'), 2)} on held-out element systems; GGA itself calls some "
+            f"magnetic or strongly correlated salts metals that are insulators in reality. Both scores are on "
+            f"small calculated cells; these candidates are larger and new, so expect worse. Magnetism is not "
+            f"modelled: the magnetic_elements caveat marks compounds where it may suppress superconductivity.")
+        add("")
+    metals = sorted((r for r in headline_rows if r.get("p_metal") not in ("", None) and float(r["p_metal"]) >= 0.5),
+                    key=lambda r: -float(r["eph_tc_k"] or 0))
+    add(f"{len(metals)} of {len(headline_rows)} unknown candidates are expected to be metals.")
+    add("")
+    if metals:
+        add(_md_table(["formula", "tier", "p(metal)", "lambda", "omega_log K", "Tc K (mu* 0.10)", "80 % range K",
+                       "sites", "E above hull", "phonons", "caveats"],
+                      [[r["formula"], r["tier"], r["p_metal"], r["eph_lambda"], r["eph_omega_log_k"], r["eph_tc_k"],
+                        r["eph_tc_80pct_k"], r["nsites"], r["e_above_hull_ev_per_atom"], r["phonons"] or "not run",
+                        r["eph_flags"].replace("eph_", "") or "none"] for r in metals[:40]]))
+        add("")
+
+
 def render_report(summary: dict[str, Any], groups: dict[str, list[Candidate]],
                   headline_rows: Sequence[dict[str, Any]], elsewhere: Sequence[dict[str, Any]]) -> str:
     cfg = summary["config"]
@@ -402,6 +459,8 @@ def render_report(summary: dict[str, Any], groups: dict[str, list[Candidate]],
     add("")
     unknown_table(tier_b, with_reason=True)
 
+    coupling_section(summary, headline_rows, add)
+
     add("## Already predicted elsewhere")
     add("")
     add("These compositions are absent from the Materials Project but present in Alexandria, a database of "
@@ -433,7 +492,7 @@ def render_report(summary: dict[str, Any], groups: dict[str, list[Candidate]],
     add("- `controls.csv`: known-answer controls with the Materials Project value next to the prediction")
     add("- `candidates.jsonl`: every candidate drawn, including rejected ones with the reason")
     add("- `cifs/`: one structure file per unknown candidate")
-    add("- `run.json`: configuration, database versions, funnel counts and validation metrics")
+    add("- `run.json`: configuration, database versions, funnel counts, validation metrics and the coupling model's scores")
     add("")
     add(f"Reproduce with: `{summary.get('command', 'umgen run')}`")
     add("")

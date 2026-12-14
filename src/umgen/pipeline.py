@@ -619,6 +619,11 @@ class Pipeline:
             self.run_phonons(unknown)
             self.timing["phonons"] = time.perf_counter() - t0
 
+        if cfg.coupling_estimates:
+            t0 = time.perf_counter()
+            self.coupling = estimate_coupling(candidates, cfg.cache_dir, self.say)
+            self.timing["coupling"] = time.perf_counter() - t0
+
         validation, calibration = self.validate(candidates)
         self.score(candidates, calibration)
 
@@ -683,6 +688,7 @@ class Pipeline:
                        "rejected_by_reason": dict(sorted(rejected.items()))},
             "validation": validation,
             "coverage_statement": self.coverage_statement(),
+            "coupling": getattr(self, "coupling", None),
             "not_checked": NOT_CHECKED,
             "timing_seconds": {k: round(v, 1) for k, v in self.timing.items()},
         }
@@ -739,3 +745,49 @@ def complete_literature_search(run_dir: Path, cache_dir: Path, limit: int | None
     written = report.write_outputs(run_dir, candidates, summary)
     say(f"rewrote {run_dir}: {written}")
     return {"searched": len(todo), "changed": changed, "written": written}
+
+
+def estimate_coupling(candidates: Iterable[Candidate], cache_dir: Path,
+                      progress: Callable[[str], None] | None = None) -> dict[str, Any]:
+    """Attach the electron-phonon coupling estimate (umgen.eph) to every evaluated candidate.
+
+    Returns what the run summary records: whether the model was there, how many candidates were estimated,
+    and the model's own scores on held-out data. Without a trained model nothing is attached.
+    """
+    from .eph import model as eph_model
+
+    say = progress or (lambda m: log.info(m))
+    if not eph_model.available(cache_dir):
+        say("coupling estimates skipped: no trained model (run `umgen eph data` and `umgen eph train`)")
+        return {"estimated": 0, "model": None,
+                "note": "not estimated: the coupling model was not trained in this cache"}
+    todo = [c for c in candidates if c.status != "rejected" and (c.stability or {}).get("ok")]
+    dyn = [(c.phonons or {}).get("dynamically_stable") if (c.phonons or {}).get("ok") else None for c in todo]
+    for cand, est in zip(todo, eph_model.estimate([c.structure for c in todo], cache_dir, dyn)):
+        cand.eph = est
+    reports = eph_model.describe(cache_dir) or {}
+    surrogate, gate = reports.get("surrogate") or {}, reports.get("gate") or {}
+    metals = sum(1 for c in todo if (c.eph or {}).get("applicable"))
+    say(f"coupling estimated for {len(todo)} candidates; {metals} expected to be metals")
+    return {"estimated": len(todo), "expected_metals": metals, "model": (surrogate.get("model") or {}).get("version"),
+            "data": (surrogate.get("model") or {}).get("data"), "test": surrogate.get("test"),
+            "test_scorings_so_far": surrogate.get("test_scorings_so_far"),
+            "reference_network_same_split": surrogate.get("reference_network_same_split"),
+            "gate_test": gate.get("test"), "gate_label": gate.get("label")}
+
+
+def add_coupling_estimates(run_dir: Path, cache_dir: Path,
+                           progress: Callable[[str], None] | None = None) -> dict[str, Any]:
+    """Estimate the coupling for a finished run and rewrite its output files."""
+    say = progress or (lambda m: log.info(m))
+    run_dir = Path(run_dir)
+    summary = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    with (run_dir / "candidates.jsonl").open(encoding="utf-8") as fh:
+        candidates = [Candidate.from_dict(json.loads(line)) for line in fh if line.strip()]
+    summary["coupling"] = estimate_coupling(candidates, cache_dir, say)
+    if not summary["coupling"]["estimated"]:
+        return summary["coupling"]
+    summary["coupling"]["added_after_run_utc"] = _utcnow()
+    written = report.write_outputs(run_dir, candidates, summary)
+    say(f"rewrote {run_dir}: {written}")
+    return summary["coupling"]

@@ -6,6 +6,9 @@
     umgen report RUN_DIR        rebuild the report files of a finished run
     umgen recheck RUN_DIR       finish the metered literature search for a run's unknown candidates
     umgen web RUN_DIR           export a run for the explorer page in web/
+    umgen eph data|train|apply|moments|lambda|qe
+                                electron-phonon coupling: get Alexandria's DFPT couplings, train the surrogate,
+                                estimate a run's candidates, read a2F or matdyn output, write a QE package
 """
 from __future__ import annotations
 
@@ -83,6 +86,8 @@ def build_parser() -> argparse.ArgumentParser:
                        help="run the dynamic-stability check on this many of the best unknown candidates")
     p_run.add_argument("--no-consistency", action="store_true", help="skip the second relaxation of the shortlist")
     p_run.add_argument("--resume", action="store_true", help="reuse relaxations from an interrupted run in --out")
+    p_run.add_argument("--no-coupling", action="store_true",
+                       help="skip the electron-phonon coupling estimate even when its model is trained")
 
     p_check = sub.add_parser("check", help="run the novelty cascade on formulas")
     p_check.add_argument("formulas", nargs="+")
@@ -99,6 +104,34 @@ def build_parser() -> argparse.ArgumentParser:
     p_web = sub.add_parser("web", help="export a finished run as data.json for the explorer page in web/")
     p_web.add_argument("run_dir", type=Path)
     p_web.add_argument("--out", type=Path, default=Path("web"), help="directory of the page (default: web)")
+
+    p_eph = sub.add_parser("eph", help="electron-phonon coupling: data, surrogate, estimates and DFPT hand-off")
+    eph = p_eph.add_subparsers(dest="eph_command", required=True)
+    e_data = eph.add_parser("data", help="download and reduce Alexandria's PBEsol phonon release (about 5 GB, streamed)")
+    e_data.add_argument("--workers", type=int, default=3, help="files fetched at once (default 3)")
+    e_train = eph.add_parser("train", help="train the coupling surrogate and the metal gate; prints held-out scores")
+    e_train.add_argument("--workers", type=int, default=4)
+    e_train.add_argument("--seed", type=int, default=0)
+    e_apply = eph.add_parser("apply", help="estimate the coupling for a finished run and rewrite its files")
+    e_apply.add_argument("run_dir", type=Path)
+    e_mom = eph.add_parser("moments", help="lambda, omega_log, omega_2 and Tc from an EPW a2f file")
+    e_mom.add_argument("a2f", type=Path)
+    e_mom.add_argument("--column", type=int, default=1, help="phonon-smearing column (1 = the smallest)")
+    e_mom.add_argument("--lowest-mev", type=float, default=1.0, help="leave out frequencies up to this (default 1)")
+    e_mom.add_argument("--mass-amu", type=float, default=None, help="for eta = M <omega^2> lambda")
+    e_lam = eph.add_parser("lambda", help="Tc from matdyn.x's lambda table (la2F)")
+    e_lam.add_argument("lambda_file", type=Path)
+    e_lam.add_argument("--broadening", type=float, default=0.030,
+                       help="headline broadening in Ry (0.030: Alexandria's and the surrogate's; RT-SuperConductor's "
+                            "chain report uses 0.020)")
+    e_qe = eph.add_parser("qe", help="write a Quantum ESPRESSO electron-phonon package for a run's candidate")
+    e_qe.add_argument("run_dir", type=Path)
+    e_qe.add_argument("cid", help="candidate id, or a formula of the run")
+    e_qe.add_argument("--out", type=Path, required=True,
+                      help="where the package directory goes (RT-SuperConductor: data/benchmarks/candidates)")
+    e_qe.add_argument("--relaxed", type=Path, default=None, help="a finished pw.x vc-relax output for this package")
+    e_qe.add_argument("--pp-dir", type=Path, default=None,
+                      help="pseudopotential folder, to record checksums (default: OUT/pp when it exists)")
     return parser
 
 
@@ -152,6 +185,7 @@ def cmd_run(args: argparse.Namespace, cache_dir: Path, argv: Sequence[str]) -> i
         ehull_keep=args.ehull, controls_fraction=args.controls,
         novelty_sources=tuple(s.strip() for s in args.sources.split(",") if s.strip()),
         openalex_max=args.openalex_max, phonons_top=args.phonons_top, consistency_check=not args.no_consistency,
+        coupling_estimates=not args.no_coupling,
         cache_dir=cache_dir, out_dir=args.out or Path("results") / f"seed-{args.seed}",
     )
     if args.arms:
@@ -235,6 +269,90 @@ def cmd_web(args: argparse.Namespace) -> int:
     return 0
 
 
+def _find_candidate(run_dir: Path, key: str):
+    from .types import Candidate
+
+    with (run_dir / "candidates.jsonl").open(encoding="utf-8") as fh:
+        found = [Candidate.from_dict(json.loads(line)) for line in fh
+                 if line.strip() and (f'"cid": "{key}"' in line or f'"formula": "{key}"' in line)]
+    found = [c for c in found if c.cid == key or c.formula == key]
+    found = [c for c in found if c.status != "rejected"] or found
+    if not found:
+        raise ValueError(f"no candidate {key!r} in {run_dir}")
+    return sorted(found, key=lambda c: ((c.stability or {}).get("e_above_hull", 9.9), c.cid))[0]
+
+
+def cmd_eph(args: argparse.Namespace, cache_dir: Path) -> int:
+    from .eph import physics
+
+    sub = args.eph_command
+    if sub == "data":
+        from .eph import alexandria
+
+        meta = alexandria.download(cache_dir, workers=args.workers, progress=lambda m: print(m, file=sys.stderr))
+        print(f"{meta['files_reduced']} of {meta['files_expected']} files reduced in {alexandria.data_dir(cache_dir)}")
+        return 0 if meta["files_reduced"] == meta["files_expected"] else 1
+    if sub == "train":
+        from .eph import model
+
+        say = lambda m: print(m, file=sys.stderr)  # noqa: E731
+        gate = model.train_gate(cache_dir, args.workers, args.seed, say)
+        report = model.train_surrogate(cache_dir, args.workers, args.seed, say)
+        print(json.dumps({"surrogate_test": report["test"], "surrogate_validation": report["validation"],
+                          "reference_network_same_split": report["reference_network_same_split"],
+                          "test_scorings_so_far": report["test_scorings_so_far"], "gate_test": gate.get("test")},
+                         indent=1))
+        return 0
+    if sub == "apply":
+        from .pipeline import add_coupling_estimates
+
+        result = add_coupling_estimates(args.run_dir, cache_dir, lambda m: print(m, file=sys.stderr))
+        print(f"estimated {result.get('estimated', 0)}; expected metals {result.get('expected_metals', 0)}")
+        return 0 if result.get("estimated") else 1
+    if sub == "moments":
+        m = physics.a2f_moments(*physics.read_epw_a2f(args.a2f, args.column), lowest_mev=args.lowest_mev,
+                                mass_amu=args.mass_amu)
+        m.update(physics.tc_table(m["lambda"], m["omega_log_k"], m["omega_2_k"]))
+        print(json.dumps({k: round(v, 5) if isinstance(v, float) else v for k, v in m.items()}, indent=1))
+        return 0
+    if sub == "lambda":
+        table = physics.read_qe_lambda_table(args.lambda_file.read_text(encoding="utf-8", errors="replace"))
+        row = physics.headline_row(table, args.broadening)
+        if row is None:
+            print(f"{args.lambda_file}: no 'Broadening ... lambda ... omega_ln' rows", file=sys.stderr)
+            return 2
+        row.update(physics.tc_table(row["lambda"], row["omega_log_k"]))
+        row["note"] = ("matdyn's table has no omega_2, so the Allen-Dynes value carries f1 only: a lower bound "
+                       "of the full equation; use `umgen eph moments` on the a2F file for the full value")
+        print(json.dumps({"headline": row, "all_broadenings": table}, indent=1))
+        return 0
+    if sub == "qe":
+        from .eph import qe
+
+        cand = _find_candidate(args.run_dir, args.cid)
+        name = qe.package_name(cand.formula, cand.cid)
+        ph = cand.phonons or {}
+        failure = None
+        if ph.get("ok") and ph.get("dynamically_stable") is False:
+            failure = (f"umgen's machine-learned phonon check found imaginary modes (lowest "
+                       f"{ph.get('min_frequency_thz')} THz) in the relaxed structure of {cand.formula} ({cand.cid}).")
+        eph_est = cand.eph or {}
+        if eph_est and not eph_est.get("applicable"):
+            failure = ((failure + "\n") if failure else "") + (
+                f"The metal gate gives p(metal) = {eph_est.get('p_metal')}: an insulator is expected, and an "
+                "insulator has no electron-phonon superconductivity unless doped.")
+        provenance = {"formula": cand.formula, "umgen_candidate": cand.cid, "umgen_run": str(args.run_dir),
+                      "parent": cand.template_id, "e_above_hull_ev_per_atom": (cand.stability or {}).get("e_above_hull"),
+                      "novelty_verdict": (cand.novelty or {}).get("verdict"), "coupling_estimate": eph_est or None,
+                      "status": "proposed hypothetical compound, unverified"}
+        pp_dir = args.pp_dir or ((args.out / "pp") if (args.out / "pp").is_dir() else None)   # chain.conf copies ../pp
+        path = qe.write_package(args.out, name, cand.structure, provenance, relax_out=args.relaxed,
+                                pp_dir=pp_dir, precheck_failure=failure)
+        print(f"wrote {path}" + ("; PRECHECK_FAILED.txt written (see inside)" if failure else ""))
+        return 0
+    return 2
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     args = build_parser().parse_args(argv)
@@ -257,6 +375,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if args.command == "web":
             return cmd_web(args)
+        if args.command == "eph":
+            return cmd_eph(args, cache_dir)
     except KeyboardInterrupt:
         print("interrupted", file=sys.stderr)
         return 130

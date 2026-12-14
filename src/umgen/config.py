@@ -69,6 +69,7 @@ class RunConfig:
     composition_tolerance: float = 0.02          # max atomic-fraction difference to call two compositions the same compound
     consistency_check: bool = True               # second relaxation from a different rattle seed for the shortlist
     phonons_top: int = 0                         # run the dynamic-stability check on this many of the best unknown candidates
+    coupling_estimates: bool = True              # estimate electron-phonon coupling (umgen.eph) when its model is trained
 
     cache_dir: Path = field(default_factory=default_cache_dir)
     out_dir: Path = Path("results/run")

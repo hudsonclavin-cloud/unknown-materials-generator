@@ -163,6 +163,57 @@ The composition was not found, but a close relative was. These are the most like
 
 Showing 50 of 84; the full list is in `unknown_candidates.csv`.
 
+## Estimated electron-phonon coupling (unknown candidates expected to be metals)
+
+A surrogate of density-functional perturbation theory: what a DFPT electron-phonon calculation (Alexandria's PBEsol release) would probably give, not a calculation and not a measurement. Tc is the full Allen-Dynes equation at mu* = 0.10; the range is an 80 % interval calibrated on held-out calculations. It applies only to metals: insulators have no phonon-mediated superconductivity unless doped, so they are left out of this table.
+
+On 3303 held-out calculations (whole element systems unseen in training): Tc mean absolute error 2.44 K (always guessing the training median: 5.38 K), rank correlation 0.88, AUC for Tc of 10 K or more 0.95, interval coverage 0.83. RT-SuperConductor's GPU network on the same split: 2.10 K, 0.90, 0.95. The metal gate classifies the Materials Project's GGA metal flag with AUC 0.95 on held-out element systems; GGA itself calls some magnetic or strongly correlated salts metals that are insulators in reality. Both scores are on small calculated cells; these candidates are larger and new, so expect worse. Magnetism is not modelled: the magnetic_elements caveat marks compounds where it may suppress superconductivity.
+
+42 of 310 unknown candidates are expected to be metals.
+
+| formula | tier | p(metal) | lambda | omega_log K | Tc K (mu* 0.10) | 80 % range K | sites | E above hull | phonons | caveats |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Be13Ni | A | 0.998 | 0.418 | 442.4 | 4.34 | 1.86-8.98 | 14 | 0.0517 | not run | magnetic_elements:Ni;dynamic_stability_unchecked |
+| La5Co2Si3 | A | 0.997 | 0.509 | 138.5 | 2.7 | 0.98-5.91 | 20 | 0.0837 | not run | magnetic_elements:Co;dynamic_stability_unchecked |
+| Nd7Al7Os6 | A | 0.999 | 0.543 | 133.6 | 2.01 | 0.61-4.63 | 40 | 0.0851 | not run | magnetic_elements:Nd;dynamic_stability_unchecked |
+| Li3Ta2Ti6PbS18 | A | 0.604 | 0.408 | 175.9 | 1.96 | 0.58-4.53 | 30 | 0.0844 | not run | parts_disagree_with_direct_tc;dynamic_stability_unchecked |
+| Eu3DyO6 | B | 0.629 | 0.377 | 249.7 | 1.41 | 0.29-3.5 | 40 | -0.0389 | not run | elements_rare_in_training:Eu;magnetic_elements:Dy,Eu;dynamic_stability_unchecked |
+| LiGe5Rh3 | A | 0.983 | 0.367 | 166.2 | 1.35 | 0.26-3.4 | 36 | 0.0768 | not run | parts_disagree_with_direct_tc;dynamic_stability_unchecked |
+| Cr20SeS23 | B | 0.973 | 0.386 | 240.7 | 1.33 | 0.25-3.35 | 44 | 0.0397 | not run | magnetic_elements:Cr;dynamic_stability_unchecked |
+| Dy2(FeSi3)3 | A | 0.994 | 0.352 | 259.0 | 1.2 | 0.18-3.12 | 28 | 0.0361 | not run | magnetic_elements:Dy,Fe;parts_disagree_with_direct_tc;dynamic_stability_unchecked |
+| NdMn2S4O | A | 0.559 | 0.393 | 185.3 | 1.15 | 0.15-3.01 | 32 | 0.0318 | not run | magnetic_elements:Mn,Nd;members_disagree;dynamic_stability_unchecked |
+| LiErBr3 | A | 0.761 | 0.356 | 117.8 | 1.1 | 0.12-2.93 | 30 | -0.4473 | no imaginary modes (min -0.00 THz) | magnetic_elements:Er;parts_disagree_with_direct_tc |
+| Ba3Fe3S7 | B | 0.89 | 0.372 | 164.3 | 1.1 | 0.13-2.93 | 26 | 0.0935 | not run | magnetic_elements:Fe;members_disagree;parts_disagree_with_direct_tc;dynamic_stability_unchecked |
+| Cs2Cu2SnIrF12 | A | 0.613 | 0.354 | 176.6 | 1.01 | 0.07-2.75 | 36 | 0.0643 | not run | members_disagree;parts_disagree_with_direct_tc;dynamic_stability_unchecked |
+| Sr7Mn2Ga2O13 | B | 0.563 | 0.289 | 249.4 | 0.99 | 0.06-2.72 | 48 | 0.0552 | not run | magnetic_elements:Mn;dynamic_stability_unchecked |
+| Tl4InSb5 | A | 0.87 | 0.496 | 104.4 | 0.97 | 0.05-2.67 | 20 | 0.0196 | not run | members_disagree;dynamic_stability_unchecked |
+| Sr8ZrRu7O24 | B | 0.948 | 0.298 | 333.2 | 0.85 | 0.0-2.46 | 40 | 0.0087 | not run | dynamic_stability_unchecked |
+| Dy2VSe4 | A | 0.726 | 0.364 | 145.1 | 0.79 | 0.0-2.34 | 7 | 0.0932 | not run | magnetic_elements:Dy;dynamic_stability_unchecked |
+| K4La6OsBr14 | A | 0.57 | 0.285 | 132.3 | 0.78 | 0.0-2.32 | 50 | -0.0282 | not run | dynamic_stability_unchecked |
+| MnFeCu6SnS8 | B | 0.813 | 0.334 | 157.8 | 0.77 | 0.0-2.31 | 17 | 0.0175 | not run | magnetic_elements:Fe,Mn;dynamic_stability_unchecked |
+| LiV5Se8 | A | 0.943 | 0.357 | 163.8 | 0.72 | 0.0-2.21 | 14 | 0.0537 | not run | dynamic_stability_unchecked |
+| LiNd2HoTi4O12 | B | 0.739 | 0.315 | 323.2 | 0.71 | 0.0-2.2 | 20 | 0.0284 | not run | magnetic_elements:Ho,Nd;members_disagree;dynamic_stability_unchecked |
+| Tb8Cu24Sb | A | 0.996 | 0.371 | 130.5 | 0.66 | 0.0-2.11 | 33 | 0.0898 | not run | magnetic_elements:Tb;dynamic_stability_unchecked |
+| BaDyMn2Fe2O7 | B | 0.589 | 0.295 | 275.7 | 0.66 | 0.0-2.11 | 26 | 0.0431 | not run | magnetic_elements:Dy,Fe,Mn;dynamic_stability_unchecked |
+| Ba7Pr4Sn(IrO6)4 | A | 0.927 | 0.351 | 239.2 | 0.64 | 0.0-2.07 | 40 | 0.0693 | not run | magnetic_elements:Pr;members_disagree;dynamic_stability_unchecked |
+| Ca2Ga2Pt3 | A | 0.994 | 0.349 | 123.9 | 0.63 | 0.0-2.05 | 14 | 0.0904 | not run | dynamic_stability_unchecked |
+| La4Ir2O11 | B | 0.856 | 0.3 | 309.3 | 0.61 | 0.0-2.01 | 34 | 0.0601 | not run | dynamic_stability_unchecked |
+| Ba3CoRe2O9 | B | 0.539 | 0.332 | 301.5 | 0.61 | 0.0-2.02 | 30 | 0.0733 | not run | magnetic_elements:Co;dynamic_stability_unchecked |
+| Eu5NiSb3O16 | A | 0.924 | 0.297 | 302.3 | 0.58 | 0.0-1.96 | 25 | 0.0559 | not run | elements_rare_in_training:Eu;magnetic_elements:Eu,Ni;dynamic_stability_unchecked |
+| Cd6Ge2Pd7 | A | 0.959 | 0.331 | 110.9 | 0.57 | 0.0-1.94 | 30 | 0.0884 | not run | dynamic_stability_unchecked |
+| La6Zn4Au13 | A | 0.981 | 0.359 | 100.2 | 0.56 | 0.0-1.91 | 23 | -0.0267 | not run | dynamic_stability_unchecked |
+| Er4Ga2Pt7 | A | 0.994 | 0.34 | 124.7 | 0.55 | 0.0-1.9 | 26 | 0.0456 | not run | magnetic_elements:Er;dynamic_stability_unchecked |
+| Ho2VS3O2 | A | 0.546 | 0.324 | 207.6 | 0.54 | 0.0-1.88 | 32 | -0.0253 | not run | magnetic_elements:Ho;dynamic_stability_unchecked |
+| Ni3Bi14 | A | 0.999 | 0.328 | 114.8 | 0.52 | 0.0-1.85 | 34 | 0.0999 | not run | magnetic_elements:Ni;dynamic_stability_unchecked |
+| BaLa2Ti2IrO10 | B | 0.821 | 0.302 | 298.2 | 0.51 | 0.0-1.82 | 32 | 0.0723 | not run | members_disagree;dynamic_stability_unchecked |
+| Tm(NiTe)3 | A | 0.818 | 0.317 | 144.1 | 0.5 | 0.0-1.81 | 28 | 0.0971 | not run | magnetic_elements:Ni,Tm;dynamic_stability_unchecked |
+| Li7La4Ta8TlO28 | A | 0.595 | 0.315 | 281.0 | 0.46 | 0.0-1.73 | 48 | 0.0713 | not run | dynamic_stability_unchecked |
+| Eu2AgPtO6 | A | 0.841 | 0.332 | 275.5 | 0.44 | 0.0-1.69 | 10 | 0.0606 | not run | elements_rare_in_training:Eu;magnetic_elements:Eu;dynamic_stability_unchecked |
+| Ba5HfRh4O15 | A | 0.917 | 0.294 | 288.6 | 0.42 | 0.0-1.65 | 50 | -0.0186 | not run | dynamic_stability_unchecked |
+| Ce6Tl5Pd12 | A | 0.993 | 0.263 | 102.0 | 0.39 | 0.0-1.59 | 46 | 0.0658 | not run | magnetic_elements:Ce;dynamic_stability_unchecked |
+| CuNiSbS2O | A | 0.812 | 0.278 | 158.9 | 0.38 | 0.0-1.57 | 24 | -0.1577 | no imaginary modes (min -0.00 THz) | magnetic_elements:Ni |
+| Sr12Al2Ru5WO28 | A | 0.619 | 0.28 | 298.1 | 0.26 | 0.0-1.35 | 48 | 0.0276 | not run | dynamic_stability_unchecked |
+
 ## Already predicted elsewhere
 
 These compositions are absent from the Materials Project but present in Alexandria, a database of DFT calculations of mostly hypothetical compounds. They are not new predictions. Alexandria's own DFT hull distance is shown next to this run's estimate; this is the comparison the calibration uses.
@@ -238,6 +289,6 @@ Literature searches completed after the run with `umgen recheck` for 120 further
 - `controls.csv`: known-answer controls with the Materials Project value next to the prediction
 - `candidates.jsonl`: every candidate drawn, including rejected ones with the reason
 - `cifs/`: one structure file per unknown candidate
-- `run.json`: configuration, database versions, funnel counts and validation metrics
+- `run.json`: configuration, database versions, funnel counts, validation metrics and the coupling model's scores
 
 Reproduce with: `umgen run --n 1000 --seed 1 --out results/seed-1 --workers 4 --phonons-top 6`

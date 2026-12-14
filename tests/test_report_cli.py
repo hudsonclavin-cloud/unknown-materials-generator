@@ -167,3 +167,80 @@ def test_web_export_is_strict_json_with_structures(tmp_path):
     assert entry["tier"] == "A" and entry["pid"] == "mp-22862"
     assert len(entry["el"]) == good.nsites and len(entry["x"]) == 3 * good.nsites and len(entry["lat"]) == 9
     json.dumps(data, allow_nan=False)                         # NaN would break the page's JSON.parse
+
+
+def _with_coupling(c: Candidate, p_metal: float, tc: float) -> Candidate:
+    c.eph = {"model": "m", "p_metal": p_metal, "applicable": p_metal >= 0.5, "lambda": 0.9, "omega_log_k": 210.0,
+             "omega_2_k": 300.0, "tc_k": tc, "tc_interval_k": [tc / 2, tc * 2], "tc_from_parts_mu010_k": tc,
+             "tc_from_parts_mu013_k": tc * 0.8, "spread_ln1p_tc": 0.1, "flags": [] if p_metal >= 0.5 else
+             ["eph_insulator_expected"]}
+    return c
+
+
+def test_coupling_columns_and_section(tmp_path):
+    metal = _with_coupling(_candidate("a", "Na", "Cl", 0.01), 0.8, 7.5)
+    insulator = _with_coupling(_candidate("b", "K", "Br", 0.02), 0.1, 30.0)
+    plain = _candidate("c", "Rb", "I", 0.03)
+    summary = _summary(tmp_path, unknown=3)
+    summary["coupling"] = {"estimated": 2, "expected_metals": 1, "model": "m",
+                           "test": {"rows": 10, "tc_mae_k": 2.5, "tc_spearman": 0.85},
+                           "reference_network_same_split": {"tc_mae_k": 2.095}, "gate_test": {"auc": 0.94}}
+    report.write_outputs(tmp_path, [metal, insulator, plain], summary)
+    rows = {r["formula"]: r for r in csv.DictReader((tmp_path / "unknown_candidates.csv").open())}
+    assert rows["NaCl"]["eph_tc_k"] == "7.5" and rows["NaCl"]["eph_tc_80pct_k"] == "3.75-15.0"
+    assert rows["KBr"]["p_metal"] == "0.1" and rows["KBr"]["eph_tc_k"] == ""   # an insulator gets no Tc
+    assert rows["KBr"]["eph_flags"] == "eph_insulator_expected"
+    assert rows["RbI"]["p_metal"] == ""
+    text = (tmp_path / "REPORT.md").read_text()
+    assert "Estimated electron-phonon coupling" in text and "1 of 3 unknown candidates are expected to be metals" in text
+    assert "| NaCl |" in text.replace("  ", " ") or "NaCl" in text.split("Estimated electron-phonon coupling")[1]
+
+
+def test_report_says_when_coupling_was_not_estimated(tmp_path):
+    summary = _summary(tmp_path, unknown=1)
+    summary["coupling"] = {"estimated": 0, "note": "not estimated: the coupling model was not trained in this cache"}
+    report.write_outputs(tmp_path, [_candidate("a", "Na", "Cl", 0.01)], summary)
+    assert "not estimated: the coupling model was not trained" in (tmp_path / "REPORT.md").read_text()
+
+
+def test_web_export_carries_coupling(tmp_path):
+    from umgen import web
+
+    metal = _with_coupling(_candidate("a", "Na", "Cl", 0.01), 0.8, 7.5)
+    summary = {"config": RunConfig(out_dir=tmp_path).to_dict(), "funnel": {"totals": {}}, "validation": {},
+               "databases": {"materials_project": {}},
+               "coupling": {"estimated": 1, "expected_metals": 1, "test": {"rows": 10, "tc_mae_k": 2.5},
+                            "reference_network_same_split": {"tc_mae_k": 2.095}, "gate_test": {"auc": 0.94},
+                            "data": {"citation": "Gao et al."}}}
+    data = web.build_data(summary, [metal, _candidate("b", "K", "Br", 0.0)])
+    eph = {c["id"]: c["eph"] for c in data["cands"]}
+    assert eph["a"]["ap"] and eph["a"]["tc"] == 7.5 and eph["a"]["lo"] == 3.75 and eph["b"] is None
+    assert data["coupling"]["metals"] == 1 and data["coupling"]["ref"]["tc_mae_k"] == 2.095
+    assert web.build_data({"config": {}}, [])["coupling"] is None
+    json.dumps(data, allow_nan=False)
+
+
+def test_cli_parses_eph_commands(tmp_path):
+    p = cli.build_parser()
+    a = p.parse_args(["eph", "qe", "results/seed-1", "000001", "--out", str(tmp_path)])
+    assert a.command == "eph" and a.eph_command == "qe" and a.cid == "000001" and a.relaxed is None
+    assert p.parse_args(["eph", "lambda", "lambda.out"]).broadening == 0.030
+    assert p.parse_args(["eph", "moments", "x.a2f", "--column", "6"]).column == 6
+    assert p.parse_args(["run", "--no-coupling"]).no_coupling
+
+
+def test_cli_eph_lambda_and_moments(tmp_path, capsys):
+    import math
+
+    lam = tmp_path / "lambda"
+    lam.write_text(" Broadening   0.0200 lambda       2.6031 dos(Ef) 23.5174 omega_ln [K]     80.6585\n"
+                   " Broadening   0.0300 lambda       2.2650 dos(Ef) 22.1001 omega_ln [K]     82.8000\n")
+    assert cli.main(["eph", "lambda", str(lam)]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["headline"]["lambda"] == 2.265 and out["headline"]["tc_modified_mcmillan_mu010"] > 0
+    a2f = tmp_path / "x.a2f"
+    a2f.write_text("\n".join(f"{x:.4f} {0.4 * math.exp(-((x - 15) / 3) ** 2):.6f}" for x in
+                             [0.5 + 0.1 * i for i in range(400)]) + "\n")
+    assert cli.main(["eph", "moments", str(a2f)]) == 0
+    m = json.loads(capsys.readouterr().out)
+    assert 0 < m["lambda"] < 2 and m["omega_log_k"] > 0 and "tc_allen_dynes_mu010" in m

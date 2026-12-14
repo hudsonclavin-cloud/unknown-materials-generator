@@ -24,8 +24,10 @@ chgnet = ["chgnet==0.4.2"]
 denovo = ["pyxtal>=1.1.5"]
 screen = ["smact>=4.0"]
 phonons = ["phonopy>=2.30"]
+eph = ["scikit-learn>=1.5", "scipy>=1.11"]
 dev = ["pytest>=8"]
-all = ["mattersim==1.2.5", "pyxtal>=1.1.5", "smact>=4.0", "phonopy>=2.30", "pytest>=8"]
+all = ["mattersim==1.2.5", "pyxtal>=1.1.5", "smact>=4.0", "phonopy>=2.30", "scikit-learn>=1.5", "scipy>=1.11",
+       "pytest>=8"]
 
 [project.scripts]
 umgen = "umgen.cli:main"

@@ -46,6 +46,8 @@ class Candidate:
     novelty: {"verdict": one of VERDICTS, "in_mp": bool, "sources": {name: {"status": "hit"|"miss"|"error"|"skipped",
         "count": int, "detail": str, "ids": [str]}}, "analogs": [..], "flags": [str], "checked_at": iso time}
     phonons: {"ok": bool, "dynamically_stable": bool|None, "min_frequency_thz": float, ...}
+    eph: estimated electron-phonon coupling (umgen.eph): {"p_metal", "lambda", "omega_log_k", "tc_k", ...},
+        None where not estimated. A surrogate of a DFPT calculation, not a calculation.
     confidence: {"score": float 0-100, "p_stable": float|None, "components": {...}, "per_site": [float]}
     flags: human-readable caveats accumulated by all stages.
     status: "generated" | "rejected" | "relaxed" | "evaluated" | "checked".
@@ -68,6 +70,7 @@ class Candidate:
     stability: dict[str, Any] | None = None
     novelty: dict[str, Any] | None = None
     phonons: dict[str, Any] | None = None
+    eph: dict[str, Any] | None = None
     confidence: dict[str, Any] | None = None
     flags: list[str] = field(default_factory=list)
     status: str = "generated"
@@ -122,6 +125,7 @@ class Candidate:
             "stability": self.stability,
             "novelty": self.novelty,
             "phonons": self.phonons,
+            "eph": self.eph,
             "confidence": self.confidence,
             "flags": list(self.flags),
             "status": self.status,
@@ -148,6 +152,7 @@ class Candidate:
             stability=d.get("stability"),
             novelty=d.get("novelty"),
             phonons=d.get("phonons"),
+            eph=d.get("eph"),
             confidence=d.get("confidence"),
             flags=list(d.get("flags") or []),
             status=d.get("status", "generated"),
