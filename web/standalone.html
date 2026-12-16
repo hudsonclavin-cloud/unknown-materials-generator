@@ -118,6 +118,45 @@ th{font-weight:600;color:var(--muted)}
 ul.plain{padding-left:18px}ul.plain li{margin-bottom:6px}
 footer{border-top:1px solid var(--rule)}
 code{font-size:14px;overflow-wrap:anywhere;background:var(--chip);padding:2px 5px;border-radius:4px}
+/* the lab: set-up, new run, live progress (only when umgen serve is running) */
+.lab{background:var(--panel);border-bottom:1px solid var(--rule)}
+.labhead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:16px}
+.labgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:960px){.labgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:clamp(14px,2vw,20px);display:grid;gap:12px;align-content:start}
+.card h3{margin:0}
+ul.checks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+ul.checks li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;align-items:start}
+.dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:var(--muted);margin-top:1px}
+.dot.ok{background:var(--good)}.dot.todo{background:var(--accent)}.dot.opt{background:var(--tierb)}
+.checks b{font-weight:600}
+.checks .act{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:8px 14px;min-height:44px;font-weight:500}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.inl{display:flex;gap:8px}
+.inl input{flex:1}
+input[type=number],input[type=password]{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg)}
+details.opts summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:32px}
+details.opts[open]{display:grid;gap:10px}
+ol.steps li.wait .dot{background:none;border:2px solid var(--rule)}
+.srcs{display:flex;flex-wrap:wrap;gap:6px 16px}
+.go{margin-left:0}
+.job{margin-top:18px}
+.jobhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.state{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--chip)}
+.state.running{background:var(--blue);color:#fff}.state.done{background:var(--good);color:#fff}.state.failed{background:var(--accent);color:#fff}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol.steps li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 10px;font-size:15px;align-items:start}
+ol.steps li .dot{width:18px;height:18px;font-size:11px;margin-top:3px}
+ol.steps li.wait{color:var(--muted)}ol.steps li.skip{color:var(--muted);text-decoration:line-through}
+ol.steps .pb{grid-column:2;height:8px;background:var(--chip);border-radius:4px;overflow:hidden}
+ol.steps .pb i{display:block;height:100%;background:var(--blue);transition:width .4s}
+ol.steps .sub{grid-column:2;font-size:13px;color:var(--muted)}
+pre.log{margin:0;max-height:260px;overflow:auto;background:light-dark(#f6f7fa,#0a0d13);border-radius:8px;padding:10px;font-size:12.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.warn{color:var(--accent);font-weight:500}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -129,8 +168,63 @@ code{font-size:14px;overflow-wrap:anywhere;background:var(--chip);padding:2px 5p
   <p class="lead" id="finding">Loading the run…</p>
   <div class="figs" id="figs"></div>
   <p class="note">Every compound here is a proposed hypothetical compound, unverified. Stability comes from a machine-learned potential, not from DFT or experiment, and &ldquo;unknown&rdquo; means not found in the sources listed at the bottom of the page.</p>
+  <p class="note" id="modenote"></p>
  </div>
 </header>
+
+<section class="band lab" id="lab" hidden aria-labelledby="labtitle">
+ <div class="wrap">
+  <div class="labhead"><h2 id="labtitle">Make a new run</h2><span class="note" id="labnote"></span></div>
+  <div class="labgrid">
+   <div class="card">
+    <h3>Set-up</h3>
+    <ul class="checks" id="checks"></ul>
+   </div>
+   <form class="card" id="runform" autocomplete="off">
+    <h3>New run</h3>
+    <div class="seg" id="f-parents" role="group" aria-label="Which known crystals to start from">
+     <button type="button" data-v="all" aria-pressed="true">All parents</button>
+     <button type="button" data-v="metal" aria-pressed="false">Metallic parents</button>
+     <button type="button" data-v="intermetallic" aria-pressed="false">Intermetallic parents</button>
+    </div>
+    <p class="note" id="f-pnote" style="margin:0"></p>
+    <label class="f" for="f-n"><span>Random draws: <b id="f-nv">400</b> <span id="f-time"></span></span>
+     <input type="range" id="f-n" min="10" max="2000" step="10" value="400"></label>
+    <div class="row2">
+     <label class="f" for="f-seed">Seed (same seed, same run)
+      <span class="inl"><input type="number" id="f-seed" min="0" max="2147483647" step="1"><button type="button" class="btn" id="f-dice">New</button></span></label>
+     <label class="f" for="f-ph">Phonon checks on the best
+      <input type="number" id="f-ph" min="0" max="50" step="1" value="8"></label>
+    </div>
+    <label class="chk" for="f-mag"><input type="checkbox" id="f-mag"><span>Leave out magnetic elements (Cr, Mn, Fe, Co, Ni and the magnetic lanthanides): the superconductivity estimate does not model magnetism</span></label>
+    <details class="opts"><summary>More settings</summary>
+     <div class="row2">
+      <label class="f" for="f-workers">Worker processes (CPU cores)<input type="number" id="f-workers" min="1" step="1"></label>
+      <label class="f" for="f-ehull">Keep within this many eV/atom of the hull<input type="number" id="f-ehull" min="0" max="0.5" step="0.01"></label>
+      <label class="f" for="f-lit">Literature searches (OpenAlex)<input type="number" id="f-lit" min="0" max="1000" step="1"></label>
+      <label class="f" for="f-rounds">Rounds (later rounds start from survivors)<input type="number" id="f-rounds" min="1" max="5" step="1"></label>
+      <label class="f" for="f-sites">Most atoms per cell<input type="number" id="f-sites" min="2" max="50" step="1"></label>
+     </div>
+     <div class="f"><span>Databases to search</span><div class="srcs" id="f-srcs"></div></div>
+     <label class="chk" for="f-sc"><input type="checkbox" id="f-sc" checked><span>Estimate superconductivity (when its model is set up)</span></label>
+    </details>
+    <div class="acts"><button class="btn primary" id="f-go" type="submit">Start the run</button><span class="note" id="f-why"></span></div>
+   </form>
+  </div>
+  <div class="card job" id="jobcard" hidden>
+   <div class="jobhead"><h3 id="jobtitle"></h3><span class="state" id="jobstate"></span><span class="note" id="jobtime"></span>
+    <span style="margin-left:auto" class="acts"><button class="btn" id="jobstop" type="button">Stop</button><button class="btn primary" id="jobopen" type="button" hidden>Show the results</button></span></div>
+   <p class="note" id="jobmsg" style="margin:0"></p>
+   <ol class="steps" id="jobsteps"></ol>
+   <details class="opts"><summary>What it is printing</summary><pre class="log" id="joblog"></pre></details>
+  </div>
+  <div class="card job" id="runcard" hidden>
+   <h3 id="runcardtitle">The run shown below</h3>
+   <div class="acts" id="runacts"></div>
+   <p class="note" id="runactsnote" style="margin:0"></p>
+  </div>
+ </div>
+</section>
 
 <main>
  <section class="band">
@@ -361,7 +455,8 @@ function renderInfo(c) {
    ${(c.lit || []).length ? `<p class="note" style="margin-top:8px">Literature matches: ${c.lit.map(esc).join("; ")}</p>` : ""}</div>
   ${sc}
   ${flags || ph || c.cons != null ? `<div class="sect"><h3>Caveats for this one</h3><ul class="flags">${flags}${ph ? `<li>${esc(ph)}</li>` : ""}${c.cons != null ? `<li>A second relaxation from a larger shake moved the energy by ${fx(c.cons, 4)} eV/atom.</li>` : ""}</ul></div>` : ""}
-  <div class="sect"><button class="copy" id="cif">Copy structure as CIF</button> <span class="note" id="cifmsg"></span></div>`;
+  <div class="sect acts"><button class="copy" id="cif">Copy structure as CIF</button>${SERVER && RUNS[RUN] && RUNS[RUN].key !== "run" ? `${!c.ph && c.v !== "above" ? `<button class="btn" id="c-ph">Check its vibrations (phonons)</button>` : ""}<button class="btn" id="c-qe">Write the DFPT input (zip)</button>` : ""} <span class="note" id="cifmsg"></span></div>`;
+ if (SERVER) candidateButtons(c);
  $("cif").addEventListener("click", () => {
   const txt = toCif(c);
   navigator.clipboard.writeText(txt).then(() => { $("cifmsg").textContent = "Copied. Paste into VESTA or any CIF viewer."; }, () => { $("cifmsg").textContent = "Copying was blocked by the browser."; });
@@ -552,6 +647,228 @@ window.addEventListener("hashchange", () => {
 });
 $("run").addEventListener("change", e => { S.filter = ""; showRun(+e.target.value); });   // each run opens on its own default view
 
+/* ------------------------------------------------------------ server mode: the page runs umgen (umgen serve) */
+const TOKEN = (document.querySelector('meta[name="umgen-token"]') || {}).content || "";
+const SERVER = !!TOKEN;
+let SV = null, JOB = null, JOBID = null, jobSeq = 0, polling = false, LOGS = [], keyTest = null, F = null;
+const STAGE = {setup: "Load the Materials Project data", generate: "Draw random candidates", relax: "Relax each one with MatterSim",
+ consistency: "Relax the best ones a second time", alexandria: "Look them up in Alexandria", novelty: "Search the databases",
+ literature: "Search the literature (OpenAlex)", coupling: "Estimate superconductivity", phonons: "Check their vibrations (phonons)",
+ report: "Write the report and files", index_summary: "Download the list of known materials", index_thermo: "Download their reference energies",
+ structures: "Download parent crystal structures", pairdist: "Build bond-length statistics", eph_data: "Download Alexandria's phonon calculations (93 files)",
+ gate: "Train the metal-or-insulator model", descriptors: "Describe the training crystals", fit: "Train the superconductivity model"};
+const PLAN = {run: ["setup", "generate", "relax", "consistency", "alexandria", "novelty", "literature", "coupling", "phonons", "report"],
+ index: ["index_summary", "index_thermo", "structures", "pairdist"], eph_setup: ["eph_data", "gate", "descriptors", "fit"],
+ recheck: ["literature", "report"], phonons: ["phonons", "coupling", "report"], eph_apply: ["coupling", "report"], qe: []};
+const PNOTE = {all: "Every experimentally known crystal near the hull can be a parent: mostly salts and oxides, few metals.",
+ metal: "Only parents the Materials Project calls metallic: more metals, so more superconductivity candidates.",
+ intermetallic: "Metallic parents with no O, N, H, S, Se, Te or halogens; only element swaps."};
+const busy = () => !!(JOB && ["starting", "running"].includes(JOB.state));
+const mins = s => s < 90 ? `${Math.max(1, Math.round(s))} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
+
+async function api(path, body) {
+ const headers = { "X-Umgen-Token": TOKEN };
+ const opt = body === undefined ? { headers } : { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) };
+ const res = await fetch(path, opt);
+ let data = null; try { data = await res.json(); } catch (e) {}
+ if (!res.ok) throw new Error((data && data.error) || `HTTP ${res.status}`);
+ return data;
+}
+async function refreshState() { SV = await api("/api/state"); renderChecks(); renderForm(); renderRunCard(); return SV; }
+
+/* ---- set-up checklist */
+function renderChecks() {
+ const st = SV.setup, k = SV.keys.mp_api_key, li = [];
+ const row = (cls, mark, title, text, act = "") => `<li><span class="dot ${cls}" aria-hidden="true">${mark}</span><div><b>${title}</b><br><span class="note">${text}</span></div>${act ? `<div class="act">${act}</div>` : ""}</li>`;
+ const keyOk = k !== "none" || (keyTest && keyTest.ok);
+ const keyText = k === "saved" ? "Saved on this computer." : k === "environment" ? "Set for this computer by its settings." : keyTest && keyTest.ok ? "Provided by this computer's network." : "Needed to download crystal data. It is free: sign in at the Materials Project, open your dashboard and copy the API key.";
+ li.push(row(keyOk ? "ok" : "todo", keyOk ? "✓" : "1", "Materials Project key", esc(keyText) + (keyTest && !keyTest.ok ? ` <span class="warn">${esc(keyTest.message)}.</span>` : "") + (keyTest && keyTest.ok && k !== "none" ? " Checked: it works." : ""),
+  `<span class="inl" style="flex:1 1 260px"><input type="password" id="k-mp" placeholder="${k === "saved" ? "paste a new key to replace it" : "paste your key"}" aria-label="Materials Project API key"><button class="btn" type="button" id="k-save">Save</button></span><button class="btn" type="button" id="k-test">Check</button><a href="https://next-gen.materialsproject.org/api" target="_blank" rel="noopener">Get a key</a>`));
+ const idx = st.mp_index;
+ li.push(idx.ok
+  ? row("ok", "✓", "Materials Project data", `Release ${esc(idx.db_version)}: ${(idx.materials || 0).toLocaleString("en")} materials, ${st.structures.toLocaleString("en")} parent structures on this computer.`, `<button class="btn" type="button" data-job="index">Update</button>`)
+  : row("todo", "2", "Materials Project data", "Not downloaded yet. One download of about 150 MB; takes 5 to 15 minutes.", `<button class="btn primary" type="button" data-job="index" ${keyOk ? "" : "disabled"}>Download</button>`));
+ const pot = st.potential;
+ li.push(pot.installed
+  ? row("ok", "✓", "Physics engine (MatterSim)", pot.weights ? "Installed, weights on this computer." : "Installed; its 18 MB of weights download on the first run.")
+  : row("todo", "!", "Physics engine (MatterSim)", "Not installed in this Python. Start umgen with its launcher, which installs it (MatterSim runs on Linux and macOS; on Windows the launcher uses WSL)."));
+ const e = st.eph;
+ li.push(e.trained
+  ? row("ok", "✓", "Superconductivity estimate", "Model trained on Alexandria's 9,000 electron-phonon calculations.")
+  : row("opt", "+", "Superconductivity estimate (optional)", `Gives a Tc estimate for expected metals. Downloads 5 GB once (kept as 160 MB), then trains for about 45 minutes.${e.files ? ` ${e.files} of ${e.expected} files already downloaded.` : ""}`, `<button class="btn" type="button" data-job="eph_setup" ${idx.ok ? "" : "disabled"}>Set it up</button>`));
+ $("checks").innerHTML = li.join("");
+ $("k-save").addEventListener("click", async () => {
+  const v = $("k-mp").value.trim(); if (!v) return;
+  try { await api("/api/settings", { mp_api_key: v }); $("k-mp").value = ""; keyTest = await api("/api/settings/test", {}); await refreshState(); }
+  catch (err) { keyTest = { ok: false, message: err.message }; renderChecks(); }
+ });
+ $("k-test").addEventListener("click", async () => { $("k-test").disabled = true; $("k-test").textContent = "Checking…"; try { keyTest = await api("/api/settings/test", {}); } catch (err) { keyTest = { ok: false, message: err.message }; } renderChecks(); renderForm(); });
+ for (const b of $("checks").querySelectorAll("[data-job]")) { b.disabled = b.disabled || busy(); b.addEventListener("click", () => startJob({ kind: b.dataset.job })); }
+}
+
+/* ---- new-run form */
+function workerSeconds() {   // CPU-seconds per draw measured on earlier runs of this page's data (a rough guess for this computer)
+ const xs = RUNS.map(r => r.data.meta).filter(m => m.timing && m.timing.total && m.workers && m.n_requested >= 100).map(m => m.timing.total * m.workers / m.n_requested).sort((a, b) => a - b);
+ return xs.length ? xs[Math.floor(xs.length / 2)] : 18;
+}
+function renderForm() {
+ const d = SV.defaults;
+ if (!F) {
+  F = { parents: "all", mag: false };
+  $("f-seed").value = Math.floor(Math.random() * 1e6); $("f-workers").max = SV.cpus; $("f-workers").value = d.workers;
+  $("f-ehull").value = d.ehull; $("f-lit").value = d.openalex_max; $("f-rounds").value = d.rounds; $("f-sites").value = d.max_sites;
+  $("f-srcs").innerHTML = d.all_sources.map(s => `<label class="chk"><input type="checkbox" value="${esc(s)}" ${d.sources.includes(s) ? "checked" : ""}><span>${esc(SRC[s] || s)}</span></label>`).join("");
+ }
+ for (const b of $("f-parents").children) b.setAttribute("aria-pressed", b.dataset.v === F.parents);
+ $("f-pnote").textContent = PNOTE[F.parents];
+ const n = +$("f-n").value, w = Math.max(1, +$("f-workers").value || d.workers);
+ $("f-nv").textContent = n.toLocaleString("en");
+ $("f-time").innerHTML = `<span class="note">· roughly ${mins(n * workerSeconds() / w + 120)} with ${w} worker${w === 1 ? "" : "s"}</span>`;
+ const st = SV.setup, keyOk = SV.keys.mp_api_key !== "none" || (keyTest && keyTest.ok);
+ const why = !st.mp_index.ok ? "Download the Materials Project data first (Set-up)." : !st.potential.installed ? "The physics engine is not installed." : busy() ? "Wait for the job below to finish, or stop it." : !keyOk && keyTest ? "Save a Materials Project key first (Set-up)." : "";
+ $("f-go").disabled = !!why; $("f-why").textContent = why;
+}
+$("f-parents").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || !SV) return; F.parents = b.dataset.v; $("f-mag").checked = F.parents !== "all"; renderForm(); });
+for (const id of ["f-n", "f-workers"]) $(id).addEventListener("input", () => SV && renderForm());
+$("f-dice").addEventListener("click", () => { $("f-seed").value = Math.floor(Math.random() * 1e6); });
+$("runform").addEventListener("submit", e => {
+ e.preventDefault();
+ const num = id => $(id).value === "" ? undefined : +$(id).value;
+ startJob({ kind: "run", n: num("f-n"), seed: num("f-seed"), parents: F.parents, no_magnetic: $("f-mag").checked, phonons_top: num("f-ph"),
+  workers: num("f-workers"), ehull: num("f-ehull"), openalex_max: num("f-lit"), rounds: num("f-rounds"), max_sites: num("f-sites"),
+  sources: [...$("f-srcs").querySelectorAll("input:checked")].map(x => x.value), no_coupling: !$("f-sc").checked });
+});
+
+/* ---- jobs */
+async function startJob(body) {
+ $("jobcard").hidden = false; $("jobmsg").textContent = "Starting…";
+ try { const d = await api("/api/jobs", body); JOB = d.job; JOBID = JOB.id; jobSeq = 0; LOGS = []; renderJob(); renderChecks(); renderForm(); renderRunCard(); pollJob(); $("jobcard").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+ catch (err) { $("jobmsg").innerHTML = `<span class="warn">Could not start: ${esc(err.message)}</span>`; }
+}
+async function pollJob() {
+ if (polling) return; polling = true;
+ try {
+  for (;;) {
+   const d = await api(`/api/job?since=${jobSeq}`), j = d.job;
+   if (!j) break;
+   if (j.id !== JOBID) { JOBID = j.id; LOGS = []; jobSeq = 0; continue; }
+   for (const [n, t] of j.lines || []) { LOGS.push(t); jobSeq = n; }
+   if (LOGS.length > 500) LOGS = LOGS.slice(-500);
+   JOB = j; renderJob();
+   if (!busy()) { await jobFinished(j); break; }
+   await new Promise(r => setTimeout(r, 1000));
+  }
+ } catch (err) {
+  $("jobmsg").innerHTML = `<span class="warn">Lost contact with umgen (${esc(err.message)}). Is its window still open? Trying again…</span>`;
+  polling = false; setTimeout(pollJob, 4000); return;
+ }
+ polling = false;
+}
+function renderJob() {
+ const j = JOB; if (!j) return;
+ $("jobcard").hidden = false;
+ $("jobtitle").textContent = j.label;
+ const word = { starting: "Starting", running: "Running", done: "Finished", failed: "Failed", cancelled: "Stopped" }[j.state] || j.state;
+ $("jobstate").textContent = word; $("jobstate").className = "state " + (j.state === "cancelled" ? "" : j.state);
+ $("jobtime").textContent = `${mins(j.elapsed_s)}${busy() ? " so far" : ""}`;
+ $("jobstop").hidden = !busy(); $("jobstop").disabled = false;
+ $("jobopen").hidden = !(j.state === "done" && j.run && ["run", "recheck", "phonons", "eph_apply"].includes(j.kind));
+ const seen = new Map(j.stages.map(s => [s.stage, s]));
+ const plan = (PLAN[j.kind] || []).slice(); for (const s of j.stages) if (!plan.includes(s.stage)) plan.push(s.stage);
+ const lastSeen = Math.max(-1, ...[...seen.keys()].map(k => plan.indexOf(k)));
+ $("jobsteps").innerHTML = plan.map((name, i) => {
+  const s = seen.get(name), current = busy() && j.stage === name;
+  const cls = s ? (current ? "now" : "done") : (i < lastSeen || !busy() ? "skip" : "wait");
+  const mark = cls === "done" ? "✓" : cls === "now" ? "…" : cls === "skip" ? "–" : "";
+  let extra = "";
+  if (s && current) {
+   const pct = s.total ? Math.min(100, 100 * (s.done || 0) / s.total) : null;
+   const bits = []; if (s.total) bits.push(`${(s.done || 0).toLocaleString("en")} of ${s.total.toLocaleString("en")}`);
+   if (s.eta_s != null) bits.push(s.eta_s > 0 ? `about ${mins(s.eta_s)} left` : "almost done"); if (s.note) bits.push(s.note);
+   extra = (pct != null ? `<span class="pb"><i style="width:${pct.toFixed(1)}%"></i></span>` : "") + (bits.length ? `<span class="sub">${esc(bits.join(" · "))}</span>` : "");
+  } else if (s && s.total) extra = `<span class="sub">${s.done ?? 0} of ${s.total}</span>`;
+  return `<li class="${cls === "skip" ? "skip" : cls === "wait" ? "wait" : ""}"><span class="dot ${cls === "done" ? "ok" : cls === "now" ? "todo" : ""}" aria-hidden="true">${mark}</span><span>${esc(STAGE[name] || name)}${cls === "skip" ? " (not needed)" : ""}</span>${extra}</li>`;
+ }).join("");
+ const msg = j.state === "failed" ? `<span class="warn">It stopped with an error: ${esc(j.error || "see below")}</span> The full output is under &ldquo;What it is printing&rdquo;.`
+  : j.state === "cancelled" ? "Stopped. A run keeps the relaxations it had saved; the Resume button below picks it up again."
+  : j.state === "done" ? (j.kind === "index" ? "The Materials Project data is ready." : j.kind === "eph_setup" ? "The superconductivity estimate is ready; new runs include it." : j.kind === "qe" ? "The DFPT input was written and downloaded." : "Done.")
+  : j.kind === "run" ? "You can leave this page open and come back; closing umgen's window stops the run." : "";
+ $("jobmsg").innerHTML = msg;
+ const log = $("joblog"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 8;
+ log.textContent = LOGS.slice(-300).join("\n"); if (atEnd) log.scrollTop = log.scrollHeight;
+}
+$("jobstop").addEventListener("click", async () => { $("jobstop").disabled = true; try { await api("/api/job/cancel", {}); } catch (err) { $("jobmsg").textContent = err.message; } });
+$("jobopen").addEventListener("click", () => showRunByKey(JOB.run, true));
+async function jobFinished(j) {
+ await refreshState().catch(() => {});
+ if (j.state === "done" && j.run && ["run", "recheck", "phonons", "eph_apply"].includes(j.kind)) await reloadRuns(j.run, j.kind === "run");
+ if (j.state === "done" && j.kind === "qe") await download(j.run, "qe", `${j.run}-qe.zip`).catch(err => { $("jobmsg").textContent = "Download failed: " + err.message; });
+ renderJob();
+}
+async function reloadRuns(key, scroll) {
+ const res = await fetch("data.json", { cache: "no-store" }); if (!res.ok) return;
+ setRuns(await res.json(), key);
+ if (scroll) $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function showRunByKey(key, scroll) { const k = RUNS.findIndex(r => r.key === key); if (k >= 0) { S.filter = ""; showRun(k); if (scroll) $("detail").scrollIntoView({ behavior: "smooth", block: "start" }); } }
+async function download(run, path, name) {
+ const res = await fetch(`/api/file?run=${encodeURIComponent(run)}&path=${encodeURIComponent(path)}`, { headers: { "X-Umgen-Token": TOKEN } });
+ if (!res.ok) { let m = `HTTP ${res.status}`; try { m = (await res.json()).error || m; } catch (e) {} throw new Error(m); }
+ const a = document.createElement("a"); a.href = URL.createObjectURL(await res.blob()); a.download = name; document.body.append(a); a.click(); a.remove();
+ setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+/* ---- actions for the run on show, and for one candidate */
+function renderRunCard() {
+ if (!SV) return;
+ const r = RUNS[RUN], acts = [], notes = [];
+ const stopped = SV.runs.filter(x => x.interrupted);
+ if (r && D) {
+  const noLit = D.cands.filter(c => c.v === "unknown" && (c.flags || []).includes("no_literature_search")).length;
+  const inc = D.cands.filter(c => c.v === "inconclusive").length;
+  const toPh = D.cands.filter(c => (c.v === "unknown" || c.v === "inconclusive") && !c.ph && c.e != null && c.e <= D.meta.ehull_keep).length;
+  if (noLit) acts.push(`<button class="btn" data-run="recheck">Finish the literature search (${noLit})</button>`);
+  if (inc) acts.push(`<button class="btn" data-run="recheck-failed">Ask the sources that failed again (${inc})</button>`);
+  if (toPh) acts.push(`<button class="btn" data-run="phonons">Check vibrations of the best ${Math.min(8, toPh)}</button>`);
+  if (!D.coupling && SV.setup.eph.trained) acts.push(`<button class="btn" data-run="eph_apply">Add superconductivity estimates</button>`);
+  acts.push(`<button class="btn" data-run="zip">Download all its files (zip)</button>`);
+  if (inc) notes.push(`${inc} compound${inc === 1 ? " was" : "s were"} left &ldquo;check incomplete&rdquo; because a database did not answer; asking again settles them once it is back.`);
+ }
+ for (const x of stopped) acts.push(`<button class="btn" data-resume="${esc(x.key)}">Resume ${esc(x.label || x.key)}</button>`);
+ $("runcard").hidden = !acts.length;
+ $("runcardtitle").textContent = r && D ? `The run shown below: ${r.label || r.key}` : "Runs";
+ $("runacts").innerHTML = acts.join(""); $("runactsnote").innerHTML = notes.join(" ");
+ for (const b of $("runacts").querySelectorAll("button")) {
+  if (b.dataset.run !== "zip") b.disabled = busy();
+  b.addEventListener("click", () => {
+   if (b.dataset.resume) return startJob({ kind: "resume", run: b.dataset.resume });
+   const key = RUNS[RUN].key, what = b.dataset.run;
+   if (what === "zip") return download(key, "", key + ".zip").catch(err => { $("runactsnote").textContent = "Download failed: " + err.message; });
+   startJob(what === "recheck" ? { kind: "recheck", run: key } : what === "recheck-failed" ? { kind: "recheck", run: key, failed: true }
+    : what === "phonons" ? { kind: "phonons", run: key, top: 8, by: D.coupling ? "tc" : "hull" } : { kind: "eph_apply", run: key });
+  });
+ }
+}
+function candidateButtons(c) {
+ const key = RUNS[RUN].key;
+ const ph = $("c-ph"), qe = $("c-qe");
+ if (ph) { ph.disabled = busy(); ph.addEventListener("click", () => startJob({ kind: "phonons", run: key, cids: [c.id] })); }
+ if (qe) { qe.disabled = busy(); qe.addEventListener("click", () => startJob({ kind: "qe", run: key, cid: c.id })); }
+}
+function setRuns(d, wantKey, wantId) {
+ RUNS = d && d.bundle ? d.runs : d ? [{ key: "run", label: "", data: d }] : [];
+ $("run").innerHTML = RUNS.map((r, i) => `<option value="${i}">${esc(r.label || r.key)}</option>`).join("");
+ $("runpick").hidden = RUNS.length < 2;
+ document.querySelector("main").hidden = !RUNS.length;
+ if (!RUNS.length) { D = null; $("finding").textContent = SERVER ? "No finished runs yet. Set up below, then start your first run." : "This page holds no run."; $("figs").innerHTML = ""; if (SERVER) renderRunCard(); return; }
+ const saved = store.get("run", "");
+ let k = wantKey ? RUNS.findIndex(r => r.key === wantKey) : -1;
+ if (k < 0 && wantId) k = RUNS.findIndex(r => r.data.cands.some(c => c.id === wantId));
+ if (k < 0) k = Math.max(0, RUNS.findIndex(r => r.key === saved));
+ if (wantKey) S.filter = "";
+ showRun(k, wantId);
+}
+
 async function load() {
  const inline = document.getElementById("umgen-data");   // standalone.html carries the data inside the page
  if (inline) return JSON.parse(inline.textContent);
@@ -563,24 +880,27 @@ async function load() {
 }
 function showRun(k, wanted) {
  RUN = k; D = RUNS[k].data; cur = null; shown = 60; store.set("run", RUNS[k].key);
+ if (SERVER) renderRunCard();
  $("run").value = String(k); $("runnote").textContent = RUNS.length > 1 ? `${k + 1} of ${RUNS.length} runs` : "";
  if (!D.cands.some(c => inFilter(c, S.filter))) S.filter = ["A", "inconclusive", "B"].find(f => D.cands.some(c => inFilter(c, f))) || "all";
  renderCoupling(); renderHeader(); renderFilters(); applyFilters(); renderFunnel(); renderTrust(); renderNotes();
  const first = D.cands.find(c => c.id === wanted) || view[0] || D.cands[0];
  if (first) { if (!view.includes(first)) { S.filter = "all"; renderFilters(); applyFilters(); } select(first.id, true); }
 }
+$("modenote").innerHTML = SERVER ? "Connected to umgen on this computer: new runs start from the panel below."
+ : `This copy shows finished runs only. To start new ones, open umgen with its launcher or in a GitHub Codespace (<a href="https://github.com/hudsonclavin-cloud/unknown-materials-generator#run-it-yourself" style="color:inherit">how</a>): the same page then gets a Run button.`;
+for (const x of $("colour").children) x.setAttribute("aria-pressed", x.dataset.v === S.colour);
 load().then(d => {
- RUNS = d && d.bundle ? d.runs : [{ key: "run", label: "", data: d }];
- if (!RUNS.length) throw new Error("the data holds no run");
- $("run").innerHTML = RUNS.map((r, i) => `<option value="${i}">${esc(r.label || r.key)}</option>`).join("");
- $("runpick").hidden = RUNS.length < 2;
- for (const x of $("colour").children) x.setAttribute("aria-pressed", x.dataset.v === S.colour);
- const fromHash = location.hash.slice(1), saved = store.get("run", "");
- let k = RUNS.findIndex(r => r.data.cands.some(c => c.id === fromHash));
- if (k < 0) k = Math.max(0, RUNS.findIndex(r => r.key === saved));
- showRun(k, fromHash);
+ if (SERVER) $("lab").hidden = false;
+ setRuns(d, null, location.hash.slice(1));
  setSpin(S.spin);
 }).catch(err => { $("finding").textContent = "Could not load the results: " + err.message; });
+if (SERVER) {
+ refreshState().then(async () => {
+  if (SV.keys.mp_api_key === "none") { try { keyTest = await api("/api/settings/test", {}); } catch (e) {} renderChecks(); renderForm(); }
+  if (SV.job) { JOB = SV.job; JOBID = SV.job.id; renderJob(); if (busy()) pollJob(); else if (SV.job.state !== "done") $("jobcard").hidden = false; }
+ }).catch(err => { $("lab").hidden = false; $("checks").innerHTML = `<li><span class="warn">Could not reach umgen: ${esc(err.message)}</span></li>`; });
+}
 }
 </script>
 </body>

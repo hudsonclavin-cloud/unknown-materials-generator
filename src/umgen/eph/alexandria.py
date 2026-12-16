@@ -160,18 +160,23 @@ def download(cache_dir: Path, files: range | list[int] | None = None, workers: i
     out = data_dir(cache_dir)
     out.mkdir(parents=True, exist_ok=True)
     todo = [(i, str(out)) for i in (files if files is not None else range(N_FILES))]
+    from .. import progress as prog
+
+    prog.emit("eph_data", 0, len(todo))
     if workers > 1:
         import multiprocessing as mp
 
         with mp.get_context("spawn").Pool(workers) as pool:
             results = pool.imap_unordered(_reduce_one, todo)
-            for info in results:
+            for done, info in enumerate(results, start=1):
+                prog.emit("eph_data", done, len(todo))
                 if not info.get("skipped"):
                     say(f"alexandria phonon file {info['file']:03d}: {info['entries']} entries, "
                         f"{info['with_coupling']} with a coupling")
     else:
-        for job in todo:
+        for done, job in enumerate(todo, start=1):
             info = _reduce_one(job)
+            prog.emit("eph_data", done, len(todo))
             if not info.get("skipped"):
                 say(f"alexandria phonon file {info['file']:03d}: {info['entries']} entries, "
                     f"{info['with_coupling']} with a coupling")

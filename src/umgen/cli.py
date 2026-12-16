@@ -9,6 +9,7 @@
                                 (--failed: also redo candidates a failed source left inconclusive)
     umgen phonons RUN_DIR       dynamic-stability checks for a finished run (--top 8 --by tc)
     umgen web RUN_DIR ...       export runs for the explorer page in web/ (also a single-file standalone.html)
+    umgen serve --open          the explorer page with a Run button: set up, start runs and watch them in the browser
     umgen eph data|train|apply|moments|lambda|qe
                                 electron-phonon coupling: get Alexandria's DFPT couplings, train the surrogate,
                                 estimate a run's candidates, read a2F or matdyn output, write a QE package
@@ -127,6 +128,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_ph.add_argument("--top", type=int, default=8, help="check at most this many (default 8)")
     p_ph.add_argument("--by", choices=("tc", "hull"), default="tc",
                       help="highest estimated Tc among expected metals first (default), or closest to the hull")
+    p_ph.add_argument("--cid", action="append", default=None, metavar="ID",
+                      help="check this candidate (id or formula) instead of choosing; may be given more than once")
+
+    p_serve = sub.add_parser("serve", help="the explorer page with a Run button: start runs and watch them in the browser")
+    p_serve.add_argument("--port", type=int, default=8765, help="port on this computer (default 8765; the next free "
+                         "one is taken when it is busy)")
+    p_serve.add_argument("--results", type=Path, default=Path("results"),
+                         help="where runs are written and read (default: results)")
+    p_serve.add_argument("--open", action="store_true", help="open the page in the web browser")
+    p_serve.add_argument("--allow-host", action="append", default=[], metavar="HOST",
+                         help="also answer requests addressed to this host name (e.g. a forwarded port); "
+                              "the server still listens on this computer only")
 
     p_eph = sub.add_parser("eph", help="electron-phonon coupling: data, surrogate, estimates and DFPT hand-off")
     eph = p_eph.add_subparsers(dest="eph_command", required=True)
@@ -170,7 +183,10 @@ def cmd_index(args: argparse.Namespace, cache_dir: Path) -> int:
     from .mp.client import MPClient
     from .mp.index import MPIndex
 
+    from . import progress as prog
+
     def progress(kind: str, done: int, total: int | None) -> None:
+        prog.emit(f"index_{kind}", done, total)
         print(f"  {kind}: {done:,} of {total:,} rows" if total else f"  {kind}: {done:,} rows", file=sys.stderr)
 
     client = MPClient()
@@ -190,7 +206,12 @@ def cmd_index(args: argparse.Namespace, cache_dir: Path) -> int:
             step = max(1, len(ids) // args.templates)   # an even, deterministic spread over the sorted ids
             ids = ids[::step][: args.templates]
         print(f"caching {len(ids)} of {len(pool.rows)} parent structures", file=sys.stderr)
-        pool.prefetch(ids)
+        step = 400
+        for start in range(0, len(ids), step):
+            prog.emit("structures", start, len(ids))
+            pool.prefetch(ids[start:start + step])
+        prog.emit("structures", len(ids), len(ids))
+        prog.emit("pairdist")
         library = build_library_from_pool(cache_dir, pool)
         print(f"pair-distance statistics built for {library.n_pairs} element pairs")
     return 0
@@ -298,8 +319,8 @@ def cmd_web(args: argparse.Namespace) -> int:
     if standalone.is_file():
         print(f"wrote {standalone} ({standalone.stat().st_size / 1e3:.0f} kB): the page with the data inside, "
               "opens with a double-click")
-    print(f"{Path(args.out) / 'index.html'} reads data.json, so open it through a web server "
-          "(python -m http.server) or publish both files")
+    print(f"{Path(args.out) / 'index.html'} reads data.json: publish both files for a read-only copy, or run "
+          "'umgen serve --open' for the page with the Run button")
     return 0
 
 
@@ -412,12 +433,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             return cmd_web(args)
         if args.command == "phonons":
             from .pipeline import add_phonon_checks
-            result = add_phonon_checks(args.run_dir, cache_dir, args.top, args.by, progress=print)
+            result = add_phonon_checks(args.run_dir, cache_dir, args.top, args.by, progress=print, cids=args.cid)
             print(f"checked {result['checked']}: " + ", ".join(
                 f"{f} {'stable' if v else 'unstable' if v is False else 'failed'}" for f, v in result["results"].items()))
             return 0
         if args.command == "eph":
             return cmd_eph(args, cache_dir)
+        if args.command == "serve":
+            from .server import serve
+            return serve(cache_dir, args.results, port=args.port, open_browser=args.open, extra_hosts=args.allow_host)
     except KeyboardInterrupt:
         print("interrupted", file=sys.stderr)
         return 130

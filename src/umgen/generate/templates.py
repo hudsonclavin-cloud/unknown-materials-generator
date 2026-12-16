@@ -151,7 +151,7 @@ class TemplatePool:
     def _read(self, material_id: str) -> dict | None:
         path = self._path(material_id)
         try:
-            record = json.loads(path.read_text())
+            record = json.loads(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             return None
         except (OSError, ValueError) as exc:   # truncated or corrupt file: treat as not cached
@@ -165,7 +165,7 @@ class TemplatePool:
         path = self._path(material_id)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-        tmp.write_text(json.dumps(record))
+        tmp.write_text(json.dumps(record), encoding="utf-8")
         os.replace(tmp, path)   # atomic: readers never see a partial file
 
     @staticmethod
@@ -348,7 +348,7 @@ class TemplatePool:
             return
         for path in sorted(self.structure_dir.glob("*.json")):
             try:
-                record = json.loads(path.read_text())
+                record = json.loads(path.read_text(encoding="utf-8"))
                 if record.get("format") != FORMAT_VERSION:
                     continue
                 yield record["material_id"], self._to_structure(record)

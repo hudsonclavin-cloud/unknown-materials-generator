@@ -110,9 +110,9 @@ def feature_matrix(structures: Sequence[dict[str, Any]], workers: int = 4, chunk
     """Descriptors of compact structures, in parallel. Returns (X, ok mask)."""
     n = len(features.all_names())
     if workers > 1 and len(structures) > 4 * chunk:
-        import multiprocessing as mp
+        from ..procs import pool_context
 
-        with mp.get_context("fork").Pool(workers) as pool:
+        with pool_context().Pool(workers) as pool:
             made = pool.map(_row_features, structures, chunksize=chunk)
     else:
         made = [_row_features(s) for s in structures]
@@ -137,7 +137,10 @@ def coupling_features(cache_dir: Path, rows: Sequence[dict[str, Any]], workers: 
         ids, X, ok = [str(i) for i in data["ids"]], data["X"], data["ok"]
     index = {mid: i for i, mid in enumerate(ids)}
     missing = [r for r in rows if r["mat_id"] not in index]
+    from .. import progress as prog
+
     for start in range(0, len(missing), batch):
+        prog.emit("descriptors", start, len(missing))
         part = missing[start:start + batch]
         Xb, okb = feature_matrix([r["structure"] for r in part], workers)
         ids += [r["mat_id"] for r in part]
@@ -147,6 +150,7 @@ def coupling_features(cache_dir: Path, rows: Sequence[dict[str, Any]], workers: 
         np.savez_compressed(tmp, ids=np.array(ids), X=X, ok=ok)
         tmp.replace(path)
         say(f"coupling descriptors: {min(start + batch, len(missing))}/{len(missing)} new rows")
+        prog.emit("descriptors", min(start + batch, len(missing)), len(missing))
     index = {mid: i for i, mid in enumerate(ids)}
     take = np.array([index[r["mat_id"]] for r in rows], dtype=int)
     return X[take], ok[take]
@@ -251,6 +255,9 @@ def train_surrogate(cache_dir: Path, workers: int = 4, seed: int = 0,
     Y = targets_of(rows)
     split = np.array([split_of(element_set(Composition(r["formula"]))) for r in rows])
     fit, valid, test = (split == "fit"), (split == "valid"), (split == "test")
+    from .. import progress as prog
+
+    prog.emit("fit", note=f"{int(fit.sum())} training rows")
     members = _fit_members(X[fit], Y[fit], seed, say)
     surrogate = CouplingSurrogate(members=members, feature_names=features.all_names(), halfwidth=[], spread_p90=0.0,
                                   max_nsites=int(max(r["nsites"] for r, f in zip(rows, fit) if f)),
@@ -270,9 +277,9 @@ def train_surrogate(cache_dir: Path, workers: int = 4, seed: int = 0,
     out_dir = model_dir(cache_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     scorings_path = out_dir / "test-scorings.json"
-    scorings = json.loads(scorings_path.read_text()) if scorings_path.is_file() else {"count": 0}
+    scorings = json.loads(scorings_path.read_text(encoding="utf-8")) if scorings_path.is_file() else {"count": 0}
     scorings["count"] += 1
-    scorings_path.write_text(json.dumps(scorings) + "\n")
+    scorings_path.write_text(json.dumps(scorings) + "\n", encoding="utf-8")
     Pt, _ = surrogate.predict(X[test])
     test_metrics = regression_metrics(Y[test], Pt, fit_median, surrogate.halfwidth[TC])
     surrogate.meta = {"version": MODEL_VERSION, "features": FEATURE_VERSION, "seed": seed, "members": MEMBERS,
@@ -286,7 +293,7 @@ def train_surrogate(cache_dir: Path, workers: int = 4, seed: int = 0,
               "max_training_sites": surrogate.max_nsites}
     with (out_dir / "surrogate.pkl").open("wb") as fh:
         pickle.dump(surrogate, fh)
-    (out_dir / "surrogate-report.json").write_text(json.dumps(report, indent=1) + "\n")
+    (out_dir / "surrogate-report.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     _load.cache_clear()
     return report
 
@@ -316,12 +323,15 @@ def train_gate(cache_dir: Path, workers: int = 4, seed: int = 0,
     rows = metal_rows(cache_dir)
     formulas = [f for f, _ in rows]
     say(f"metal gate: {len(rows)} Materials Project compositions; computing descriptors")
+    from .. import progress as prog
+
+    prog.emit("gate", note=f"{len(rows)} compositions")
 
     def build():
         if workers > 1:
-            import multiprocessing as mp
+            from ..procs import pool_context
 
-            with mp.get_context("fork").Pool(workers) as pool:
+            with pool_context().Pool(workers) as pool:
                 made = pool.map(features.composition_features, formulas, chunksize=256)
         else:
             made = [features.composition_features(f) for f in formulas]
@@ -347,7 +357,7 @@ def train_gate(cache_dir: Path, workers: int = 4, seed: int = 0,
     out_dir.mkdir(parents=True, exist_ok=True)
     with (out_dir / "gate.pkl").open("wb") as fh:
         pickle.dump(gate, fh)
-    (out_dir / "gate-report.json").write_text(json.dumps(gate.meta, indent=1, default=str) + "\n")
+    (out_dir / "gate-report.json").write_text(json.dumps(gate.meta, indent=1, default=str) + "\n", encoding="utf-8")
     _load.cache_clear()
     return gate.meta
 
@@ -447,5 +457,5 @@ def describe(cache_dir: Path) -> dict[str, Any] | None:
     d = model_dir(cache_dir)
     if not (d / "surrogate-report.json").is_file():
         return None
-    return {"surrogate": json.loads((d / "surrogate-report.json").read_text()),
-            "gate": json.loads((d / "gate-report.json").read_text()) if (d / "gate-report.json").is_file() else None}
+    return {"surrogate": json.loads((d / "surrogate-report.json").read_text(encoding="utf-8")),
+            "gate": json.loads((d / "gate-report.json").read_text(encoding="utf-8")) if (d / "gate-report.json").is_file() else None}

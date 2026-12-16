@@ -1,0 +1,19 @@
+{
+  "name": "umgen",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "hostRequirements": { "cpus": 4, "memory": "16gb" },
+  "secrets": {
+    "MP_API_KEY": {
+      "description": "Your Materials Project API key: free, from your dashboard after signing in. You can also paste it into the page later.",
+      "documentationUrl": "https://next-gen.materialsproject.org/api"
+    }
+  },
+  "postCreateCommand": "bash scripts/setup.sh",
+  "postAttachCommand": { "umgen": "bash scripts/codespace-serve.sh" },
+  "forwardPorts": [8765],
+  "portsAttributes": { "8765": { "label": "umgen page", "onAutoForward": "openBrowser" } },
+  "customizations": {
+    "codespaces": { "openFiles": [] },
+    "vscode": { "settings": { "workbench.startupEditor": "none" } }
+  }
+}

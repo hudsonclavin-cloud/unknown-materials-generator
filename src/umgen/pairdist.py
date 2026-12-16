@@ -160,14 +160,14 @@ class PairDistanceLibrary:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-        tmp.write_text(json.dumps(self.to_dict(), sort_keys=True))
+        tmp.write_text(json.dumps(self.to_dict(), sort_keys=True), encoding="utf-8")
         os.replace(tmp, path)
         return path
 
     @classmethod
     def load(cls, path: str | os.PathLike) -> "PairDistanceLibrary":
         """Read a library written by :meth:`save`. Raises ``ValueError`` for an unknown format version."""
-        data = json.loads(Path(path).read_text())
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
         if data.get("format") != FORMAT_VERSION:
             raise ValueError(f"{path}: unsupported pair-distance library format {data.get('format')!r}")
         return cls(data["pairs"], n_structures=data.get("n_structures", 0),

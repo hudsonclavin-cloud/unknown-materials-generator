@@ -9,38 +9,120 @@ be stable or nearly so.
 **Every entry it produces is a proposed hypothetical compound, unverified.** Nothing here has been
 confirmed by DFT or by experiment. Read [What the words mean](#what-the-words-mean) before using a result.
 
-An interactive explorer lives in [`web/`](web/). `umgen web RUN_DIR [RUN_DIR ...]` writes its data for one
-or more runs (several get a run picker). Open `web/standalone.html` directly: it carries the data inside it,
-so a double-click or a file viewer is enough. `web/index.html` reads `data.json` and needs a web server.
+The explorer page in [`web/`](web/) runs the generator itself. Started with one of the launchers in
+[Run it yourself](#run-it-yourself), it shows a set-up checklist and a **Start the run** button: choose the
+parents, the number of draws and the checks, press Start, and watch each stage tick by with the time left.
+The finished run opens in the same page, with buttons for the follow-up steps (literature search, phonon
+checks, superconductivity estimates, a zip of everything). Opened as a plain file or as the published copy,
+the page shows the finished runs only. `umgen web RUN_DIR [RUN_DIR ...]` writes that read-only copy;
+`web/standalone.html` carries its data inside it, so a double-click is enough.
 
-## Quick start
+## Run it yourself
+
+After the one start step below, everything happens in the page: no commands to type. The physics engine
+(MatterSim) is published for Linux and for Apple-silicon Macs only, so on Windows the page's server runs
+inside Linux (Windows Subsystem for Linux), and the browser stays the Windows one.
+
+A Materials Project API key is needed once: it is free from your dashboard at
+[next-gen.materialsproject.org/api](https://next-gen.materialsproject.org/api) after signing in. Paste it
+into the page's set-up list; the page has a **Check** button for it.
+
+### In the browser, nothing to install (GitHub Codespaces): recommended
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/hudsonclavin-cloud/unknown-materials-generator?quickstart=1)
+
+1. Press the button, sign in to GitHub, and choose **Create codespace** (4 cores or more).
+2. GitHub offers a box for `MP_API_KEY`. Paste the key there, or leave it empty and paste it into the page.
+3. Wait for the set-up: about 5 minutes the first time. The page then opens in a new tab. If the browser
+   blocked the tab, open the **Ports** panel at the bottom and click the globe beside "umgen page".
+4. In the page: **Download** the Materials Project data once (about 5 minutes), then **Start the run**.
+
+A codespace can stop itself after 30 idle minutes, which ends a run. Before a long run, set the idle timeout
+to 240 minutes at [github.com/settings/codespaces](https://github.com/settings/codespaces). A stopped run is
+not lost: reopen the codespace and press **Resume** on it. GitHub's free allowance is a fixed number of
+core-hours a month (120 when this was written, so 30 hours on a 4-core machine); 1,000 draws take about two of those hours.
+
+### Windows
+
+1. On the GitHub page choose **Code**, then **Download ZIP**, and extract it (right-click, **Extract All**).
+2. In the extracted folder double-click **Start umgen (Windows)**. If Windows asks whether to run it,
+   choose **Run** (or **More info**, then **Run anyway**).
+3. The first time, it offers to install Ubuntu, Microsoft's Linux for Windows. Type `y`, approve the
+   administrator prompt, pick a Linux user name and password when Ubuntu asks, restart the computer, and
+   double-click **Start umgen (Windows)** again.
+4. The set-up downloads about 1 GB (2.5 GB once installed) and takes 5 to 15 minutes the first time; then the page opens in your
+   browser. Later starts take seconds.
+
+Keep the black window open while you use the page: closing it stops the server (a run in progress can be
+resumed). Runs are written to the `results` folder next to the launcher, where Explorer can open them.
+This launcher has been checked only on Linux so far, not yet on a Windows computer.
+
+### Mac (Apple silicon) or Linux
 
 ```bash
-python -m venv .venv
-.venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU build first
-.venv/bin/pip install -e ".[all,dev]"
-# torchvision is not needed; a torchvision built for another torch breaks the MatterSim import
-
-umgen index                      # once: Materials Project index (~4 min, ~315 requests) + 3,000 parent structures
-umgen run --n 400 --seed 0       # draw, gate, relax, place on hull, check novelty, report
-umgen run --n 400 --seed 2 --parents metal --exclude magnetic   # only metallic parents; phonon checks by estimated Tc
-umgen recheck results/seed-0     # finish the metered literature search the run's allowance did not reach
-                                 #   --failed: also redo candidates a source outage left inconclusive
-umgen phonons results/seed-0     # dynamic-stability checks after the run (--top 8, --by tc or hull)
-umgen check Li3YCl6 Tb2O2SO4     # novelty cascade for given formulas
-umgen web results/seed-0 results/seed-2   # explorer data for one or more runs, plus web/standalone.html
-
-umgen eph data                   # once: Alexandria's electron-phonon release (93 files, ~5 GB streamed, ~15 min)
-umgen eph train                  # once: coupling surrogate + metal gate (~30 min on 4 cores); prints held-out scores
-umgen eph apply results/seed-0   # add superconductivity estimates to a finished run (new runs get them automatically)
-umgen eph qe results/seed-0 <cid> --out <dir>   # Quantum ESPRESSO electron-phonon inputs for one candidate
-umgen eph moments run.a2f        # lambda, omega_log, omega_2, Tc from an EPW a2F file
-umgen eph lambda lambda          # Tc from matdyn.x's lambda table
+git clone https://github.com/hudsonclavin-cloud/unknown-materials-generator
+cd unknown-materials-generator
+./start-umgen.sh
 ```
 
-The Materials Project API key is read from `MP_API_KEY`. The MatterSim checkpoint is fetched with git
-from github.com/microsoft/mattersim on first use. A run of 1,000 draws takes about 1.5 to 2 hours on
-4 CPU cores; relaxation is most of it.
+The script installs [uv](https://docs.astral.sh/uv/) if needed, makes `.venv` with Python 3.12 or later
+(downloading one if the computer has none), installs the CPU build of PyTorch and the rest, and opens the
+page. Running it again skips the install unless `pyproject.toml` changed.
+
+### What the page does
+
+- **Set-up list**: the Materials Project key (with a check against the API), the Materials Project data,
+  the physics engine, and the optional superconductivity estimate (Alexandria's electron-phonon release,
+  about 5 GB streamed and 45 minutes once). Each missing piece has its own button.
+- **New run**: all, metallic or intermetallic parents; 10 to 2,000 draws with a time estimate for this
+  computer; a seed (or the dice for a random one); phonon checks; no magnetic elements. **More options**:
+  workers, hull limit, literature searches, rounds, atoms per cell, sources, no superconductivity estimate.
+- **While it runs**: every stage with its count and time left, the log, and **Stop**. Stopping keeps what
+  is saved; **Resume** continues from there.
+- **After a run**: finish the literature search, retry sources that failed, phonon-check the best 8, add
+  superconductivity estimates, download the run as a zip. Each candidate's panel adds **Check its
+  vibrations (phonons)** and **Write the DFPT input (zip)** for Quantum ESPRESSO.
+
+### How the local server is kept private
+
+`umgen serve` listens on this computer only (127.0.0.1). It answers only requests addressed to it by its
+own name and port, which stops a web site from reaching it by renaming itself (DNS rebinding). Every action
+needs a random token that the server writes into the page it serves, so another site open in the same
+browser cannot start jobs, and it refuses requests sent from other sites. It runs only the umgen commands
+the page offers, with each option checked. The API key is kept in the cache folder's `settings.json`,
+readable by your user only; it is never sent back to the page and is masked in the logs.
+
+### Command line
+
+The same steps without the page. In a terminal on Linux or a Mac, or in **Ubuntu** from the Windows Start
+menu (there the program is in `~/.umgen/venv` and the cache in `~/.umgen/cache`):
+
+```bash
+source .venv/bin/activate            # Windows/Ubuntu: source ~/.umgen/venv/bin/activate
+export MP_API_KEY=your-key-here      # or save it once in the page
+umgen index                          # once: Materials Project index (~4 min, ~315 requests) + 3,000 parent structures
+umgen run --n 400 --seed 0           # draw, gate, relax, place on hull, check novelty, report
+umgen run --n 400 --seed 2 --parents metal --exclude magnetic   # only metallic parents; phonon checks by estimated Tc
+umgen recheck results/seed-0         # finish the metered literature search the run's allowance did not reach
+                                     #   --failed: also redo candidates a source outage left inconclusive
+umgen phonons results/seed-0         # dynamic-stability checks after the run (--top 8, --by tc or hull)
+umgen phonons results/seed-2-metal --cid Ta8C5   # one candidate, by id or formula
+umgen check Li3YCl6 Tb2O2SO4         # novelty cascade for given formulas
+umgen web results/seed-0 results/seed-2-metal    # read-only explorer data, plus web/standalone.html
+umgen serve --open                   # the page with the Run button (what the launchers start)
+
+umgen eph data                       # once: Alexandria's electron-phonon release (93 files, ~5 GB streamed, ~15 min)
+umgen eph train                      # once: coupling surrogate + metal gate (~30 min on 4 cores)
+umgen eph apply results/seed-0       # add superconductivity estimates to a finished run (new runs get them automatically)
+umgen eph qe results/seed-2-metal s2-r1-element-00110 --out results/seed-2-metal/qe   # Quantum ESPRESSO inputs (Ta8C5)
+umgen eph moments run.a2f            # lambda, omega_log, omega_2, Tc from an EPW a2F file
+umgen eph lambda lambda              # Tc from matdyn.x's lambda table
+```
+
+Candidate ids (`cid`) are the second column of `unknown_candidates.csv`. The MatterSim checkpoint is
+fetched with git from github.com/microsoft/mattersim on first use. A run of 1,000 draws takes about 1.5 to
+2 hours on 4 CPU cores; relaxation is most of it. Windows' own PowerShell cannot run these commands:
+MatterSim has no Windows build, so they run in Ubuntu.
 
 ## How it works
 

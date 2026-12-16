@@ -22,7 +22,7 @@ import logging
 import time
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, Sequence
 
 import numpy as np
 from pymatgen.analysis.phase_diagram import PDEntry, PhaseDiagram
@@ -30,6 +30,7 @@ from pymatgen.core import Composition, Structure
 
 from . import __version__
 from . import confidence as cf
+from . import progress as prog
 from . import report
 from .config import RunConfig
 from .types import Candidate
@@ -212,6 +213,7 @@ class Pipeline:
             cand.meta["round"] = round_no
             self.stats[arm]["generated"] += 1
             out.append(cand)
+            prog.emit("generate", len(out), n, round=round_no)
         if len(out) < n:
             self.say(f"only {len(out)} of {n} requested candidates could be drawn in {attempts} attempts")
         return out
@@ -259,8 +261,13 @@ class Pipeline:
         return to_relax
 
     # --------------------------------------------------------------------------------------- relaxation
-    def relax(self, candidates: list[Candidate], seed_stream: int, rattle_scale: float = 1.0) -> dict[str, tuple[dict, Structure | None]]:
-        """Relax candidates in worker processes. Returns ``{cid: (relax dict, relaxed structure)}``."""
+    def relax(self, candidates: list[Candidate], seed_stream: int, rattle_scale: float = 1.0,
+              stage: str = "relax") -> dict[str, tuple[dict, Structure | None]]:
+        """Relax candidates in worker processes. Returns ``{cid: (relax dict, relaxed structure)}``.
+
+        ``stage`` names the step in the progress lines: ``relax`` for the first relaxation, ``consistency``
+        for the second one of the shortlist.
+        """
         from .relax import RelaxPool
 
         cfg = self.config
@@ -270,10 +277,12 @@ class Pipeline:
         jobs = [(c.cid, (c.initial_structure or c.structure).as_dict(), int(s)) for c, s in zip(candidates, seeds)]
         results: dict[str, tuple[dict, Structure | None]] = {}
         t0 = time.perf_counter()
+        prog.emit(stage, 0, len(jobs), note="loading the potential")
         with RelaxPool(cfg.model, cfg.cache_dir, workers=cfg.workers, fmax=cfg.fmax, max_steps=cfg.max_steps,
                        rattle=cfg.rattle * rattle_scale, timeout=cfg.relax_timeout) as pool:
             for done, (key, relax, sdict) in enumerate(pool.map(jobs), start=1):
                 results[key] = (relax, Structure.from_dict(sdict) if sdict else None)
+                prog.emit(stage, done, len(jobs))
                 if done % 25 == 0 or done == len(jobs):
                     rate = (time.perf_counter() - t0) / done
                     self.say(f"relaxed {done}/{len(jobs)} ({rate:.1f} s each, {rate * (len(jobs) - done) / 60:.1f} min left)")
@@ -397,7 +406,7 @@ class Pipeline:
         """Relax the shortlist again from a different, larger random displacement and compare."""
         from .chem import same_structure
 
-        results = self.relax(shortlist, seed_stream=7, rattle_scale=2.0)
+        results = self.relax(shortlist, seed_stream=7, rattle_scale=2.0, stage="consistency")
         for cand in shortlist:
             relax2, struct2 = results.get(cand.cid, ({}, None))
             if relax_hard_failure(relax2) or struct2 is None:
@@ -431,30 +440,37 @@ class Pipeline:
                                        composition_tolerance=cfg.composition_tolerance)
             in_shortlist = {c.cid for c in shortlist}
             others = [c for c in evaluated if c.cid not in in_shortlist]
+            prog.emit("alexandria", 0, len(others))
             for i, cand in enumerate(others, start=1):
                 try:
                     cand.novelty = alex_only.check(cand.formula, cand.structure, use_openalex=False)
                 except Exception as exc:
                     log.warning("Alexandria check failed for %s: %s", cand.formula, exc)
+                prog.emit("alexandria", i, len(others))
                 if i % 50 == 0:
                     self.say(f"Alexandria lookups {i}/{len(others)}")
+        prog.emit("novelty", 0, len(shortlist))
         for i, cand in enumerate(shortlist, start=1):
+            prog.emit("novelty", i - 1, len(shortlist), note=cand.formula)
             try:
                 cand.novelty = self.checker.check(cand.formula, cand.structure, use_openalex=False)
             except Exception as exc:
                 log.warning("novelty cascade failed for %s: %s", cand.formula, exc)
                 cand.novelty = {"verdict": "inconclusive", "in_mp": False, "sources": {}, "analogs": [],
                                 "flags": [f"cascade_error:{type(exc).__name__}"], "checked_at": _utcnow()}
+            prog.emit("novelty", i, len(shortlist))
             if i % 20 == 0 or i == len(shortlist):
                 self.say(f"novelty cascade {i}/{len(shortlist)}")
         if "openalex" in cfg.novelty_sources and cfg.openalex_max > 0:
             unknown = sorted((c for c in shortlist if c.novelty.get("verdict") == "unknown"),
                              key=lambda c: (c.stability["e_above_hull"], c.cid))[: cfg.openalex_max]
-            for cand in unknown:
+            prog.emit("literature", 0, len(unknown))
+            for i, cand in enumerate(unknown, start=1):
                 try:
                     cand.novelty = self.checker.check(cand.formula, cand.structure, use_openalex=True)
                 except Exception as exc:
                     log.warning("literature search failed for %s: %s", cand.formula, exc)
+                prog.emit("literature", i, len(unknown), note=cand.formula)
             skipped = sum(1 for c in shortlist if c.novelty.get("verdict") == "unknown") - len(unknown)
             if skipped > 0:
                 self.say(f"literature search covered the best {len(unknown)} unknown candidates; "
@@ -475,14 +491,17 @@ class Pipeline:
         for cand in targets:
             picked_by_tc = cfg.phonons_by == "tc" and (cand.eph or {}).get("applicable")
             cand.meta["phonon_pick"] = "estimated_tc" if picked_by_tc else "hull_distance"
+        prog.emit("phonons", 0, len(targets), note="loading the potential")
         calc = get_calculator(cfg.model, cfg.cache_dir)
         for i, cand in enumerate(targets, start=1):
+            prog.emit("phonons", i - 1, len(targets), note=cand.formula)
             try:
                 cand.phonons = phonon_check(cand.structure, calc)
             except Exception as exc:
                 cand.phonons = {"ok": False, "dynamically_stable": None, "note": f"{type(exc).__name__}: {exc}"}
             if cand.phonons.get("ok") and cand.phonons.get("dynamically_stable") is False:
                 cand.add_flag("dynamically_unstable")
+            prog.emit("phonons", i, len(targets))
             self.say(f"phonons {i}/{len(targets)}: {cand.formula} -> {cand.phonons.get('dynamically_stable')}")
 
     # --------------------------------------------------------------------------------------- validation
@@ -594,6 +613,7 @@ class Pipeline:
         t_start = time.perf_counter()
         out_dir = Path(cfg.out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
+        prog.emit("setup", note="loading the Materials Project index")
         self.setup()
 
         candidates = self.load_checkpoint() if resume else None
@@ -655,6 +675,7 @@ class Pipeline:
                 # The targets are chosen by estimated Tc, so estimate first; the estimate is repeated below
                 # so that its flags take the phonon results into account.
                 t0 = time.perf_counter()
+                prog.emit("coupling")
                 self.coupling = estimate_coupling(candidates, cfg.cache_dir, self.say)
                 self.timing["coupling"] = time.perf_counter() - t0
             t0 = time.perf_counter()
@@ -663,12 +684,14 @@ class Pipeline:
 
         if cfg.coupling_estimates:
             t0 = time.perf_counter()
+            prog.emit("coupling")
             self.coupling = estimate_coupling(candidates, cfg.cache_dir, self.say)
             self.timing["coupling"] = self.timing.get("coupling", 0.0) + time.perf_counter() - t0
 
         validation, calibration = self.validate(candidates)
         self.score(candidates, calibration)
 
+        prog.emit("report")
         self.timing["total"] = time.perf_counter() - t_start
         summary = self.summary(candidates, validation, started, command)
         written = report.write_outputs(out_dir, candidates, summary)
@@ -826,7 +849,9 @@ def complete_literature_search(run_dir: Path, cache_dir: Path, limit: int | None
         return {"searched": 0, "retried_failed": 0, "changed": {}, "written": None}
     changed: dict[str, str] = {}
     funnel = summary.get("funnel") or {}
+    prog.emit("literature", 0, len(todo))
     for i, cand in enumerate(todo, start=1):
+        prog.emit("literature", i - 1, len(todo), note=cand.formula)
         old_flags = set(cand.novelty.get("flags") or [])
         old_verdict = cand.novelty.get("verdict")
         cand.novelty = checker.check(cand.formula, cand.structure, use_openalex=True)
@@ -840,6 +865,7 @@ def complete_literature_search(run_dir: Path, cache_dir: Path, limit: int | None
             for counts in ((funnel.get("by_arm") or {}).get(cand.arm), funnel.get("totals")):
                 if counts is not None and step:
                     counts["unknown"] = max(0, int(counts.get("unknown", 0)) + step)
+        prog.emit("literature", i, len(todo))
         if i % 20 == 0 or i == len(todo):
             say(f"literature search {i}/{len(todo)}; {len(changed)} verdicts changed so far")
     what = f"{len(todo) - n_failed} further unknown candidates"
@@ -850,20 +876,24 @@ def complete_literature_search(run_dir: Path, cache_dir: Path, limit: int | None
     earlier = summary.get("literature_recheck")
     summary["literature_recheck"] = {"searched": len(todo), "retried_failed": n_failed, "changed": changed,
                                      "at_utc": _utcnow(), **({"earlier": earlier} if earlier else {})}
+    prog.emit("report")
     written = report.write_outputs(run_dir, candidates, summary)
     say(f"rewrote {run_dir}: {written}")
     return {"searched": len(todo), "retried_failed": n_failed, "changed": changed, "written": written}
 
 
 def add_phonon_checks(run_dir: Path, cache_dir: Path, top: int, by: str = "tc",
-                      progress: Callable[[str], None] | None = None) -> dict[str, Any]:
+                      progress: Callable[[str], None] | None = None,
+                      cids: Sequence[str] | None = None) -> dict[str, Any]:
     """Run the dynamic-stability check on candidates of a finished run and rewrite its output files.
 
     Takes the candidates within the run's hull limit that no source has seen: verdict ``unknown``, or
     ``inconclusive`` because a source failed (dynamic stability does not depend on that source, and a
     later ``umgen recheck --failed`` settles the verdict). Candidates already checked are left out;
-    ``top`` and ``by`` choose among the rest as :func:`phonon_targets` does. The coupling estimate is
-    repeated afterwards, so its stability flags follow the new results.
+    ``top`` and ``by`` choose among the rest as :func:`phonon_targets` does. With ``cids`` (candidate ids
+    or formulas), exactly those evaluated candidates are checked instead, whatever their verdict, unless
+    they already have a phonon result. The coupling estimate is repeated afterwards, so its stability
+    flags follow the new results.
     """
     from .phonons import phonon_check
     from .relax import get_calculator
@@ -879,15 +909,26 @@ def add_phonon_checks(run_dir: Path, cache_dir: Path, top: int, by: str = "tc",
             if c.status != "rejected" and not c.meta.get("control") and (c.stability or {}).get("ok")
             and c.stability["e_above_hull"] <= keep and not c.phonons
             and ((c.novelty or {}).get("verdict") == "unknown" or failed_sources(c))]
-    targets = phonon_targets(pool, top, by)
+    if cids:
+        wanted = set(cids)
+        named = [c for c in candidates if (c.cid in wanted or c.formula in wanted) and c.status != "rejected"
+                 and not c.meta.get("control") and (c.stability or {}).get("ok")]
+        missing = wanted - {c.cid for c in named} - {c.formula for c in named}
+        if missing:
+            raise ValueError(f"no evaluated candidate {', '.join(sorted(missing))} in {run_dir}")
+        targets = [c for c in named if not c.phonons]
+    else:
+        targets = phonon_targets(pool, top, by)
     if not targets:
         say("no candidate of this run is waiting for a phonon check")
         return {"checked": 0, "results": {}, "written": None}
+    prog.emit("phonons", 0, len(targets), note="loading the potential")
     calc = get_calculator(cfg.get("model", "mattersim-1m"), cache_dir)
     results: dict[str, Any] = {}
     for i, cand in enumerate(targets, start=1):
+        prog.emit("phonons", i - 1, len(targets), note=cand.formula)
         picked_by_tc = by == "tc" and (cand.eph or {}).get("applicable")
-        cand.meta["phonon_pick"] = "estimated_tc" if picked_by_tc else "hull_distance"
+        cand.meta["phonon_pick"] = "chosen" if cids else "estimated_tc" if picked_by_tc else "hull_distance"
         try:
             cand.phonons = phonon_check(cand.structure, calc)
         except Exception as exc:
@@ -895,13 +936,16 @@ def add_phonon_checks(run_dir: Path, cache_dir: Path, top: int, by: str = "tc",
         if cand.phonons.get("ok") and cand.phonons.get("dynamically_stable") is False:
             cand.add_flag("dynamically_unstable")
         results[cand.formula] = cand.phonons.get("dynamically_stable")
+        prog.emit("phonons", i, len(targets))
         say(f"phonons {i}/{len(targets)}: {cand.formula} -> {cand.phonons.get('dynamically_stable')}")
     if (summary.get("coupling") or {}).get("estimated"):
+        prog.emit("coupling")
         summary["coupling"] = {**estimate_coupling(candidates, cache_dir, say),
                                **{k: v for k, v in summary["coupling"].items() if k == "added_after_run_utc"}}
     earlier = summary.get("phonons_after_run")
-    summary["phonons_after_run"] = {"checked": len(targets), "by": by, "results": results, "at_utc": _utcnow(),
-                                    **({"earlier": earlier} if earlier else {})}
+    summary["phonons_after_run"] = {"checked": len(targets), "by": "chosen" if cids else by, "results": results,
+                                    "at_utc": _utcnow(), **({"earlier": earlier} if earlier else {})}
+    prog.emit("report")
     written = report.write_outputs(run_dir, candidates, summary)
     say(f"rewrote {run_dir}: {written}")
     return {"checked": len(targets), "results": results, "written": written}
@@ -944,10 +988,12 @@ def add_coupling_estimates(run_dir: Path, cache_dir: Path,
     summary = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     with (run_dir / "candidates.jsonl").open(encoding="utf-8") as fh:
         candidates = [Candidate.from_dict(json.loads(line)) for line in fh if line.strip()]
+    prog.emit("coupling")
     summary["coupling"] = estimate_coupling(candidates, cache_dir, say)
     if not summary["coupling"]["estimated"]:
         return summary["coupling"]
     summary["coupling"]["added_after_run_utc"] = _utcnow()
+    prog.emit("report")
     written = report.write_outputs(run_dir, candidates, summary)
     say(f"rewrote {run_dir}: {written}")
     return summary["coupling"]

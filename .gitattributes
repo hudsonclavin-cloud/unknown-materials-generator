@@ -1,0 +1,5 @@
+# Windows launchers keep Windows line endings in the repository and in GitHub's "Download ZIP"
+*.bat -text
+*.ps1 -text
+# the Linux and macOS scripts must keep Unix line endings, also in a Windows checkout used from WSL
+*.sh text eol=lf
